@@ -40,3 +40,11 @@ export {
   isSjis,
 } from './detect/is';
 export { detect } from './detect/detect';
+export {
+  sjisToEucjp,
+  sjisToJis,
+  eucjpToSjis,
+  eucjpToJis,
+  jisToSjis,
+  jisToEucjp,
+} from './convert/japanese';

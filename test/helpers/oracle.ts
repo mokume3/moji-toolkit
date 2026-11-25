@@ -75,3 +75,34 @@ export function expectSameBytes(actual: Uint8Array, expected: Uint8Array): void 
     }
   }
 }
+
+/** 指定した文字コードの有効な 1・2・3 バイト文字を全部並べたバイト列 */
+export function codeSpaceBytes(from: 'SJIS' | 'EUCJP' | 'JIS'): Uint8Array {
+  const out: number[] = [];
+  for (let c = 0x20; c < 0x7f; c++) out.push(c);
+  if (from === 'SJIS') {
+    for (let c = 0xa1; c <= 0xdf; c++) out.push(c);
+    for (let b1 = 0x81; b1 <= 0xfc; b1++) {
+      if (b1 > 0x9f && b1 < 0xe0) continue;
+      for (let b2 = 0x40; b2 <= 0xfc; b2++) {
+        if (b2 === 0x7f) continue;
+        out.push(b1, b2);
+      }
+    }
+  } else if (from === 'EUCJP') {
+    for (let c = 0xa1; c <= 0xdf; c++) out.push(0x8e, c);
+    for (let b1 = 0xa1; b1 <= 0xfe; b1++) for (let b2 = 0xa1; b2 <= 0xfe; b2++) out.push(b1, b2);
+    for (let b1 = 0xa1; b1 <= 0xfe; b1++) {
+      for (let b2 = 0xa1; b2 <= 0xfe; b2++) out.push(0x8f, b1, b2);
+    }
+  } else {
+    out.push(0x1b, 0x28, 0x49);
+    for (let c = 0x21; c <= 0x5f; c++) out.push(c);
+    out.push(0x1b, 0x24, 0x42);
+    for (let b1 = 0x21; b1 <= 0x7e; b1++) for (let b2 = 0x21; b2 <= 0x7e; b2++) out.push(b1, b2);
+    out.push(0x1b, 0x24, 0x28, 0x44);
+    for (let b1 = 0x21; b1 <= 0x7e; b1++) for (let b2 = 0x21; b2 <= 0x7e; b2++) out.push(b1, b2);
+    out.push(0x1b, 0x28, 0x42);
+  }
+  return Uint8Array.from(out);
+}
