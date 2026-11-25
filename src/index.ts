@@ -18,3 +18,12 @@ export {
   toHankakuSpace,
   toZenkakuSpace,
 } from './text/kana';
+export { encodeUtf8, decodeUtf8 } from './codecs/utf8';
+export {
+  encodeUtf16,
+  encodeUtf16be,
+  encodeUtf16le,
+  decodeUtf16,
+  decodeUtf16be,
+  decodeUtf16le,
+} from './codecs/utf16';
