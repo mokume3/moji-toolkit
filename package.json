@@ -8,13 +8,13 @@
     "node": ">=20"
   },
   "main": "./dist/index.cjs",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
   "exports": {
     ".": {
       "import": {
-        "types": "./dist/index.d.ts",
-        "default": "./dist/index.js"
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
       },
       "require": {
         "types": "./dist/index.d.cts",
@@ -23,8 +23,8 @@
     },
     "./tables": {
       "import": {
-        "types": "./dist/tables.d.ts",
-        "default": "./dist/tables.js"
+        "types": "./dist/tables.d.mts",
+        "default": "./dist/tables.mjs"
       },
       "require": {
         "types": "./dist/tables.d.cts",
@@ -36,7 +36,7 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsup",
+    "build": "tsdown",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --project node",
     "gen:tables": "tsx scripts/gen-tables.ts"
@@ -47,9 +47,9 @@
     "encoding-japanese": "2.5.0",
     "esbuild": "^0.28.2",
     "size-limit": "^14.3.0",
-    "tsup": "^9.0.0",
+    "tsdown": "^0.23.7",
     "tsx": "^4.23.15",
-    "typescript": "^5.9.3",
+    "typescript": "^7.0.2",
     "vitest": "^5.1.1"
   }
 }
