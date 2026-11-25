@@ -81,29 +81,27 @@ function sjis(d: Uint8Array): boolean {
   return true;
 }
 
-function cont(b: number, lo = 0x80, hi = 0xbf): boolean {
-  return b >= lo && b <= hi;
-}
-
 function utf8(d: Uint8Array): boolean {
   const len = d.length;
   for (let i = 0; i < len; i++) {
     const b = d[i];
     if (b <= 0x7f && b !== 0x1b) continue;
+    // 継続バイト（0x80〜0xBF）の判定は、範囲検査の呼び出しを避けるため `(x & 0xc0) === 0x80` で書く
+    // （長さの検査を先にするので、範囲外の d[i + n] は読まない）
     if (b >= 0xc2 && b <= 0xdf) {
-      if (i + 1 >= len || !cont(d[i + 1])) return false;
+      if (i + 1 >= len || (d[i + 1] & 0xc0) !== 0x80) return false;
       i++;
     } else if (b >= 0xe0 && b <= 0xef) {
       if (i + 2 >= len) return false;
-      const lo = b === 0xe0 ? 0xa0 : 0x80;
-      const hi = b === 0xed ? 0x9f : 0xbf;
-      if (!cont(d[i + 1], lo, hi) || !cont(d[i + 2])) return false;
+      const c1 = d[i + 1];
+      if ((c1 & 0xc0) !== 0x80 || (d[i + 2] & 0xc0) !== 0x80) return false;
+      if (b === 0xe0 ? c1 < 0xa0 : b === 0xed && c1 > 0x9f) return false;
       i += 2;
     } else if (b >= 0xf0 && b <= 0xf4) {
       if (i + 3 >= len) return false;
-      const lo = b === 0xf0 ? 0x90 : 0x80;
-      const hi = b === 0xf4 ? 0x8f : 0xbf;
-      if (!cont(d[i + 1], lo, hi) || !cont(d[i + 2]) || !cont(d[i + 3])) return false;
+      const c1 = d[i + 1];
+      if ((c1 & 0xc0) !== 0x80 || (d[i + 2] & 0xc0) !== 0x80 || (d[i + 3] & 0xc0) !== 0x80) return false;
+      if (b === 0xf0 ? c1 < 0x90 : b === 0xf4 && c1 > 0x8f) return false;
       i += 3;
     } else {
       return false;

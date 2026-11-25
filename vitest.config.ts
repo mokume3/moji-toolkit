@@ -14,6 +14,9 @@ export default defineConfig({
           environment: 'node',
           include: ['test/**/*.test.ts'],
           exclude: ['test/tables-mode.test.ts'],
+          // ベンチマークはビルド成果物（dist）を測る。Vite のモジュールランナーを通すとエクスポート参照の
+          // オーバーヘッドで実利用より遅く出るため、dist は外部モジュールとして直接 import させる
+          server: { deps: { external: [/\/dist\//] } },
         },
       },
       {

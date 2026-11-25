@@ -1,5 +1,5 @@
 import type { BytesInput, EncodeOptions } from '../types';
-import { toBytes, unitsToString, type ByteSink } from '../internal/bytes';
+import { toBytes, bmpUnitsToString, type ByteSink } from '../internal/bytes';
 import { writeFallback } from '../internal/fallback';
 import { eucjp0212DecodeTable, eucjpEncodeTable } from '../tables/views-0212';
 import { eucjpDecodeTable } from '../tables/views';
@@ -90,5 +90,5 @@ export function decodeEucjp(bytes: BytesInput): string {
       units[n++] = u || 0x3f;
     }
   }
-  return unitsToString(units, n);
+  return bmpUnitsToString(units, n);
 }

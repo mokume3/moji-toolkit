@@ -131,6 +131,22 @@ describe('decodeEucjp', () => {
   });
 });
 
+describe('長い入力（1024 単位以上）の復号', () => {
+  const str = allBmpString().replace(/[^\u3041-\u30f6\u4e00-\u9fff -~]/g, '');
+
+  test('EUC-JP', () => {
+    const bytes = oracleEncode(str, 'EUCJP');
+    expect(bytes.length).toBeGreaterThan(1024);
+    expect(decodeEucjp(bytes)).toBe(oracleDecode(bytes, 'EUCJP'));
+  });
+
+  test('JIS', () => {
+    const bytes = oracleEncode(str, 'JIS');
+    expect(bytes.length).toBeGreaterThan(1024);
+    expect(decodeJis(bytes)).toBe(oracleDecode(bytes, 'JIS'));
+  });
+});
+
 describe('decodeJis', () => {
   test('全コード空間（0208・0212・半角カナ）で一致', () => {
     const b = codeSpaceBytes('JIS');

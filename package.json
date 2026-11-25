@@ -41,6 +41,9 @@
     "test": "vitest run --project node --project tables",
     "gen:tables": "tsx scripts/gen-tables.ts",
     "size": "npm run build && size-limit",
+    "prebench": "tsdown",
+    "bench": "vitest bench --run --project \"node (bench)\" --reporter=verbose",
+    "bench:tables": "tsdown && node bench/table-cost.mjs",
     "test:browser": "vitest run --project browser"
   },
   "devDependencies": {

@@ -58,6 +58,16 @@ describe('decodeSjis', () => {
     }
   });
 
+  test('長い入力（1024 単位以上）でも一致する', () => {
+    const str = allBmpString().replace(/[^\u3041-\u30f6\u4e00-\u9fff\uff61-\uff9f -~]/g, '');
+    const bytes = oracleEncode(str, 'SJIS');
+    expect(bytes.length).toBeGreaterThan(1024);
+    expect(decodeSjis(bytes)).toBe(oracleDecode(bytes, 'SJIS'));
+    // 長い入力の末尾が途中切れでも同じ結果になる
+    const tail = new Uint8Array([...bytes, 0x82]);
+    expect(decodeSjis(tail)).toBe(oracleDecode(tail, 'SJIS'));
+  });
+
   test('ArrayBuffer と配列も受け付ける', () => {
     expect(decodeSjis(new Uint8Array([0x82, 0xa0]).buffer)).toBe('あ');
     expect(decodeSjis([0x82, 0xa0])).toBe('あ');

@@ -1,5 +1,5 @@
 import type { BytesInput, EncodeOptions } from '../types';
-import { createSink, finishSink, toBytes, unitsToString } from '../internal/bytes';
+import { createSink, finishSink, toBytes, bmpUnitsToString } from '../internal/bytes';
 import { writeFallback } from '../internal/fallback';
 import { pointerToSjis } from '../tables/pointer';
 import { sjisDecodeTable, sjisEncodeTable } from '../tables/views';
@@ -52,12 +52,32 @@ export function encodeSjis(str: string, options?: EncodeOptions): Uint8Array {
   return finishSink(sink);
 }
 
+/**
+ * 先頭バイト 0x80〜0xFF × 末尾バイト 0x00〜0xFF の 256 列に広げた復号表（64KB）。
+ * 範囲検査を省いて 1 回の参照で済ませるための高速化で、表にない組み合わせは 0 のまま
+ */
+let wideTable: Uint16Array | undefined;
+
+function buildWideTable(): Uint16Array {
+  const narrow = sjisDecodeTable();
+  const wide = new Uint16Array(0x8000);
+  for (let b = 0x81; b <= 0xfc; b++) {
+    if (b >= 0xa0 && b < 0xe0) continue;
+    const row = (b - (b < 0xa0 ? 0x81 : 0xc1)) * 188;
+    for (let t = 0x40; t <= 0xfc; t++) {
+      if (t === 0x7f) continue;
+      wide[((b - 0x80) << 8) | t] = narrow[row + (t - (t < 0x7f ? 0x40 : 0x41))];
+    }
+  }
+  return wide;
+}
+
 export function decodeSjis(bytes: BytesInput): string {
   const data = toBytes(bytes);
   const len = data.length;
   const units = new Uint16Array(len);
   let n = 0;
-  let table: Uint16Array | null = null;
+  let table: Uint16Array | undefined;
   for (let i = 0; i < len; i++) {
     const b = data[i];
     if (b < 0x80) {
@@ -65,25 +85,10 @@ export function decodeSjis(bytes: BytesInput): string {
     } else if (b >= 0xa1 && b <= 0xdf) {
       units[n++] = b - 0xa1 + 0xff61;
     } else {
-      // 先頭バイトの次は常に 1 バイト消費する（末尾なら undefined）
+      // 先頭バイトの次は常に 1 バイト消費する（末尾なら undefined。`| 0` 相当で 0 番の列になり表は 0）
       const t = data[++i];
-      // sjisPointer と同じ式をインライン化している（呼び出し分を省き 1MB のデコードが約 3.3ms → 5.4ms になるのを避けるため）
-      let u = 0;
-      if (
-        t !== undefined &&
-        b >= 0x81 &&
-        b <= 0xfc &&
-        (b < 0xa0 || b >= 0xe0) &&
-        t >= 0x40 &&
-        t <= 0xfc &&
-        t !== 0x7f
-      ) {
-        u = (table ??= sjisDecodeTable())[
-          (b - (b < 0xa0 ? 0x81 : 0xc1)) * 188 + (t - (t < 0x7f ? 0x40 : 0x41))
-        ];
-      }
-      units[n++] = u || 0x3f;
+      units[n++] = (table ??= wideTable ??= buildWideTable())[((b - 0x80) << 8) | t!] || 0x3f;
     }
   }
-  return unitsToString(units, n);
+  return bmpUnitsToString(units, n);
 }

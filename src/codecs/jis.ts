@@ -1,5 +1,5 @@
 import type { BytesInput, EncodeOptions } from '../types';
-import { toBytes, unitsToString, type ByteSink } from '../internal/bytes';
+import { toBytes, bmpUnitsToString, type ByteSink } from '../internal/bytes';
 import { writeFallback } from '../internal/fallback';
 import { decodeUtf8, utf8BytesOf } from './utf8';
 import { jisDecodeTable } from '../tables/views';
@@ -120,7 +120,7 @@ export function decodeJis(bytes: BytesInput): string {
         mode = 0;
       }
       i += 3;
-      if (i >= len) return unitsToString(units, n);
+      if (i >= len) return bmpUnitsToString(units, n);
       b = data[i];
     }
     if (mode === 0) {
@@ -139,7 +139,7 @@ export function decodeJis(bytes: BytesInput): string {
       units[n++] = u || 0x3f;
     }
   }
-  return unitsToString(units, n);
+  return bmpUnitsToString(units, n);
 }
 
 /**

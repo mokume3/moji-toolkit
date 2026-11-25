@@ -1,0 +1,81 @@
+# ベンチマーク
+
+jisx と encoding.js（`encoding-japanese` 2.5.0）の速度比較。
+
+## 環境
+
+- CPU: Apple M4 Pro
+- Node.js: v26.13.1
+- vitest 5.1.1（`vitest bench`、各ベンチ約 2.5 秒）
+
+## 実行方法
+
+```sh
+npm run bench         # tsdown でビルドしてから、node プロジェクトで速度比較を実行
+npm run bench:tables  # 表を作る初回コストの測定（新しい Node プロセスを 15 回起動して中央値）
+```
+
+## 測り方
+
+- 入力: 漢字（JIS 第 1・第 2 水準）45% / ひらがな 25% / カタカナ 8% / ASCII 12% / 半角カナ 3% / 記号 7% の混在文 54 万字。
+  SJIS で約 1MB（999,336 バイト）。固定シードの乱数で、毎回同じ文を使う（`bench/data.ts`）。
+  SJIS / EUC-JP / JIS のすべてで表せる字だけを使い、フォールバック経路が結果を支配しないようにしている。
+- jisx 側はビルド成果物 `dist/index.mjs` を測る。ソース（`src/`）を vitest のモジュールランナー越しに測ると、
+  モジュール間のエクスポート参照のオーバーヘッドで実利用より遅く出る（SJIS エンコードで約 3 倍）ため、
+  `vitest.config.ts` の node プロジェクトで `dist` を外部モジュール扱いにしている。
+- 入力の型は実利用と同じにそろえた。
+  - エンコード: 両者とも `string` を渡す。出力は jisx が `Uint8Array`、encoding.js が `type: 'arraybuffer'`（`E.convert(str, { to, from: 'UNICODE', type: 'arraybuffer' })`）。
+  - デコード: 両者とも `Uint8Array` を渡す。出力はどちらも `string`（`E.convert(bytes, { to: 'UNICODE', from, type: 'string' })`）。
+  - `detect` は `Uint8Array` を渡す。`toHankanaCase` は `string`。
+  - encoding.js に `number[]` を渡すと Uint8Array より遅くなるため、ここでは encoding.js に有利な Uint8Array 側を使っている。
+- 表を作る初回コストは、各ベンチの前に 1 回ずつ呼んで測定から除いた。初回コストは別に計測した（後述）。
+- 結果は 1 回あたりの平均時間（ms）。比は encoding.js ÷ jisx（大きいほど jisx が速い）。
+
+## 結果（約 1MB の入力）
+
+| 変換 | jisx (ms) | encoding.js (ms) | 比 |
+| --- | ---: | ---: | ---: |
+| SJIS エンコード | 3.74 | 13.52 | 3.6× |
+| SJIS デコード | 2.35 | 6.39 | 2.7× |
+| EUC-JP エンコード | 1.86 | 17.54 | 9.4× |
+| EUC-JP デコード | 2.04 | 4.20 | 2.1× |
+| JIS エンコード | 2.31 | 17.72 | 7.7× |
+| JIS デコード | 2.38 | 4.65 | 1.9× |
+| UTF-8 エンコード | 1.45 | 1.82 | 1.3× |
+| UTF-8 デコード | 2.50 | 2.49 | 1.0×（同等） |
+| UTF-16 エンコード | 0.69 | 1.19 | 1.7× |
+| UTF-16 デコード | 1.85 | 2.41 | 1.3× |
+| detect（SJIS 入力） | 2.67 | 2.90 | 1.1× |
+| detect（UTF-8 入力） | 3.13 | 3.15 | 1.0×（同等） |
+| toHankanaCase | 4.29 | 8.83 | 2.1× |
+
+速度目標（主要な変換で encoding.js より遅いものがない / SJIS のエンコード・デコードは 2 倍以上）は満たしている。
+UTF-8 デコードと UTF-8 入力の `detect` は encoding.js と同等で、実行ごとの揺れ（±3% 程度）の範囲で前後する。
+どちらも encoding.js の移植元と同じ手順（同じ判定順）で 1 回ずつ全体を走査するため、これ以上の差は出にくい。
+
+## 表を作る初回コスト
+
+新しい Node プロセスで、その関数を最初に呼んだときの時間と 2 回目の時間（中央値、15 回、`dist/index.mjs`）。
+初回は Node の `TextDecoder` による基底表の構築・補正・チェックサム照合・逆引き表の導出を含む。
+基底表は SJIS / EUC-JP / JIS で共有するので、同じプロセスで 2 つ目の変換を呼ぶときの初回コストはこれより小さい。
+
+| 関数 | 初回 (ms) | 2 回目 (ms) |
+| --- | ---: | ---: |
+| decodeSjis | 2.57 | 0.003 |
+| encodeSjis | 2.89 | 0.004 |
+| decodeEucjp | 2.38 | 0.004 |
+| decodeEucjp（JIS X 0212 を含む） | 2.15 | 0.004 |
+| encodeEucjp | 4.15 | 0.004 |
+| decodeJis | 2.42 | 0.004 |
+| decodeJis（JIS X 0212 を含む） | 2.08 | 0.004 |
+| encodeJis | 4.10 | 0.007 |
+
+## この計測で行った改善
+
+最初の計測では SJIS デコードが encoding.js の約 1.6 倍にとどまり、目標（2 倍）に届かなかった。プロファイルの結果、
+主な時間は (1) 先頭・末尾バイトの範囲検査の連鎖、(2) `String.fromCharCode` を分割して呼ぶ文字列化、にあった。次の 2 点を改善した（出力は変えていない）。
+
+- `decodeSjis`: 先頭バイト 0x80〜0xFF × 末尾バイト 0x00〜0xFF に広げた 64KB の復号表を初回に作り、範囲検査を表参照 1 回に置き換えた（約 4.2ms → 2.9ms）。
+- `decodeSjis` / `decodeEucjp` / `decodeJis`: 復号結果にサロゲートが現れない（全復号表で確認済み）ことを利用し、1024 単位以上の結果を UTF-16LE の `TextDecoder` で文字列にする（約 2.9ms → 2.2ms）。
+  リトルエンディアンでない環境や `TextDecoder` が使えない環境では従来の方法に戻る。
+- `detect` の UTF-8 判定: 継続バイトの判定を関数呼び出しからビット演算に変えた（速度はほぼ変わらない）。

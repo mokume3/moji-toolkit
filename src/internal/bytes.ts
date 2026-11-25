@@ -44,3 +44,27 @@ export function unitsToString(units: Uint16Array, length: number): string {
   }
   return out;
 }
+
+let utf16leDecoder: TextDecoder | null | undefined;
+
+/**
+ * unitsToString と同じ結果を、サロゲートを含まない UTF-16 単位列（SJIS / EUC-JP / JIS の復号結果）に限って
+ * より速く返す。UTF-16LE の TextDecoder は孤立サロゲートを U+FFFD に置き換えるので、
+ * サロゲートを含みうる列には使わないこと。長い入力かつリトルエンディアンの環境でだけ TextDecoder を使う
+ */
+export function bmpUnitsToString(units: Uint16Array, length: number): string {
+  if (length >= 1024) {
+    if (utf16leDecoder === undefined) {
+      try {
+        utf16leDecoder =
+          new Uint8Array(Uint16Array.of(1).buffer)[0] === 1
+            ? new TextDecoder('utf-16le', { ignoreBOM: true })
+            : null;
+      } catch {
+        utf16leDecoder = null;
+      }
+    }
+    if (utf16leDecoder) return utf16leDecoder.decode(units.subarray(0, length));
+  }
+  return unitsToString(units, length);
+}
