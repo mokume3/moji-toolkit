@@ -2,6 +2,7 @@
   "name": "jisx",
   "version": "0.0.0",
   "description": "encoding.js と同じ出力を返す、ツリーシェイク可能で高速な日本語文字コード変換ライブラリ",
+  "license": "MIT",
   "type": "module",
   "sideEffects": false,
   "engines": {
@@ -10,6 +11,13 @@
   "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.mts",
+  "typesVersions": {
+    "*": {
+      "tables": [
+        "./dist/tables.d.cts"
+      ]
+    }
+  },
   "exports": {
     ".": {
       "import": {
