@@ -56,6 +56,11 @@ export function detect(
   bytes: BytesInput,
   candidates: readonly DetectedEncoding[] = DEFAULT_ORDER,
 ): DetectedEncoding | false {
+  // encoding.js と同じく null / undefined は false（空入力扱い）
+  if (bytes == null) return false;
+  if (!Array.isArray(candidates)) {
+    throw new TypeError("jisx: detect candidates must be an array of encoding names such as ['SJIS', 'UTF8'].");
+  }
   const data = toBytes(bytes);
   if (data.length === 0) return false;
   for (let i = 0; i < candidates.length; i++) {

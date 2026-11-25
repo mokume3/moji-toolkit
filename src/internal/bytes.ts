@@ -1,10 +1,34 @@
 import type { BytesInput } from '../types';
 
-/** 入力をバイト列にする。Uint8Array（Buffer 含む）はコピーしない */
+const tagOf = (x: object): string => Object.prototype.toString.call(x);
+
+/** 入力をバイト列にする。Uint8Array（Buffer 含む）はコピーしない。型の範囲外（文字列・null・数値など）は TypeError */
 export function toBytes(input: BytesInput): Uint8Array {
   if (input instanceof Uint8Array) return input;
-  if (input instanceof ArrayBuffer) return new Uint8Array(input);
+  if (typeof input !== 'object' || input === null) {
+    throw new TypeError(
+      'jisx: expected bytes (Uint8Array, ArrayBuffer or an array of numbers) but got ' +
+        (input === null ? 'null' : typeof input) +
+        '. To convert a string, use encodeUtf8(str) or stringToCode(str).',
+    );
+  }
+  // 別レルム（vm / iframe）の ArrayBuffer・SharedArrayBuffer も instanceof では判定できないのでタグで見る
+  const tag = tagOf(input);
+  if (tag === '[object ArrayBuffer]' || tag === '[object SharedArrayBuffer]') {
+    return new Uint8Array(input as ArrayBuffer);
+  }
+  if (tag === '[object DataView]') {
+    const v = input as unknown as DataView;
+    return new Uint8Array(v.buffer, v.byteOffset, v.byteLength);
+  }
   return Uint8Array.from(input as ArrayLike<number>);
+}
+
+/** 文字列を受け取る関数の引数検査 */
+export function assertString(str: unknown): asserts str is string {
+  if (typeof str !== 'string') {
+    throw new TypeError('jisx: expected a string but got ' + (str === null ? 'null' : typeof str) + '.');
+  }
 }
 
 export interface ByteSink {

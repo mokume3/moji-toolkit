@@ -1,7 +1,8 @@
 import type { BytesInput, Utf16EncodeOptions } from '../types';
-import { toBytes, unitsToString } from '../internal/bytes';
+import { assertString, toBytes, unitsToString } from '../internal/bytes';
 
 function encodeUnits(str: string, le: boolean, bom: boolean): Uint8Array {
+  assertString(str);
   const len = str.length;
   const off = bom ? 2 : 0;
   const out = new Uint8Array(off + len * 2);
@@ -31,11 +32,13 @@ export function encodeUtf16(str: string, options?: Utf16EncodeOptions): Uint8Arr
   return encodeUnits(str, kind.charAt(0).toUpperCase() !== 'B', true);
 }
 
-export function encodeUtf16be(str: string, _options?: Utf16EncodeOptions): Uint8Array {
+/** `options.bom` は無視される（encoding.js と同じ。BOM なしの BE を返す） */
+export function encodeUtf16be(str: string, options?: Utf16EncodeOptions): Uint8Array {
   return encodeUnits(str, false, false);
 }
 
-export function encodeUtf16le(str: string, _options?: Utf16EncodeOptions): Uint8Array {
+/** `options.bom` は無視される（encoding.js と同じ。BOM なしの LE を返す） */
+export function encodeUtf16le(str: string, options?: Utf16EncodeOptions): Uint8Array {
   return encodeUnits(str, true, false);
 }
 

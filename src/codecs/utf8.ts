@@ -1,5 +1,5 @@
 import type { BytesInput } from '../types';
-import { toBytes, unitsToString } from '../internal/bytes';
+import { assertString, toBytes, unitsToString } from '../internal/bytes';
 
 /** コードポイントの UTF-8 バイト列（`fallback: 'error'` のメッセージ用） */
 export function utf8BytesOf(cp: number): number[] {
@@ -15,6 +15,7 @@ export function utf8BytesOf(cp: number): number[] {
 }
 
 export function encodeUtf8(str: string): Uint8Array {
+  assertString(str);
   const len = str.length;
   const out = new Uint8Array(len * 3);
   let n = 0;

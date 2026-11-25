@@ -1,4 +1,4 @@
-import { unitsToString } from '../internal/bytes';
+import { assertString, unitsToString } from '../internal/bytes';
 
 /** 文字コード（UTF-16 コード単位）の配列を文字列にする */
 export function codeToString(code: ArrayLike<number>): string {
@@ -9,6 +9,7 @@ export function codeToString(code: ArrayLike<number>): string {
 
 /** 文字列を UTF-16 コード単位の配列にする */
 export function stringToCode(str: string): number[] {
+  assertString(str);
   const n = str.length;
   const out = new Array<number>(n);
   for (let i = 0; i < n; i++) out[i] = str.charCodeAt(i);

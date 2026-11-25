@@ -1,8 +1,9 @@
-import { unitsToString } from '../internal/bytes';
+import { assertString, unitsToString } from '../internal/bytes';
 import { getHankanaTable, getZenkanaTable, HANKANA_BASE, HANKANA_MARKS, hankanaSonant } from './kana-table';
 
 /** 全角英数記号（U+FF01〜U+FF5E）を半角にする */
 export function toHankakuCase(str: string): string {
+  assertString(str);
   const len = str.length;
   const out = new Uint16Array(len);
   for (let i = 0; i < len; i++) {
@@ -14,6 +15,7 @@ export function toHankakuCase(str: string): string {
 
 /** 半角英数記号（U+0021〜U+007E）を全角にする */
 export function toZenkakuCase(str: string): string {
+  assertString(str);
   const len = str.length;
   const out = new Uint16Array(len);
   for (let i = 0; i < len; i++) {
@@ -25,6 +27,7 @@ export function toZenkakuCase(str: string): string {
 
 /** 全角カタカナを全角ひらがなにする */
 export function toHiraganaCase(str: string): string {
+  assertString(str);
   const len = str.length;
   // 「ワ゛」等は 2 単位になるので最大 2 倍
   const out = new Uint16Array(len * 2);
@@ -44,6 +47,7 @@ export function toHiraganaCase(str: string): string {
 
 /** 全角ひらがなを全角カタカナにする */
 export function toKatakanaCase(str: string): string {
+  assertString(str);
   const len = str.length;
   const out = new Uint16Array(len);
   let n = 0;
@@ -64,6 +68,7 @@ export function toKatakanaCase(str: string): string {
 
 /** 全角カタカナを半角カタカナにする（濁点・半濁点は別単位になる） */
 export function toHankanaCase(str: string): string {
+  assertString(str);
   const len = str.length;
   const table = getHankanaTable();
   // 濁点付きは 2 単位になるので最大 2 倍
@@ -97,6 +102,7 @@ export function toHankanaCase(str: string): string {
 
 /** 半角カタカナを全角カタカナにする（濁点・半濁点は結合する） */
 export function toZenkanaCase(str: string): string {
+  assertString(str);
   const len = str.length;
   const table = getZenkanaTable();
   const out = new Uint16Array(len);
@@ -133,10 +139,12 @@ export function toZenkanaCase(str: string): string {
 
 /** 全角スペース（U+3000）を半角スペースにする */
 export function toHankakuSpace(str: string): string {
+  assertString(str);
   return str.replace(/　/g, ' ');
 }
 
 /** 半角スペースを全角スペース（U+3000）にする */
 export function toZenkakuSpace(str: string): string {
+  assertString(str);
   return str.replace(/ /g, '　');
 }

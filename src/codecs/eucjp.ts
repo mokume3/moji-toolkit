@@ -1,10 +1,11 @@
 import type { BytesInput, EncodeOptions } from '../types';
-import { toBytes, bmpUnitsToString, type ByteSink } from '../internal/bytes';
+import { assertString, toBytes, bmpUnitsToString, type ByteSink } from '../internal/bytes';
 import { writeFallback } from '../internal/fallback';
 import { eucjp0212DecodeTable, eucjpEncodeTable } from '../tables/views-0212';
 import { eucjpDecodeTable } from '../tables/views';
 
 export function encodeEucjp(str: string, options?: EncodeOptions): Uint8Array {
+  assertString(str);
   const fallback = options?.fallback;
   const len = str.length;
   let buf: Uint8Array = new Uint8Array(len * 2 + 16);
