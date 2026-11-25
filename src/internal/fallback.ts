@@ -17,6 +17,7 @@ export function writeFallback(sink: ByteSink, cp: number, fallback: Fallback | u
     case 'error':
       throw new Error('Character cannot be represented: [' + utf8BytesOf(cp).join(', ') + ']');
     default:
+      // 'ignore' と、未知の値（encoding.js の handleFallback も何も書かない）
       return;
   }
 }

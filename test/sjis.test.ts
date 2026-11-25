@@ -87,3 +87,28 @@ describe('表の遅延生成', () => {
     expect(mod.decodeSjis([0xb1])).toBe('ｱ');
   });
 });
+
+describe('フォールバックが多い入力', () => {
+  const time = (f: () => void) => {
+    f();
+    const a = performance.now();
+    f();
+    return performance.now() - a;
+  };
+
+  test('html-entity で 10 万件の未対応文字を正しく変換する', () => {
+    const s = '🍣Ā'.repeat(50_000);
+    expectSameBytes(
+      encodeSjis(s, { fallback: 'html-entity' }),
+      oracleEncode(s, 'SJIS', { fallback: 'html-entity' }),
+    );
+  });
+
+  test('処理時間が入力に対して線形（4 倍の入力で 6 倍未満）', () => {
+    const small = '🍣'.repeat(20_000);
+    const large = '🍣'.repeat(80_000);
+    const t1 = time(() => encodeSjis(small, { fallback: 'html-entity' }));
+    const t2 = time(() => encodeSjis(large, { fallback: 'html-entity' }));
+    expect(t2).toBeLessThan(Math.max(t1, 1) * 6);
+  });
+});
