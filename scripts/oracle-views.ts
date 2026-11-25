@@ -21,17 +21,16 @@ export const VIEW_NAMES: readonly ViewName[] = [
 ];
 
 const JIS0208_SIZE = 11280;
-const JIS0212_SIZE = 8836;
+const EUC_SIZE = 8836;
 
-/** ポインタに対応するバイト列と、その文字コード名。バイト列がなければ null */
-function decodeInput(view: DecodeView, p: number): [number[], string] | null {
+/** ポインタに対応するバイト列と、その文字コード名 */
+function decodeInput(view: DecodeView, p: number): [number[], string] {
   switch (view) {
     case 'sjisDecode':
       return [pointerToSjis(p), 'SJIS'];
     case 'eucjpDecode':
-      return p < JIS0212_SIZE ? [pointerToEuc(p), 'EUCJP'] : null;
+      return [pointerToEuc(p), 'EUCJP'];
     case 'jisDecode': {
-      if (p >= JIS0212_SIZE) return null;
       const [b1, b2] = pointerToEuc(p);
       return [[0x1b, 0x24, 0x42, b1 - 0x80, b2 - 0x80, 0x1b, 0x28, 0x42], 'JIS'];
     }
@@ -46,11 +45,11 @@ function decodeInput(view: DecodeView, p: number): [number[], string] | null {
 
 /** 正解のデコードビュー。結果がちょうど 1 単位で '?' でなければその値、他は 0 */
 export function oracleDecodeView(view: DecodeView): Uint16Array {
-  const size = view === 'eucjp0212Decode' || view === 'jis0212Decode' ? JIS0212_SIZE : JIS0208_SIZE;
+  // EUC-JP / JIS で表せるのは区点 1〜94（8836 ポインタ）だけ
+  const size = view === 'sjisDecode' ? JIS0208_SIZE : EUC_SIZE;
   const table = new Uint16Array(size);
   for (let p = 0; p < size; p++) {
     const input = decodeInput(view, p);
-    if (!input) continue;
     const out = E.convert(input[0], { from: input[1], to: 'UNICODE', type: 'array' }) as number[];
     if (out.length === 1 && out[0] !== 0x3f) table[p] = out[0];
   }

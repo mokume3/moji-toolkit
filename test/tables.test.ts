@@ -129,6 +129,21 @@ test('失敗はキャッシュされず、後から登録した表で成功す�
   expectSameTable(eucjpEncodeTable(), oracle('eucjpEncode'));
 });
 
+test('JIS の getter は EUC-JP と同じビューを返す', async () => {
+  for (const [jis, euc] of [
+    ['jisDecodeTable', 'eucjpDecodeTable'],
+    ['jis0212DecodeTable', 'eucjp0212DecodeTable'],
+    ['jisEncodeTable', 'eucjpEncodeTable'],
+  ]) {
+    expect((await getter(jis))()).toBe((await getter(euc))());
+  }
+});
+
+test('EUC-JP / JIS の 0208 デコードビューは区点 1〜94 の 8836 要素', async () => {
+  expect((await getter('eucjpDecodeTable'))().length).toBe(8836);
+  expect((await getter('sjisDecodeTable'))().length).toBe(11280);
+});
+
 test('2 回目以降は同じインスタンスを返す', async () => {
   for (const name of ['sjisDecodeTable', 'sjisEncodeTable', 'eucjp0212DecodeTable', 'jisEncodeTable']) {
     const get = await getter(name);
@@ -180,6 +195,29 @@ test('deriveEncode は小さいポインタを優先し、既存の値を上書�
   into[0x3000] = 7;
   deriveEncode(Uint16Array.from([0, 0x4e00, 0x4e01, 0x4e00, 0x3000]), 0x4000, into);
   expect([into[0x4e00], into[0x4e01], into[0x3000], into[0]]).toEqual([0x4002, 0x4003, 7, 0]);
+});
+
+test('deriveEncode は pointerOffset を足した絶対ポインタを入れる', async () => {
+  const { deriveEncode } = await import('../src/tables/base');
+  const into = new Uint16Array(65536);
+  const decode = Uint16Array.from([0x4e00, 0, 0x4e01]);
+  deriveEncode(decode.subarray(2), 0, into, 2);
+  expect(into[0x4e01]).toBe(3);
+  deriveEncode(decode.subarray(0, 2), 0x4000, into);
+  expect(into[0x4e00]).toBe(0x4001);
+});
+
+test('EUC-JP のエンコード導出は 0208 の 1〜88 区 → 0212 → 0208 の 89〜94 区の順', async () => {
+  const { deriveEucjpEncode } = await import('../src/tables/base-0212');
+  const d0208 = new Uint16Array(8836);
+  const d0212 = new Uint16Array(8836);
+  d0208[8271] = 0x4e00; // 88 区の最後
+  d0212[0] = 0x4e00;
+  d0212[1] = 0x4e01;
+  d0208[8272] = 0x4e01; // 89 区の最初
+  d0208[8835] = 0x4e02; // 94 区の最後
+  const t = deriveEucjpEncode(d0208, d0212);
+  expect([t[0x4e00], t[0x4e01], t[0x4e02]]).toEqual([8272, 0x4000 | 2, 8836]);
 });
 
 test('checksum は FNV-1a（下位・上位バイトの順）', () => {

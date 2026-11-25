@@ -59,11 +59,14 @@ export function getJis0208Base(): Uint16Array | null {
   return cached;
 }
 
-/** デコード表から逆引きを作る。小さいポインタが優先され、既に値のある単位は上書きしない */
-export function deriveEncode(decode: Uint16Array, flag: number, into: Uint16Array): void {
+/**
+ * デコード表から逆引きを作る。小さいポインタが優先され、既に値のある単位は上書きしない。
+ * decode が表の一部（subarray）のときは、その先頭のポインタを pointerOffset に渡す。
+ */
+export function deriveEncode(decode: Uint16Array, flag: number, into: Uint16Array, pointerOffset = 0): void {
   for (let i = 0; i < decode.length; i++) {
     const cp = decode[i];
-    if (cp !== 0 && into[cp] === 0) into[cp] = flag | (i + 1);
+    if (cp !== 0 && into[cp] === 0) into[cp] = flag | (pointerOffset + i + 1);
   }
 }
 
