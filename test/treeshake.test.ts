@@ -4,11 +4,11 @@ import { describe, expect, test } from 'vitest';
 
 const root = resolve(import.meta.dirname, '..');
 
-async function bundle(name: string) {
+async function bundle(name: string, minify = true) {
   const result = await build({
     stdin: { contents: `export { ${name} } from './src/index.ts'`, resolveDir: root, loader: 'ts' },
     bundle: true,
-    minify: true,
+    minify,
     metafile: true,
     write: false,
     format: 'esm',
@@ -18,7 +18,7 @@ async function bundle(name: string) {
       .filter(([, v]) => v.bytesInOutput > 0)
       .map(([f]) => f),
   );
-  return { inputs, bytes: result.outputFiles[0].contents.length };
+  return { inputs, text: result.outputFiles[0].text };
 }
 
 describe('ツリーシェイキング', () => {
@@ -39,10 +39,12 @@ describe('ツリーシェイキング', () => {
     },
   );
 
-  test('isSjis だけを使うと他の判定関数のコードは入らない', async () => {
-    const sjis = await bundle('isSjis');
-    const all = await bundle('detect');
-    // 他の判定（utf32 / utf16 / utf8 / eucjp など）が残っていれば detect 全体に近いサイズになる
-    expect(sjis.bytes).toBeLessThan(all.bytes * 0.5);
+  test('isSjis だけを使うと他の判定関数の本体は入らない', async () => {
+    // 圧縮しないバンドルで、関数宣言の有無を直接確かめる
+    const { text } = await bundle('isSjis', false);
+    expect(text).toMatch(/function sjis\(/);
+    for (const other of ['utf32', 'utf16', 'utf16be', 'utf16le', 'binary', 'ascii', 'jis', 'utf8', 'eucjp']) {
+      expect(text).not.toMatch(new RegExp(`function ${other}\\(`));
+    }
   });
 });

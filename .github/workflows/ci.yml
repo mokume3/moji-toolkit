@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node-version: [20, 22, 24]
+        node-version: [22, 24]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,8 +20,27 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
-      - run: npm run build
+      # size は内部でビルドしてから計測する
       - run: npm run size
+
+  # ライブラリ自体は Node 20 以上をサポートするが、開発用ツールは Node 22 以上が必要。
+  # ビルドは Node 22 で行い、成果物を Node 20 で動かして確かめる。
+  node20-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node --version
+      - run: node scripts/smoke.mjs
+      - run: node scripts/smoke.cjs
 
   browser:
     runs-on: ubuntu-latest
