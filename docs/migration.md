@@ -108,16 +108,25 @@ const sjis = encodeSjis(str); // Uint8Array
 | `UTF16BE` → `UTF16LE` | `encodeUtf16le(decodeUtf16be(bytes))` |
 | `UTF16LE` → `UTF16BE` | `encodeUtf16be(decodeUtf16le(bytes))` |
 
-文字列を経由する組み合わせは、変換できる入力では encoding.js と同じ結果になります。不正なバイト列を含む入力の結果までは一致を保証していません（直接変換の関数だけが全数テストの対象です）。
+文字列を経由する組み合わせは、変換できる入力では encoding.js と同じ結果になります。不正なバイト列を含む入力の結果までは一致を保証していません（直接変換の関数だけが全数テストの対象です）。違いの詳細は「既知の差分」を参照してください。
 
 ### その他
 
 - `from: 'AUTO'`（または省略）: 先に `detect(bytes)` で文字コードを調べ、結果に応じて関数を選びます。
   ```ts
   const enc = detect(bytes);
-  const str = enc === 'SJIS' ? decodeSjis(bytes) : enc === 'EUCJP' ? decodeEucjp(bytes) : decodeUtf8(bytes);
+  const str =
+    enc === 'SJIS' ? decodeSjis(bytes)
+    : enc === 'EUCJP' ? decodeEucjp(bytes)
+    : enc === 'JIS' ? decodeJis(bytes)
+    : enc === 'UTF16' ? decodeUtf16(bytes)
+    : enc === 'UTF16BE' ? decodeUtf16be(bytes)
+    : enc === 'UTF16LE' ? decodeUtf16le(bytes)
+    : decodeUtf8(bytes); // UTF8（ASCII もここで読める）
   ```
+  `detect` が `UTF32`・`BINARY`・`false` を返した入力は、対応する復号関数がないため、呼び出し側で扱いを決めてください。
 - `UTF32`、`BINARY`、`ASCII` への変換: encoding.js では変換せず入力をそのまま返す組み合わせです。jisx では何もしないのと同じなので、関数はありません。
+- 変換元と変換先の組み合わせが未対応のとき（`SJIS` → `SJIS` のような同じ文字コード同士、`ASCII` / `BINARY` / `UTF32` を変換元にする場合など）、encoding.js は入力をそのまま返します。jisx には対応する関数がないので、変換せず入力をそのまま使ってください。位置引数の形 `Encoding.convert(data, to, from)` も、オプション形（`{ to, from }`）と同じ対応表で置き換えられます。
 - 名前の別名（`'CP932'`、`'UTF-8'` など）: jisx には名前を解釈する入口がないため、関数名で選びます。
 
 ## `Encoding.detect` と判定関数
@@ -154,20 +163,28 @@ const sjis = encodeSjis(str); // Uint8Array
 
 ## 既知の差分
 
-次の振る舞いは encoding.js と一致しません。新しい型（`string` と `Uint8Array`）で表せる入力と出力は、すべて encoding.js と一致します。差分を切り替えるオプションはありません。
+次の振る舞いは encoding.js と一致しません。直接対応する関数（`encode*` / `decode*`、日本語文字コード間のバイト列変換、`detect`、`urlEncode` / `urlDecode`、base64、かな変換）は、新しい型（`string` と `Uint8Array`）で表せる入力と出力が encoding.js と一致します。文字列を経由して組み合わせる変換は対象外です（下の「文字列を経由する組み合わせ」と、前節の注記を参照）。差分を切り替えるオプションはありません。
 
 1. **一括入口 `convert` と `type` オプションがない。** 関数ごとに戻り値の型が決まります。
 2. **`detect` は文字列を受け付けず、`UNICODE` を返さない。**
    - 入力はバイト列（`BytesInput`）だけです。encoding.js の `isUNICODE`（255 を超える値があれば `UNICODE`）はバイト列では成り立たないため、提供しません。
    - 候補に指定できるのは正規名の `'UTF32'`・`'UTF16'`・`'UTF16BE'`・`'UTF16LE'`・`'BINARY'`・`'ASCII'`・`'JIS'`・`'UTF8'`・`'EUCJP'`・`'SJIS'` の配列だけです。
      `'AUTO'`、カンマ区切りの文字列、`'CP932'` のような別名、`'UNICODE'` は使えません。未知の名前は `Undefined encoding: …` を投げます。
-   - encoding.js の既定の順序で `UNICODE` が返る入力では、jisx は `false` を返します。
-3. **`urlDecode` / `base64Decode` は `Uint8Array` を返す。** encoding.js が数値配列に 255 を超える値や `NaN` を入れる入力では、結果が一致しません。jisx の扱いは次のとおりです。
+   - jisx の `detect` は `'UNICODE'` を返しません。文字列を渡すと `TypeError` になります（下記の入力検査を参照）。255 を超える値を含む数値配列は 256 で割った余りにそろえて判定されるため、意味のある結果にはなりません（例: `detect(stringToCode('あい'))` は `[0x42, 0x44]` として扱われ `'ASCII'` を返します）。JS の文字列はすでに Unicode なので、判定する対象がありません。
+3. **`urlDecode` / `base64Decode` は `Uint8Array` を返す。** `base64Decode` の違いは戻り値の型だけで、値は常に 0〜255 です。`urlDecode` では、encoding.js が数値配列に 255 を超える値や `NaN` を入れる入力で結果が一致しません。jisx の `urlDecode` の扱いは次のとおりです。
    - 255 を超える値になる場合（`%` 以外の非 ASCII 文字を含む入力など）: 256 で割った余りを格納します（`Uint8Array` の通常の代入規則）。
    - `NaN` になる場合（`%zz` のような不正なエスケープ）: `0` になります。
 4. **文字種変換は文字列専用。** encoding.js の `toHankakuCase` などが受け付ける数値配列は渡せません。数値配列を扱っていた場合は、`codeToString` で文字列にしてから呼び、必要なら `stringToCode` で戻します。
 
+5. **文字列を経由する組み合わせ（設計者の承認待ち）。** 前節の表にある `encodeSjis(decodeUtf8(bytes))` のような組み合わせは、直接変換の関数ではありません。実測では、正しい入力は全コード空間で encoding.js と一致します。次の入力では一致しません。
+   - 不正な UTF-8 を `SJIS` / `EUCJP` / `JIS` に変換する場合: encoding.js は不正なバイトごとに `?` を出力しますが、jisx は不正なバイトを取り除きます。
+   - 8 ビットのバイトを含む `JIS` を `UTF8` に変換する場合: encoding.js はそのバイトをそのまま通しますが、jisx は復号して変換します。
+
 実装中に確認した、次の差分と補足もあります。
+
+- **文字列・`null` を渡すと `TypeError`。** バイト列を受け取る関数（`BytesInput`）に文字列、`null`、`undefined` を渡すと `TypeError` を投げます（encoding.js は黙って何かを返していました）。文字列は先に `encodeUtf8(str)` や `stringToCode(str)` でバイト列・数値配列にしてください。例外として `detect(null)` / `detect(undefined)` は encoding.js と同じく `false` を返します。文字列を受け取る関数に文字列以外を渡した場合も `TypeError` です。
+- **`JisxTableUnavailableError` は ESM と CJS で別のクラス。** 両方のビルドを混在させる場合は `instanceof` ではなく `e.name === 'JisxTableUnavailableError'` で判定してください。
+- **`error.view` は共有ビューの名前になることがある。** JIS / EUC-JP の失敗では、`'eucjpDecode'` のように共有している変換表の名前が入る場合があります。
 
 - **`urlEncode` に 255 を超える値を含む数値配列を渡した場合。** encoding.js は `encodeURIComponent` に切り替えて文字列として処理します。jisx は入力のバイトを 256 で割った余りにそろえてから処理します。`Uint8Array` と 0〜255 の値だけの配列では一致します。
 - **`encodeUtf16be` / `encodeUtf16le` は `bom` オプションを無視する。** encoding.js の `UTF16BE` / `UTF16LE` への変換と同じ振る舞いです。BOM を付けられるのは `encodeUtf16` だけです。

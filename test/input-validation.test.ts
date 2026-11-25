@@ -94,7 +94,8 @@ describe('バイト列入力の検査', () => {
     expect(urlEncode(view as any)).toBe('%93%FA%96%7B');
   });
 
-  it('SharedArrayBuffer をバイト列として読む', () => {
+  // ブラウザでは cross-origin isolation がないと SharedArrayBuffer が存在しない
+  it.runIf(typeof SharedArrayBuffer !== 'undefined')('SharedArrayBuffer をバイト列として読む', () => {
     const sab = new SharedArrayBuffer(3);
     new Uint8Array(sab).set([0x61, 0x62, 0x63]);
     expect(decodeUtf8(sab as any)).toBe('abc');
