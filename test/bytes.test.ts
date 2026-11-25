@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest';
 import { createSink, finishSink, pushByte, toBytes, unitsToString } from '../src/internal/bytes';
 
-test('toBytes はオフセット付きビューの範囲だけを読む', () => {
+// Buffer は Node 専用
+test.skipIf(typeof Buffer === 'undefined')('toBytes はオフセット付きビューの範囲だけを読む', () => {
   const buf = new Uint8Array([1, 2, 3, 4, 5, 6]).buffer;
   expect(toBytes(new Uint8Array(buf, 2, 3))).toEqual(new Uint8Array([3, 4, 5]));
   expect(Array.from(toBytes(Buffer.from([9, 8])))).toEqual([9, 8]);

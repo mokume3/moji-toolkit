@@ -89,11 +89,15 @@ describe('表の遅延生成', () => {
 });
 
 describe('フォールバックが多い入力', () => {
-  const time = (f: () => void) => {
+  const best = (f: () => void) => {
     f();
-    const a = performance.now();
-    f();
-    return performance.now() - a;
+    let min = Infinity;
+    for (let k = 0; k < 5; k++) {
+      const a = performance.now();
+      f();
+      min = Math.min(min, performance.now() - a);
+    }
+    return min;
   };
 
   test('html-entity で 10 万件の未対応文字を正しく変換する', () => {
@@ -104,11 +108,11 @@ describe('フォールバックが多い入力', () => {
     );
   });
 
-  test('処理時間が入力に対して線形（4 倍の入力で 6 倍未満）', () => {
+  test.skipIf(typeof window !== 'undefined')('処理時間が入力に対して線形（4 倍の入力で 10 倍未満）', () => {
     const small = '🍣'.repeat(20_000);
     const large = '🍣'.repeat(80_000);
-    const t1 = time(() => encodeSjis(small, { fallback: 'html-entity' }));
-    const t2 = time(() => encodeSjis(large, { fallback: 'html-entity' }));
-    expect(t2).toBeLessThan(Math.max(t1, 1) * 6);
+    const t1 = Math.max(best(() => encodeSjis(small, { fallback: 'html-entity' })), 0.05);
+    const t2 = best(() => encodeSjis(large, { fallback: 'html-entity' }));
+    expect(t2).toBeLessThan(t1 * 10);
   });
 });

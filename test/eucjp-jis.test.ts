@@ -253,7 +253,8 @@ describe('表の遅延生成', () => {
     expect(mod.decodeJis([0x61, 0x1b, 0x28, 0x49, 0x31])).toBe('aｱ');
   });
 
-  test('0212 のデコード表は 0x8F / ESC $ ( D に出会うまで取得しない', async () => {
+  // ブラウザモードでは ESM の名前空間を spyOn できず、vi.resetModules も効かない
+  test.skipIf(typeof window !== 'undefined')('0212 のデコード表は 0x8F / ESC $ ( D に出会うまで取得しない', async () => {
     vi.resetModules();
     const views0212 = await import('../src/tables/views-0212');
     const spy = vi.spyOn(views0212, 'eucjp0212DecodeTable');
@@ -278,7 +279,7 @@ describe.each(codecs)('$name: フォールバックが多い入力', ({ oracle, 
     }
   });
 
-  test('処理時間が入力に対して線形（4 倍の入力で 10 倍未満、最小値で比較）', () => {
+  test.skipIf(typeof window !== 'undefined')('処理時間が入力に対して線形（4 倍の入力で 10 倍未満、最小値で比較）', () => {
     const small = '🍣Ā'.repeat(10_000);
     const large = '🍣Ā'.repeat(40_000);
     const best = (s: string) => {

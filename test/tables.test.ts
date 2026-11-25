@@ -59,7 +59,8 @@ test.each(['sjis', 'eucjp', 'jis'])('%sEncodeTable は正解ビューと一致',
   expectSameTable(table, oracle(`${v}Encode` as EncodeView));
 });
 
-test('TextDecoder が日本語に対応していないと unsupported エラー', async () => {
+// ブラウザモードでは vi.resetModules が効かず、モジュールのキャッシュ済みの表が使われるため Node のみ
+test.skipIf(typeof window !== 'undefined')('TextDecoder が日本語に対応していないと unsupported エラー', async () => {
   stubUnsupportedTextDecoder();
   const { sjisDecodeTable } = await import('../src/tables/views');
   expect(() => sjisDecodeTable()).toThrow(
@@ -71,7 +72,7 @@ test('TextDecoder が日本語に対応していないと unsupported エラー'
   );
 });
 
-test('TextDecoder が違う表を出すと checksum-mismatch エラー', async () => {
+test.skipIf(typeof window !== 'undefined')('TextDecoder が違う表を出すと checksum-mismatch エラー', async () => {
   // shift_jis のときだけ 0x88 0x9F（亜 U+4E9C）を別の文字（一 U+4E00）にずらす
   const Real = TextDecoder;
   vi.stubGlobal(
@@ -112,7 +113,7 @@ test('一括デコードの区切りが揃わないエンジンでは 1 つず�
   expect(single).toBe(11280 + 8836);
 });
 
-test('失敗はキャッシュされず、後から登録した表で成功する', async () => {
+test.skipIf(typeof window !== 'undefined')('失敗はキャッシュされず、後から登録した表で成功する', async () => {
   const { buildJis0208BaseFromTextDecoder } = await import('../src/tables/base');
   const { buildJis0212BaseFromTextDecoder } = await import('../src/tables/base-0212');
   const jis0208 = buildJis0208BaseFromTextDecoder()!;

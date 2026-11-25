@@ -168,20 +168,53 @@ function utf32(d: Uint8Array): boolean {
   return false;
 }
 
-function wrap(f: (d: Uint8Array) => boolean): (bytes: BytesInput) => boolean {
-  return (bytes) => {
-    const d = toBytes(bytes);
-    return d.length > 0 && f(d);
-  };
+// ツリーシェイキングのため、副作用のあるトップレベル呼び出しを避けて関数宣言にする
+export function isUtf32(bytes: BytesInput): boolean {
+  const d = toBytes(bytes);
+  return d.length > 0 && utf32(d);
 }
 
-export const isUtf32 = wrap(utf32);
-export const isUtf16 = wrap(utf16);
-export const isUtf16be = wrap(utf16be);
-export const isUtf16le = wrap(utf16le);
-export const isBinary = wrap(binary);
-export const isAscii = wrap(ascii);
-export const isJis = wrap(jis);
-export const isUtf8 = wrap(utf8);
-export const isEucjp = wrap(eucjp);
-export const isSjis = wrap(sjis);
+export function isUtf16(bytes: BytesInput): boolean {
+  const d = toBytes(bytes);
+  return d.length > 0 && utf16(d);
+}
+
+export function isUtf16be(bytes: BytesInput): boolean {
+  const d = toBytes(bytes);
+  return d.length > 0 && utf16be(d);
+}
+
+export function isUtf16le(bytes: BytesInput): boolean {
+  const d = toBytes(bytes);
+  return d.length > 0 && utf16le(d);
+}
+
+export function isBinary(bytes: BytesInput): boolean {
+  const d = toBytes(bytes);
+  return d.length > 0 && binary(d);
+}
+
+export function isAscii(bytes: BytesInput): boolean {
+  const d = toBytes(bytes);
+  return d.length > 0 && ascii(d);
+}
+
+export function isJis(bytes: BytesInput): boolean {
+  const d = toBytes(bytes);
+  return d.length > 0 && jis(d);
+}
+
+export function isUtf8(bytes: BytesInput): boolean {
+  const d = toBytes(bytes);
+  return d.length > 0 && utf8(d);
+}
+
+export function isEucjp(bytes: BytesInput): boolean {
+  const d = toBytes(bytes);
+  return d.length > 0 && eucjp(d);
+}
+
+export function isSjis(bytes: BytesInput): boolean {
+  const d = toBytes(bytes);
+  return d.length > 0 && sjis(d);
+}
