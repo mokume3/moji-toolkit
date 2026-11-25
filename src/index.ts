@@ -48,3 +48,4 @@ export {
   jisToSjis,
   jisToEucjp,
 } from './convert/japanese';
+export { JisxTableUnavailableError } from './tables/errors';
