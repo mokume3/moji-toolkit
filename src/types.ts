@@ -1,0 +1,28 @@
+export type BytesInput = Uint8Array | ArrayBuffer | ArrayLike<number>;
+
+export type Fallback = 'html-entity' | 'html-entity-hex' | 'ignore' | 'error';
+
+export interface EncodeOptions {
+  /** 変換先に存在しない文字の扱い。未指定時は `?` に置き換える */
+  fallback?: Fallback;
+}
+
+export interface Utf16EncodeOptions {
+  /**
+   * BOM の付与。真で文字列以外なら BE、文字列は先頭が `B`/`b` なら BE、それ以外は LE
+   * （encoding.js と同じ解釈）
+   */
+  bom?: boolean | string;
+}
+
+export type DetectedEncoding =
+  | 'UTF32'
+  | 'UTF16'
+  | 'UTF16BE'
+  | 'UTF16LE'
+  | 'BINARY'
+  | 'ASCII'
+  | 'JIS'
+  | 'UTF8'
+  | 'EUCJP'
+  | 'SJIS';
