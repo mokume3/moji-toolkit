@@ -1,0 +1,187 @@
+import { toBytes } from '../internal/bytes';
+import type { BytesInput } from '../types';
+
+// encoding.js の encoding-detect.js の移植。入力は常にバイト列なので 0xFF 超の判定は不要。
+// 空入力はどの文字コードでもないものとして false を返す（encoding.js の detect と同じ）。
+
+function binary(d: Uint8Array): boolean {
+  for (let i = 0; i < d.length; i++) {
+    const c = d[i];
+    if (c <= 0x07 || c === 0xff) return true;
+  }
+  return false;
+}
+
+function ascii(d: Uint8Array): boolean {
+  for (let i = 0; i < d.length; i++) {
+    const b = d[i];
+    if (b >= 0x80 || b === 0x1b) return false;
+  }
+  return true;
+}
+
+function jis(d: Uint8Array): boolean {
+  const len = d.length;
+  for (let i = 0; i < len; i++) {
+    const b = d[i];
+    if (b >= 0x80) return false;
+    if (b === 0x1b) {
+      if (i + 2 >= len) return false;
+      const e1 = d[i + 1];
+      const e2 = d[i + 2];
+      if (e1 === 0x24) {
+        if (e2 === 0x28 || e2 === 0x40 || e2 === 0x42) return true;
+      } else if (e1 === 0x26 && e2 === 0x40) {
+        return true;
+      } else if (e1 === 0x28) {
+        if (e2 === 0x42 || e2 === 0x49 || e2 === 0x4a) return true;
+      }
+    }
+  }
+  return false;
+}
+
+function eucjp(d: Uint8Array): boolean {
+  const len = d.length;
+  for (let i = 0; i < len; i++) {
+    let b = d[i];
+    if (b < 0x80) continue;
+    if (b < 0x8e) return false;
+    if (b === 0x8e) {
+      if (i + 1 >= len) return false;
+      b = d[++i];
+      if (b < 0xa1 || b > 0xdf) return false;
+    } else if (b === 0x8f) {
+      if (i + 2 >= len) return false;
+      b = d[++i];
+      if (b < 0xa2 || b > 0xed) return false;
+      b = d[++i];
+      if (b < 0xa1 || b > 0xfe) return false;
+    } else if (b >= 0xa1 && b <= 0xfe) {
+      if (i + 1 >= len) return false;
+      b = d[++i];
+      if (b < 0xa1 || b > 0xfe) return false;
+    } else {
+      return false;
+    }
+  }
+  return true;
+}
+
+function sjis(d: Uint8Array): boolean {
+  const len = d.length;
+  for (let i = 0; i < len; i++) {
+    let b = d[i];
+    if (b <= 0x80 || (b >= 0xa1 && b <= 0xdf)) continue;
+    if (b === 0xa0 || b > 0xfc || i + 1 >= len) return false;
+    const lead = b;
+    b = d[++i];
+    if (b < 0x40 || b > 0xfc || b === 0x7f || (lead === 0xfc && b > 0x4b)) return false;
+  }
+  return true;
+}
+
+function cont(b: number, lo = 0x80, hi = 0xbf): boolean {
+  return b >= lo && b <= hi;
+}
+
+function utf8(d: Uint8Array): boolean {
+  const len = d.length;
+  for (let i = 0; i < len; i++) {
+    const b = d[i];
+    if (b <= 0x7f && b !== 0x1b) continue;
+    if (b >= 0xc2 && b <= 0xdf) {
+      if (i + 1 >= len || !cont(d[i + 1])) return false;
+      i++;
+    } else if (b >= 0xe0 && b <= 0xef) {
+      if (i + 2 >= len) return false;
+      const lo = b === 0xe0 ? 0xa0 : 0x80;
+      const hi = b === 0xed ? 0x9f : 0xbf;
+      if (!cont(d[i + 1], lo, hi) || !cont(d[i + 2])) return false;
+      i += 2;
+    } else if (b >= 0xf0 && b <= 0xf4) {
+      if (i + 3 >= len) return false;
+      const lo = b === 0xf0 ? 0x90 : 0x80;
+      const hi = b === 0xf4 ? 0x8f : 0xbf;
+      if (!cont(d[i + 1], lo, hi) || !cont(d[i + 2]) || !cont(d[i + 3])) return false;
+      i += 3;
+    } else {
+      return false;
+    }
+  }
+  return true;
+}
+
+function firstZero(d: Uint8Array): number {
+  for (let i = 0; i < d.length; i++) if (d[i] === 0) return i;
+  return -1;
+}
+
+function utf16(d: Uint8Array): boolean {
+  if (d.length < 2) return false;
+  const b1 = d[0];
+  const b2 = d[1];
+  if ((b1 === 0xff && b2 === 0xfe) || (b1 === 0xfe && b2 === 0xff)) return true;
+  const pos = firstZero(d);
+  if (pos < 0) return false;
+  const next = d[pos + 1]; // BE
+  if (next !== undefined && next > 0 && next < 0x80) return true;
+  const prev = d[pos - 1]; // LE
+  return prev !== undefined && prev > 0 && prev < 0x80;
+}
+
+function utf16be(d: Uint8Array): boolean {
+  if (d.length < 2) return false;
+  if (d[0] === 0xfe && d[1] === 0xff) return true;
+  const pos = firstZero(d);
+  return pos >= 0 && pos % 2 === 0;
+}
+
+function utf16le(d: Uint8Array): boolean {
+  if (d.length < 2) return false;
+  if (d[0] === 0xff && d[1] === 0xfe) return true;
+  const pos = firstZero(d);
+  return pos >= 0 && pos % 2 !== 0;
+}
+
+function utf32(d: Uint8Array): boolean {
+  const len = d.length;
+  if (len < 4) return false;
+  const b1 = d[0];
+  const b2 = d[1];
+  const b3 = d[2];
+  const b4 = d[3];
+  if (b1 === 0 && b2 === 0 && b3 === 0xfe && b4 === 0xff) return true;
+  if (b1 === 0xff && b2 === 0xfe && b3 === 0 && b4 === 0) return true;
+  let pos = -1;
+  for (let i = 0; i < len; i++) {
+    if (d[i] === 0 && d[i + 1] === 0 && d[i + 2] === 0) {
+      pos = i;
+      break;
+    }
+  }
+  if (pos < 0) return false;
+  const next = d[pos + 3];
+  if (next !== undefined && next > 0 && next <= 0x7f) return d[pos + 2] === 0 && d[pos + 1] === 0;
+  const prev = d[pos - 1];
+  if (prev !== undefined && prev > 0 && prev <= 0x7f) return d[pos + 1] === 0 && d[pos + 2] === 0;
+  return false;
+}
+
+function wrap(f: (d: Uint8Array) => boolean): (bytes: BytesInput) => boolean {
+  return (bytes) => {
+    const d = toBytes(bytes);
+    return d.length > 0 && f(d);
+  };
+}
+
+export const isUtf32 = wrap(utf32);
+export const isUtf16 = wrap(utf16);
+export const isUtf16be = wrap(utf16be);
+export const isUtf16le = wrap(utf16le);
+export const isBinary = wrap(binary);
+export const isAscii = wrap(ascii);
+export const isJis = wrap(jis);
+export const isUtf8 = wrap(utf8);
+export const isEucjp = wrap(eucjp);
+export const isSjis = wrap(sjis);
