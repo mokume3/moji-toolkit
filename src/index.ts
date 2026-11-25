@@ -50,3 +50,5 @@ export {
 } from './convert/japanese';
 export { JisxTableUnavailableError } from './tables/errors';
 export { encodeSjis, decodeSjis } from './codecs/sjis';
+export { encodeEucjp, decodeEucjp } from './codecs/eucjp';
+export { encodeJis, decodeJis } from './codecs/jis';
