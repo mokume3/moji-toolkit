@@ -1,0 +1,89 @@
+import { afterEach, describe, expect, test, vi } from 'vitest';
+import { decodeSjis, encodeSjis } from '../src/codecs/sjis';
+import { E, allBmpString, expectSameBytes, oracleDecode, oracleEncode, randomByteArrays } from './helpers/oracle';
+
+const fallbacks = [undefined, 'html-entity', 'html-entity-hex', 'ignore'] as const;
+
+describe('encodeSjis', () => {
+  test.each(fallbacks)('全 BMP + 絵文字 + 単独サロゲートで一致（fallback: %s）', (fb) => {
+    const s = allBmpString() + '🍣a🍺🀀x\uD800';
+    expectSameBytes(encodeSjis(s, { fallback: fb }), oracleEncode(s, 'SJIS', { fallback: fb }));
+  });
+
+  test('単独サロゲート（下位・末尾の上位）も一致', () => {
+    for (const s of ['\uDC00', 'a\uD83C', '\uD83Cb', '\uDC00\uD800', '\uD83C🍣']) {
+      for (const fb of fallbacks) {
+        expectSameBytes(encodeSjis(s, { fallback: fb }), oracleEncode(s, 'SJIS', { fallback: fb }));
+      }
+    }
+  });
+
+  test('fallback: error は encoding.js と同じメッセージで投げる', () => {
+    for (const s of ['a🍣', 'a\uD800', 'Ā']) {
+      let expected: unknown;
+      try {
+        E.convert(s, { to: 'SJIS', from: 'UNICODE', fallback: 'error' });
+      } catch (e) {
+        expected = e;
+      }
+      expect(() => encodeSjis(s, { fallback: 'error' })).toThrow((expected as Error).message);
+    }
+  });
+
+  test('1MB 級の入力でも正しく往復する', () => {
+    const s = 'あいう漢字ｶﾅABC'.repeat(80_000);
+    const bytes = encodeSjis(s);
+    expectSameBytes(bytes, oracleEncode(s, 'SJIS'));
+    expect(decodeSjis(bytes)).toBe(s);
+  });
+});
+
+describe('decodeSjis', () => {
+  test('全コード空間で 1 文字ずつ一致', () => {
+    for (let lead = 0x81; lead <= 0xfc; lead++) {
+      for (let t = 0x00; t <= 0xff; t++) {
+        const b = new Uint8Array([lead, t]);
+        expect(decodeSjis(b)).toBe(oracleDecode(b, 'SJIS'));
+      }
+    }
+    for (let b = 0; b <= 0xff; b++) {
+      expect(decodeSjis(new Uint8Array([b]))).toBe(oracleDecode(new Uint8Array([b]), 'SJIS'));
+    }
+  });
+
+  test('ランダム入力・途中切れで一致', () => {
+    const pool = [0x81, 0x9f, 0xe0, 0xfc, 0x40, 0x7f, 0x80, 0xa1, 0xdf, 0xf0];
+    for (const b of [...randomByteArrays(5, 5000, 64, pool), new Uint8Array([0x82])]) {
+      expect(decodeSjis(b)).toBe(oracleDecode(b, 'SJIS'));
+    }
+  });
+
+  test('ArrayBuffer と配列も受け付ける', () => {
+    expect(decodeSjis(new Uint8Array([0x82, 0xa0]).buffer)).toBe('あ');
+    expect(decodeSjis([0x82, 0xa0])).toBe('あ');
+  });
+});
+
+describe('表の遅延生成', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.resetModules();
+  });
+
+  test('ASCII だけなら表を作らない', async () => {
+    vi.resetModules();
+    vi.stubGlobal(
+      'TextDecoder',
+      class {
+        constructor() {
+          throw new Error('TextDecoder must not be constructed');
+        }
+      },
+    );
+    const mod = await import('../src/codecs/sjis');
+    expect(Array.from(mod.encodeSjis('abc'))).toEqual([0x61, 0x62, 0x63]);
+    expect(mod.decodeSjis([0x61])).toBe('a');
+    expect(Array.from(mod.encodeSjis('ｱ'))).toEqual([0xb1]);
+    expect(mod.decodeSjis([0xb1])).toBe('ｱ');
+  });
+});

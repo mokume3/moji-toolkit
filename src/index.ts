@@ -49,3 +49,4 @@ export {
   jisToEucjp,
 } from './convert/japanese';
 export { JisxTableUnavailableError } from './tables/errors';
+export { encodeSjis, decodeSjis } from './codecs/sjis';
