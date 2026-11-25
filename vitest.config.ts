@@ -10,6 +10,15 @@ export default defineConfig({
           include: ['test/**/*.test.ts'],
         },
       },
+      {
+        test: {
+          name: 'tables',
+          environment: 'node',
+          include: ['test/**/*.test.ts'],
+          exclude: ['test/tables.test.ts', 'test/install.test.ts'],
+          setupFiles: ['test/setup-tables-mode.ts'],
+        },
+      },
     ],
   },
 });

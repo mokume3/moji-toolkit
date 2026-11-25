@@ -130,3 +130,99 @@ function writeGenerated(file: string, views: GeneratedView[]): void {
 
 writeGenerated('overrides-0208.ts', ['sjisDecode', 'eucjpDecode', 'sjisEncode']);
 writeGenerated('overrides-0212.ts', ['eucjp0212Decode', 'eucjpEncode']);
+
+// ---- 基底表の同梱データ（jisx/tables 用）----
+//
+// 値の列をトークン列にして文字列化する。トークンは (n << 2) | kind の整数を可変長で並べたもの。
+//   kind 0: 直前の値からの差（ジグザグ）を n とする 1 件
+//   kind 1: 直前の値から +1 ずつ増える n 件
+//   kind 2: 0（未割り当て）が n 件
+// 可変長は 1 文字あたり 5 ビット + 継続ビット。文字は DATA_ALPHABET から選ぶ（クォートやバックスラッシュを含まない）。
+const DATA_ALPHABET = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_';
+
+function encodeBase(table: Uint16Array): string {
+  let out = '';
+  const put = (n: number): void => {
+    while (n >= 32) {
+      out += DATA_ALPHABET[32 + (n & 31)];
+      n >>>= 5;
+    }
+    out += DATA_ALPHABET[n];
+  };
+  let prev = 0;
+  let i = 0;
+  while (i < table.length) {
+    if (table[i] === 0) {
+      let n = 1;
+      while (i + n < table.length && table[i + n] === 0) n++;
+      put((n << 2) | 2);
+      i += n;
+      continue;
+    }
+    let n = 0;
+    while (i + n < table.length && table[i + n] !== 0 && table[i + n] === prev + 1 + n) n++;
+    if (n >= 2) {
+      put((n << 2) | 1);
+      prev += n;
+      i += n;
+      continue;
+    }
+    const d = table[i] - prev;
+    put(((d << 1) ^ (d >> 31)) << 2);
+    prev = table[i];
+    i++;
+  }
+  return out;
+}
+
+function decodeBaseCheck(data: string, size: number): Uint16Array {
+  const t = new Uint16Array(size);
+  let pos = 0;
+  let prev = 0;
+  let i = 0;
+  const get = (): number => {
+    let n = 0;
+    let shift = 0;
+    for (;;) {
+      const c = DATA_ALPHABET.indexOf(data[pos++]);
+      n |= (c & 31) << shift;
+      if (c < 32) return n;
+      shift += 5;
+    }
+  };
+  while (i < size) {
+    const v = get();
+    const n = v >>> 2;
+    const kind = v & 3;
+    if (kind === 2) i += n;
+    else if (kind === 1) for (let k = 0; k < n; k++) t[i++] = ++prev;
+    else {
+      prev += (n >>> 1) ^ -(n & 1);
+      t[i++] = prev;
+    }
+  }
+  return t;
+}
+
+function writeBaseData(): void {
+  const d0208 = encodeBase(base0208!);
+  const d0212 = encodeBase(base0212!);
+  for (const [d, b] of [[d0208, base0208!], [d0212, base0212!]] as const) {
+    const back = decodeBaseCheck(d, b.length);
+    for (let i = 0; i < b.length; i++) if (back[i] !== b[i]) throw new Error('base data round trip failed at ' + i);
+  }
+  const path = fileURLToPath(new URL('../src/tables/generated/base-data.ts', import.meta.url));
+  const header = `// 生成物・手で編集しない（scripts/gen-tables.ts を npm run gen:tables で実行して再生成する）
+//
+// Node の TextDecoder（WHATWG Encoding Standard の shift_jis / euc-jp）から作った基底表を、
+// 差分トークン列の文字列にしたもの。形式は scripts/gen-tables.ts の「基底表の同梱データ」を参照。
+// src/tables/install.ts 以外から import しないこと（import すると同梱データがバンドルに入る）。
+`;
+  writeFileSync(
+    path,
+    `${header}\nexport const JIS0208_BASE_DATA: string =\n  '${d0208}';\n\nexport const JIS0212_BASE_DATA: string =\n  '${d0212}';\n`,
+  );
+  console.log(`wrote ${path} (${d0208.length} + ${d0212.length} chars)`);
+}
+
+writeBaseData();

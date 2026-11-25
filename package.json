@@ -38,7 +38,7 @@
   "scripts": {
     "build": "tsdown",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --project node",
+    "test": "vitest run --project node --project tables",
     "gen:tables": "tsx scripts/gen-tables.ts"
   },
   "devDependencies": {
