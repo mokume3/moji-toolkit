@@ -3,6 +3,7 @@ export type {
   DetectedEncoding,
   EncodeOptions,
   Fallback,
+  JisCharsetOptions,
   Utf16EncodeOptions,
 } from './types';
 export { codeToString, stringToCode } from './text/code';
@@ -69,3 +70,7 @@ export type { MojikitTableUnavailableReason } from './tables/errors';
 export { encodeSjis, decodeSjis } from './codecs/sjis';
 export { encodeEucjp, decodeEucjp } from './codecs/eucjp';
 export { encodeJis, decodeJis } from './codecs/jis';
+export { isJisx0201 } from './charset/jisx0201';
+export { isJisx0208 } from './charset/jisx0208';
+export { isJisx0212 } from './charset/jisx0212';
+export { isJisx0213 } from './charset/jisx0213';

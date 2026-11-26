@@ -16,6 +16,10 @@ import {
   encodeUtf16le,
   encodeUtf8,
   eucjpToSjis,
+  isJisx0201,
+  isJisx0208,
+  isJisx0212,
+  isJisx0213,
   isUtf8,
   jisToSjis,
   sjisToJis,
@@ -65,6 +69,10 @@ const stringFns: Array<[string, (x: any) => unknown]> = [
   ['toZenkanaCase', toZenkanaCase],
   ['toHankakuSpace', toHankakuSpace],
   ['toZenkakuSpace', toZenkakuSpace],
+  ['isJisx0201', isJisx0201],
+  ['isJisx0208', isJisx0208],
+  ['isJisx0212', isJisx0212],
+  ['isJisx0213', isJisx0213],
 ];
 
 describe('バイト列入力の検査', () => {

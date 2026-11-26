@@ -89,6 +89,62 @@ UTF-16 どうしの変換には、`utf16ToUtf16be`、`utf16ToUtf16le`、`utf16be
 - `detect(bytes, candidates?)`: 文字コード名（`'SJIS'`、`'UTF8'` など）を返します。どれにも当たらなければ `false` です。`candidates` で、調べる候補と順番を指定できます。
 - `isXxx(bytes)`: バイト列がその文字コードの規則に合えば `true` を返します。`isSjis`・`isEucjp`・`isJis`・`isUtf8`・`isUtf16`・`isUtf16be`・`isUtf16le`・`isUtf32`・`isAscii`・`isBinary` があります。
 
+### 文字集合の判定
+
+文字列のすべての文字が、その JIS の文字集合に含まれれば `true` を返します。1 文字でも含まれなければ `false` です。空文字列は `true` です。
+
+| 関数                        | 文字集合                           |   字数 |
+| --------------------------- | ---------------------------------- | -----: |
+| `isJisx0201(str)`           | JIS X 0201（ローマ字と半角カナ）   |    160 |
+| `isJisx0208(str, options?)` | JIS X 0208（1〜8 区と 16〜84 区）  |  6,879 |
+| `isJisx0212(str, options?)` | JIS X 0212（補助漢字と補助非漢字） |  6,067 |
+| `isJisx0213(str, options?)` | JIS X 0213:2004 の第 1 面・第 2 面 | 11,233 |
+
+- `isJisx0201` は、ASCII の印字文字と空白（95 字）、`¥`・`‾`、半角カナ（63 字）です。
+- JIS X 0208 は、NEC 特殊文字（13 区）、NEC 選定 IBM 拡張文字（89〜92 区）、IBM 拡張文字を含みません。`髙` のような IBM 拡張漢字は、どの集合にも含まれません。
+- `isJisx0213` の字数には、`か゚`（U+304B U+309A）のような 2 つのコードポイントの並び 25 字を含みます。補助面の文字（`𠀋` など）も判定できます。JIS X 0208 の文字は、すべて JIS X 0213 に含まれます。
+- 孤立したサロゲートや、改行・タブなどの制御文字は、どの集合にも含まれません。
+- `isJisx0201` 以外は、変換関数と同じく、`TextDecoder` が日本語に対応しているか、`mojikit/tables` の `installTables()` を先に呼ぶ必要があります。表を作れないときは `MojikitTableUnavailableError` を投げます。
+
+```ts
+isJisx0208('漢字ひらがな'); // true
+isJisx0208('髙'); // false
+isJisx0213('𠀋'); // true
+isJisx0201('ｱｲｳ'); // true
+isJisx0208('ｱｲｳ'); // false
+```
+
+#### 別の形を持つ文字
+
+同じ JIS の文字を、CP932（Windows）と規格書側とで別の Unicode の文字に当てている場合があります。どちらの形も「含まれる」と判定します。
+
+| 位置 | CP932 の形  | 規格書側の形 |
+| ---- | ----------- | ------------ |
+| 1-17 | `￣` U+FFE3 | `‾` U+203E   |
+| 1-29 | `―` U+2015  | `—` U+2014   |
+| 1-33 | `～` U+FF5E | `〜` U+301C  |
+| 1-34 | `∥` U+2225  | `‖` U+2016   |
+| 1-61 | `－` U+FF0D | `−` U+2212   |
+| 1-79 | `￥` U+FFE5 | `¥` U+00A5   |
+| 1-81 | `￠` U+FFE0 | `¢` U+00A2   |
+| 1-82 | `￡` U+FFE1 | `£` U+00A3   |
+| 2-44 | `￢` U+FFE2 | `¬` U+00AC   |
+
+JIS X 0212 の 2-23 は、`～` U+FF5E と `~` U+007E の両方です。
+
+#### ASCII の範囲の形（`asciiForms`）
+
+別の形のうち ASCII の範囲（U+0000〜U+007F）のものは、既定では含めません。たとえば JIS X 0208 の 1-32 の `\`（U+005C）を `true` にすると、半角の記号のうち `\` だけが `true` になってしまうためです。`{ asciiForms: true }` を渡すと含めます。全角英数字や全角記号が ASCII に当てられた形も含まれるので、`'ABC'` も `true` になります。
+
+```ts
+isJisx0208('ABC'); // false
+isJisx0208('ABC', { asciiForms: true }); // true
+isJisx0212('~'); // false
+isJisx0212('~', { asciiForms: true }); // true
+```
+
+ASCII の範囲の外の形（`¥` `‾` `¢` `£` `¬` など）は、`asciiForms` によらず常に含まれます。`isJisx0201` はオプションを取りません。
+
 ### かな・全角半角の変換（文字列 → 文字列）
 
 | 関数             | 変換                        | 例                               |
@@ -121,7 +177,9 @@ UTF-16 どうしの変換には、`utf16ToUtf16be`、`utf16ToUtf16le`、`utf16be
 | `encodeSjis` だけ                 |  1.58 KB |  3 KB |
 | `decodeSjis` だけ                 |  1.39 KB |  2 KB |
 | `detect` だけ                     |  1.35 KB |  2 KB |
-| 全関数（`mojikit/tables` を除く） |  8.68 KB | 12 KB |
+| `isJisx0208` だけ                 |  1.47 KB |  2 KB |
+| `isJisx0213` だけ                 |  4.72 KB |  6 KB |
+| 全関数（`mojikit/tables` を除く） | 12.73 KB | 13 KB |
 | `mojikit/tables`                  | 15.53 KB | 29 KB |
 
 変換表は `TextDecoder` から実行時に作るため、表のデータはバンドルに入りません。

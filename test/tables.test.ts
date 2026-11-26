@@ -97,6 +97,18 @@ test.skipIf(typeof window !== 'undefined')(
 );
 
 test.skipIf(typeof window !== 'undefined')(
+  'TextDecoder が日本語に対応していないと isJisx0208 は unsupported エラー、isJisx0201 は動く',
+  async () => {
+    stubUnsupportedTextDecoder();
+    const { isJisx0201, isJisx0208 } = await import('../src/index');
+    expect(() => isJisx0208('あ')).toThrow(
+      expect.objectContaining({ name: 'MojikitTableUnavailableError', reason: 'unsupported' }),
+    );
+    expect(isJisx0201('abc')).toBe(true);
+  },
+);
+
+test.skipIf(typeof window !== 'undefined')(
   'TextDecoder が違う表を出すと checksum-mismatch エラー',
   async () => {
     // shift_jis のときだけ 0x88 0x9F（亜 U+4E9C）を別の文字（一 U+4E00）にずらす
