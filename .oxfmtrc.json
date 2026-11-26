@@ -5,6 +5,8 @@
   "ignorePatterns": [
     ".claude/**",
     "src/tables/generated/**",
+    "src/charset/generated/**",
+    "scripts/data/**",
     "docs/superpowers/**",
     "pnpm-lock.yaml",
     "CHANGELOG.md"

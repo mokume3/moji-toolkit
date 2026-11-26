@@ -9,7 +9,12 @@
     "builtin": true,
     "es2022": true
   },
-  "ignorePatterns": ["dist/**", "src/tables/generated/**"],
+  "ignorePatterns": [
+    "dist/**",
+    "src/tables/generated/**",
+    "src/charset/generated/**",
+    "scripts/data/**"
+  ],
   "rules": {},
   "overrides": [
     {
