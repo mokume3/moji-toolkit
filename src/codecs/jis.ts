@@ -1,13 +1,17 @@
-import type { BytesInput, EncodeOptions } from '../types';
+import type { BytesInput, EncodeOptions, Fallback } from '../types';
 import { assertString, toBytes, bmpUnitsToString, type ByteSink } from '../internal/bytes';
-import { writeFallback } from '../internal/fallback';
-import { decodeUtf8, utf8BytesOf } from './utf8';
+import { writeFallback, type RawFallback } from '../internal/fallback';
+import { decodeUtf8 } from './utf8';
 import { jisDecodeTable } from '../tables/views';
 import { jis0212DecodeTable, jisEncodeTable } from '../tables/views-0212';
 
 export function encodeJis(str: string, options?: EncodeOptions): Uint8Array {
   assertString(str);
-  const fallback = options?.fallback;
+  return jisEncode(str, options?.fallback);
+}
+
+/** encodeJis の本体。`raw` は UTF-8 からの直接変換が不正な列の目印を書き出すのに使う */
+export function jisEncode(str: string, fallback: Fallback | undefined, raw?: RawFallback): Uint8Array {
   const len = str.length;
   let buf: Uint8Array = new Uint8Array(len * 2 + 16);
   const sink: ByteSink = { buf, len: 0 };
@@ -82,7 +86,7 @@ export function encodeJis(str: string, options?: EncodeOptions): Uint8Array {
         }
         sink.buf = buf;
         sink.len = n;
-        writeFallback(sink, cp, fallback);
+        writeFallback(sink, cp, fallback, raw);
         buf = sink.buf;
         n = sink.len;
       }
@@ -148,9 +152,21 @@ export function decodeJis(bytes: BytesInput): string {
  * 後続の変換結果と一緒に解釈し直すので、同じように UTF-8 バイト列を経由して復号する（まれなので速度は問わない）
  */
 function decodeJisViaUtf8(data: Uint8Array): string {
+  return decodeUtf8(jisUtf8Bytes(data));
+}
+
+/**
+ * encoding.js の JISToUTF8 と同じバイト列。通常モードの 8 ビットのバイトはそのまま通し、
+ * 半角カナのモードでは範囲外のバイトも同じ式で 3 バイトに変える
+ */
+export function jisUtf8Bytes(data: Uint8Array): Uint8Array {
   const len = data.length;
-  const out: number[] = [];
+  // 1 バイトあたり最大 3 バイト（半角カナ）
+  const out = new Uint8Array(len * 3);
+  let n = 0;
   let mode = 0;
+  let table: Uint16Array | null = null;
+  let table0212: Uint16Array | null = null;
   for (let i = 0; i < len; i++) {
     let b = data[i];
     while (b === 0x1b) {
@@ -167,23 +183,36 @@ function decodeJisViaUtf8(data: Uint8Array): string {
         mode = 0;
       }
       i += 3;
-      if (i >= len) return decodeUtf8(out);
+      if (i >= len) return out.slice(0, n);
       b = data[i];
     }
     if (mode === 0) {
-      out.push(b);
+      out[n++] = b;
     } else if (mode === 2) {
-      out.push(0xef, 0xbc | (((b + 0x40) >> 6) & 3), 0x80 | ((b + 0x40) & 0x3f));
+      const k = b + 0x40;
+      out[n++] = 0xef;
+      out[n++] = 0xbc | ((k >> 6) & 3);
+      out[n++] = 0x80 | (k & 0x3f);
     } else {
       const t = data[++i];
       let u = 0;
       if (b >= 0x21 && b <= 0x7e && t >= 0x21 && t <= 0x7e) {
         const k = (b - 0x21) * 94 + (t - 0x21);
-        u = (mode === 1 ? jisDecodeTable() : jis0212DecodeTable())[k];
+        u = mode === 1 ? (table ??= jisDecodeTable())[k] : (table0212 ??= jis0212DecodeTable())[k];
       }
-      if (u) out.push(...utf8BytesOf(u));
-      else out.push(0x3f);
+      if (u === 0) {
+        out[n++] = 0x3f;
+      } else if (u < 0x80) {
+        out[n++] = u;
+      } else if (u < 0x800) {
+        out[n++] = 0xc0 | (u >> 6);
+        out[n++] = 0x80 | (u & 0x3f);
+      } else {
+        out[n++] = 0xe0 | (u >> 12);
+        out[n++] = 0x80 | ((u >> 6) & 0x3f);
+        out[n++] = 0x80 | (u & 0x3f);
+      }
     }
   }
-  return decodeUtf8(out);
+  return out.slice(0, n);
 }

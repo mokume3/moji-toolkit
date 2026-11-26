@@ -1,12 +1,16 @@
-import type { BytesInput, EncodeOptions } from '../types';
+import type { BytesInput, EncodeOptions, Fallback } from '../types';
 import { assertString, toBytes, bmpUnitsToString, type ByteSink } from '../internal/bytes';
-import { writeFallback } from '../internal/fallback';
+import { writeFallback, type RawFallback } from '../internal/fallback';
 import { eucjp0212DecodeTable, eucjpEncodeTable } from '../tables/views-0212';
 import { eucjpDecodeTable } from '../tables/views';
 
 export function encodeEucjp(str: string, options?: EncodeOptions): Uint8Array {
   assertString(str);
-  const fallback = options?.fallback;
+  return eucjpEncode(str, options?.fallback);
+}
+
+/** encodeEucjp の本体。`raw` は UTF-8 からの直接変換が不正な列の目印を書き出すのに使う */
+export function eucjpEncode(str: string, fallback: Fallback | undefined, raw?: RawFallback): Uint8Array {
   const len = str.length;
   let buf: Uint8Array = new Uint8Array(len * 2 + 16);
   const sink: ByteSink = { buf, len: 0 };
@@ -50,7 +54,7 @@ export function encodeEucjp(str: string, options?: EncodeOptions): Uint8Array {
       } else {
         sink.buf = buf;
         sink.len = n;
-        writeFallback(sink, cp, fallback);
+        writeFallback(sink, cp, fallback, raw);
         buf = sink.buf;
         n = sink.len;
       }

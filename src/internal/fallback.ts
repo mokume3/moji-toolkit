@@ -2,8 +2,23 @@ import type { Fallback } from '../types';
 import { utf8BytesOf } from '../codecs/utf8';
 import { pushByte, type ByteSink } from './bytes';
 
+/**
+ * 不正な UTF-8 の列の代わりに文字列へ置いた目印（孤立した下位サロゲート）を書き出す関数。
+ * UTF-8 → SJIS などの直接変換だけが渡す（`convert/utf8.ts`）
+ */
+export type RawFallback = (sink: ByteSink) => void;
+
 /** 変換先に存在しない 1 コードポイントの代替を書き出す（encoding.js の handleFallback と同じ） */
-export function writeFallback(sink: ByteSink, cp: number, fallback: Fallback | undefined): void {
+export function writeFallback(
+  sink: ByteSink,
+  cp: number,
+  fallback: Fallback | undefined,
+  raw?: RawFallback,
+): void {
+  if (raw !== undefined && cp >= 0xdc00 && cp <= 0xdfff) {
+    raw(sink);
+    return;
+  }
   switch (fallback) {
     case undefined:
       pushByte(sink, 0x3f);

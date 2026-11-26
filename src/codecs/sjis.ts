@@ -1,12 +1,16 @@
-import type { BytesInput, EncodeOptions } from '../types';
+import type { BytesInput, EncodeOptions, Fallback } from '../types';
 import { assertString, createSink, finishSink, toBytes, bmpUnitsToString } from '../internal/bytes';
-import { writeFallback } from '../internal/fallback';
+import { writeFallback, type RawFallback } from '../internal/fallback';
 import { pointerToSjis } from '../tables/pointer';
 import { sjisDecodeTable, sjisEncodeTable } from '../tables/views';
 
 export function encodeSjis(str: string, options?: EncodeOptions): Uint8Array {
   assertString(str);
-  const fallback = options?.fallback;
+  return sjisEncode(str, options?.fallback);
+}
+
+/** encodeSjis の本体。`raw` は UTF-8 からの直接変換が不正な列の目印を書き出すのに使う */
+export function sjisEncode(str: string, fallback: Fallback | undefined, raw?: RawFallback): Uint8Array {
   const len = str.length;
   const sink = createSink(len * 2);
   // 通常文字は 1 単位あたり最大 2 バイトなので、残りの単位数 * 2 の余裕を保てば境界確認は要らない
@@ -37,7 +41,7 @@ export function encodeSjis(str: string, options?: EncodeOptions): Uint8Array {
         buf[n++] = trail;
       } else {
         sink.len = n;
-        writeFallback(sink, cp, fallback);
+        writeFallback(sink, cp, fallback, raw);
         n = sink.len;
         const need = n + (len - i) * 2;
         if (sink.buf.length < need) {
