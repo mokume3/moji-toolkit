@@ -18,7 +18,7 @@ export const JISX0208_EXTRA: readonly number[] = [
   0x00a2, 0x00a3, 0x00a5, 0x00ac, 0x2014, 0x2016, 0x203e, 0x2212, 0x301c,
 ];
 
-/** JIS X 0212 の位置にあって、変換表の値と異なる追加の形（昇順。ASCII の範囲を含む）。1 件 */
+/** JIS X 0212 の位置にあって、変換表の値と異なる追加の形（昇順。U+FF5E だけ。ASCII の形 U+007E は変換表のビューの値から入る）。1 件 */
 export const JISX0212_EXTRA: readonly number[] = [
   0xff5e,
 ];

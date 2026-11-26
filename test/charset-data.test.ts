@@ -22,6 +22,9 @@ test('generated 0213 data has the spec counts', () => {
   expect(JISX0213_SEQUENCES).toHaveLength(25);
   expect(JISX0213_SEQUENCES).toContain('か゚');
   expect(JISX0213_SEQUENCES).toContain('˩˥');
+  // matchesAll は並びの 2 単位目がこの 5 種類のときだけ並びを調べる
+  const seconds = new Set(JISX0213_SEQUENCES.map((s) => s.charCodeAt(1)));
+  expect(seconds).toEqual(new Set([0x2e5, 0x2e9, 0x300, 0x301, 0x309a]));
 });
 
 test('0208 / 0212 extra forms', () => {

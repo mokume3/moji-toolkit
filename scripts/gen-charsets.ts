@@ -191,7 +191,7 @@ const body = [
   ),
   renderNumbers(
     'JISX0212_EXTRA',
-    'JIS X 0212 の位置にあって、変換表の値と異なる追加の形（昇順。ASCII の範囲を含む）',
+    'JIS X 0212 の位置にあって、変換表の値と異なる追加の形（昇順。U+FF5E だけ。ASCII の形 U+007E は変換表のビューの値から入る）',
     extra0212Sorted,
   ),
   `/** JIS X 0213 にだけある単独の文字（packCodePoints で詰めたもの）。${onlySorted.length} 字 */\nexport const JISX0213_ONLY: string =\n  '${packCodePoints(onlySorted)}';\n`,

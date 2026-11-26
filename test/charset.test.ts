@@ -130,6 +130,24 @@ test('0213 members', () => {
   }
   for (const s of ['髙', 'ｱ', ' ', '\n']) expect(isJisx0213(s)).toBe(false);
 });
+
+test('sequence lookup only for the five combining second units', () => {
+  const bits = createBmpBitset();
+  for (const c of [0x3042, 0x304b, 0x309a, 0x300, 0x301, 0x2e5, 0x2e9, 0x61]) addToBitset(bits, c);
+  const sequences = new Set(['か゚', 'a\u0300', '\u02e5\u02e9']);
+  // 2 単位目が 5 種類のどれかで、並びに入っているもの
+  expect(matchesAll('か゚a\u0300\u02e5\u02e9', bits, true, { sequences })).toBe(true);
+  // 2 単位目は 5 種類のひとつだが、並びに入っていない（ビットも立っていなければ false）
+  const bare = createBmpBitset();
+  addToBitset(bare, 0x3042);
+  expect(matchesAll('あ\u309a', bare, false, { sequences })).toBe(false);
+  // 2 単位目が 5 種類以外の組は並びとして扱わず、1 単位ずつ調べる
+  // （並びとして調べていれば true になる組を使い、調べていないことを確かめる）
+  const onlyKa = createBmpBitset();
+  addToBitset(onlyKa, 0x304b);
+  expect(matchesAll('かあ', onlyKa, false, { sequences: new Set(['かあ']) })).toBe(false);
+});
+
 test('surrogate pairs and sequences mixed', () => {
   expect(isJisx0213('𠮟か゚山')).toBe(true);
 });
