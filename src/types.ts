@@ -26,3 +26,11 @@ export type DetectedEncoding =
   | 'UTF8'
   | 'EUCJP'
   | 'SJIS';
+
+export interface JisCharsetOptions {
+  /**
+   * 規格の対応表で ASCII の範囲（U+0000〜U+007F）の文字に当てられた形も、含まれると判定するか。
+   * 既定は false（含めない）
+   */
+  asciiForms?: boolean;
+}
