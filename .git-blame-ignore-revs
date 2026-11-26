@@ -1,0 +1,3 @@
+# 整形だけのコミット（git blame で飛ばす）
+# style: oxfmt でコード全体を整形
+5467779d90e3fcf8a99232e89db49ad09b6881e5
