@@ -71,16 +71,16 @@ const sjis = encodeSjis(str); // Uint8Array
 
 ### Unicode 系と日本語の文字コードの間（バイト列 → バイト列）
 
-直接の関数はありません。`decode*` で文字列に戻してから `encode*` で書き出します。
+UTF-8 との間は直接変換の関数を使います。UTF-16 系との間は、`decode*` で文字列に戻してから `encode*` で書き出します。
 
 | encoding.js (`from` → `to`) | jisx |
 | --- | --- |
-| `SJIS` → `UTF8` | `encodeUtf8(decodeSjis(bytes))` |
-| `EUCJP` → `UTF8` | `encodeUtf8(decodeEucjp(bytes))` |
-| `JIS` → `UTF8` | `encodeUtf8(decodeJis(bytes))` |
-| `UTF8` → `SJIS` | `encodeSjis(decodeUtf8(bytes))` |
-| `UTF8` → `EUCJP` | `encodeEucjp(decodeUtf8(bytes))` |
-| `UTF8` → `JIS` | `encodeJis(decodeUtf8(bytes))` |
+| `SJIS` → `UTF8` | `sjisToUtf8(bytes)` |
+| `EUCJP` → `UTF8` | `eucjpToUtf8(bytes)` |
+| `JIS` → `UTF8` | `jisToUtf8(bytes)` |
+| `UTF8` → `SJIS` | `utf8ToSjis(bytes, options?)` |
+| `UTF8` → `EUCJP` | `utf8ToEucjp(bytes, options?)` |
+| `UTF8` → `JIS` | `utf8ToJis(bytes, options?)` |
 | `SJIS` → `UTF16` | `encodeUtf16(decodeSjis(bytes))` |
 | `SJIS` → `UTF16BE` | `encodeUtf16be(decodeSjis(bytes))` |
 | `SJIS` → `UTF16LE` | `encodeUtf16le(decodeSjis(bytes))` |
@@ -101,14 +101,16 @@ const sjis = encodeSjis(str); // Uint8Array
 | `UTF16` → `UTF8` | `encodeUtf8(decodeUtf16(bytes))` |
 | `UTF16BE` → `UTF8` | `encodeUtf8(decodeUtf16be(bytes))` |
 | `UTF16LE` → `UTF8` | `encodeUtf8(decodeUtf16le(bytes))` |
-| `UTF16` → `UTF16BE` | `encodeUtf16be(decodeUtf16(bytes))` |
-| `UTF16` → `UTF16LE` | `encodeUtf16le(decodeUtf16(bytes))` |
-| `UTF16BE` → `UTF16` | `encodeUtf16(decodeUtf16be(bytes))` |
-| `UTF16LE` → `UTF16` | `encodeUtf16(decodeUtf16le(bytes))` |
-| `UTF16BE` → `UTF16LE` | `encodeUtf16le(decodeUtf16be(bytes))` |
-| `UTF16LE` → `UTF16BE` | `encodeUtf16be(decodeUtf16le(bytes))` |
+| `UTF16` → `UTF16BE` | `utf16ToUtf16be(bytes)` |
+| `UTF16` → `UTF16LE` | `utf16ToUtf16le(bytes)` |
+| `UTF16BE` → `UTF16` | `utf16beToUtf16(bytes, { bom? })` |
+| `UTF16LE` → `UTF16` | `utf16leToUtf16(bytes, { bom? })` |
+| `UTF16BE` → `UTF16LE` | `utf16beToUtf16le(bytes)` |
+| `UTF16LE` → `UTF16BE` | `utf16leToUtf16be(bytes)` |
 
-文字列を経由する組み合わせは、変換できる入力では encoding.js と同じ結果になります。不正なバイト列を含む入力の結果までは一致を保証していません（直接変換の関数だけが全数テストの対象です）。違いの詳細は「既知の差分」を参照してください。
+この節の表の変換は、不正なバイト列や奇数長の UTF-16 を含め、encoding.js と同じ結果を返します（ランダム入力と、日本語の文字コードは全コード空間でテストしています）。
+
+表にない組み合わせ方をすると、不正な入力で結果が変わることがあります。たとえば `encodeSjis(decodeUtf8(bytes))` は、不正な UTF-8 の列を `utf8ToSjis(bytes)` と違う形で `?` に置き換えます。また、`encodeUtf16le(decodeUtf16be(bytes))` は、奇数長の入力の最後のバイトを `utf16beToUtf16le(bytes)` と違う形で扱います。
 
 ### その他
 
@@ -163,7 +165,7 @@ const sjis = encodeSjis(str); // Uint8Array
 
 ## 既知の差分
 
-次の振る舞いは encoding.js と一致しません。直接対応する関数（`encode*` / `decode*`、日本語文字コード間のバイト列変換、`detect`、`urlEncode` / `urlDecode`、base64、かな変換）は、新しい型（`string` と `Uint8Array`）で表せる入力と出力が encoding.js と一致します。文字列を経由して組み合わせる変換は対象外です（下の「文字列を経由する組み合わせ」と、前節の注記を参照）。差分を切り替えるオプションはありません。
+次の振る舞いは encoding.js と一致しません。それ以外は、新しい型（`string` と `Uint8Array`）で表せる入力と出力が encoding.js と一致します。対象は、`encode*` / `decode*`、バイト列どうしの変換（前節の表の、文字列を経由する組み合わせを含む）、`detect`、`urlEncode` / `urlDecode`、base64、かな変換です。差分を切り替えるオプションはありません。
 
 1. **一括入口 `convert` と `type` オプションがない。** 関数ごとに戻り値の型が決まります。
 2. **`detect` は文字列を受け付けず、`UNICODE` を返さない。**
@@ -175,10 +177,6 @@ const sjis = encodeSjis(str); // Uint8Array
    - 255 を超える値になる場合（`%` 以外の非 ASCII 文字を含む入力など）: 256 で割った余りを格納します（`Uint8Array` の通常の代入規則）。
    - `NaN` になる場合（`%zz` のような不正なエスケープ）: `0` になります。
 4. **文字種変換は文字列専用。** encoding.js の `toHankakuCase` などが受け付ける数値配列は渡せません。数値配列を扱っていた場合は、`codeToString` で文字列にしてから呼び、必要なら `stringToCode` で戻します。
-
-5. **文字列を経由する組み合わせ（設計者の承認待ち）。** 前節の表にある `encodeSjis(decodeUtf8(bytes))` のような組み合わせは、直接変換の関数ではありません。実測では、正しい入力は全コード空間で encoding.js と一致します。次の入力では一致しません。
-   - 不正な UTF-8 を `SJIS` / `EUCJP` / `JIS` に変換する場合: encoding.js は不正なバイトごとに `?` を出力しますが、jisx は不正なバイトを取り除きます。
-   - 8 ビットのバイトを含む `JIS` を `UTF8` に変換する場合: encoding.js はそのバイトをそのまま通しますが、jisx は復号して変換します。
 
 実装中に確認した、次の差分と補足もあります。
 

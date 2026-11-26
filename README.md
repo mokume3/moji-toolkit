@@ -51,6 +51,8 @@ const text = enc === 'SJIS' ? decodeSjis(bytes) : decodeUtf8(bytes);
 
 - 変換: `encodeSjis` / `decodeSjis`、`encodeEucjp` / `decodeEucjp`、`encodeJis` / `decodeJis`、`encodeUtf8` / `decodeUtf8`、`encodeUtf16(be/le)` / `decodeUtf16(be/le)`
 - 日本語の文字コード同士のバイト列変換: `sjisToEucjp`、`sjisToJis`、`eucjpToSjis`、`eucjpToJis`、`jisToSjis`、`jisToEucjp`
+- UTF-8 との直接変換: `sjisToUtf8`、`eucjpToUtf8`、`jisToUtf8`、`utf8ToSjis`、`utf8ToEucjp`、`utf8ToJis`
+- UTF-16 どうしの変換: `utf16ToUtf16be`、`utf16ToUtf16le`、`utf16beToUtf16le`、`utf16leToUtf16be`、`utf16beToUtf16`、`utf16leToUtf16`
 - 判定: `detect`、`isSjis`、`isEucjp`、`isJis`、`isUtf8`、`isUtf16`、`isUtf16be`、`isUtf16le`、`isUtf32`、`isAscii`、`isBinary`
 - URL / Base64: `urlEncode`、`urlDecode`、`base64Encode`、`base64Decode`
 - 文字種: `toHankakuCase`、`toZenkakuCase`、`toHiraganaCase`、`toKatakanaCase`、`toHankanaCase`、`toZenkanaCase`、`toHankakuSpace`、`toZenkakuSpace`
