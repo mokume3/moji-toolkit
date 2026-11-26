@@ -11,6 +11,7 @@ export function codeToString(code: ArrayLike<number>): string {
 export function stringToCode(str: string): number[] {
   assertString(str);
   const n = str.length;
+  // oxlint-disable-next-line unicorn/no-new-array -- 長さを先に確保して速くする
   const out = new Array<number>(n);
   for (let i = 0; i < n; i++) out[i] = str.charCodeAt(i);
   return out;

@@ -1,5 +1,5 @@
 /**
- * 変換表の補正データを生成する（npm run gen:tables）。
+ * 変換表の補正データを生成する（pnpm gen:tables）。
  *
  * 1. Node の TextDecoder で基底表（0208 / 0212）を作る
  * 2. encoding.js から正解ビューを作る（scripts/oracle-views.ts）
@@ -92,7 +92,7 @@ if (tooMany.length > 0) {
   process.exit(1);
 }
 
-const HEADER = `// 生成物・手で編集しない（scripts/gen-tables.ts を npm run gen:tables で実行して再生成する）
+const HEADER = `// 生成物・手で編集しない（scripts/gen-tables.ts を pnpm gen:tables で実行して再生成する）
 //
 // encoding.js (encoding-japanese) の変換結果から導いた補正データを含む。
 // encoding.js: Copyright (c) 2012-present polygonplanet
@@ -212,7 +212,7 @@ function writeBaseData(): void {
     for (let i = 0; i < b.length; i++) if (back[i] !== b[i]) throw new Error('base data round trip failed at ' + i);
   }
   const path = fileURLToPath(new URL('../src/tables/generated/base-data.ts', import.meta.url));
-  const header = `// 生成物・手で編集しない（scripts/gen-tables.ts を npm run gen:tables で実行して再生成する）
+  const header = `// 生成物・手で編集しない（scripts/gen-tables.ts を pnpm gen:tables で実行して再生成する）
 //
 // Node の TextDecoder（WHATWG Encoding Standard の shift_jis / euc-jp）から作った基底表を、
 // 差分トークン列の文字列にしたもの。形式は scripts/gen-tables.ts の「基底表の同梱データ」を参照。

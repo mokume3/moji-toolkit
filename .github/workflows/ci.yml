@@ -6,22 +6,37 @@ on:
   pull_request:
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # .prototools で固定した Node と pnpm を proto で入れる
+      - uses: moonrepo/setup-toolchain@v0
+        with:
+          auto-install: true
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm typecheck
+
   test:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node-version: [22, 24]
+        # 開発用ツールは Node 22 以上が必要。26 は .prototools で固定している開発用の版
+        node-version: [22, 24, 26]
     steps:
       - uses: actions/checkout@v4
+      # Node の版を変えて試すジョブは setup-node を使い、pnpm の版は package.json の packageManager から読む
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
-          cache: npm
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm test
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
       # size は内部でビルドしてから計測する
-      - run: npm run size
+      - run: pnpm size
 
   # ライブラリ自体は Node 20 以上をサポートするが、開発用ツールは Node 22 以上が必要。
   # ビルドは Node 22 で行い、成果物を Node 20 で動かして確かめる。
@@ -29,12 +44,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run build
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -46,10 +62,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: moonrepo/setup-toolchain@v0
         with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps
-      - run: npm run test:browser
+          auto-install: true
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps
+      - run: pnpm test:browser

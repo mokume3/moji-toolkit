@@ -7,13 +7,11 @@ const pool = [0x1b, 0x24, 0x42, 0x28, 0x8e, 0x8f, 0xa4, 0x82, 0xe3, 0xfe, 0xff, 
 const inputs = [
   ...randomByteArrays(3, 5000, 64, pool),
   new Uint8Array(),
-  ...[
-    oracleEncode('日本語テキスト', 'SJIS'),
-    oracleEncode('日本語', 'EUCJP'),
-    oracleEncode('日本語', 'JIS'),
-    oracleEncode('日本語', 'UTF8'),
-    oracleEncode('日本語', 'UTF16', { bom: true }),
-  ],
+  oracleEncode('日本語テキスト', 'SJIS'),
+  oracleEncode('日本語', 'EUCJP'),
+  oracleEncode('日本語', 'JIS'),
+  oracleEncode('日本語', 'UTF8'),
+  oracleEncode('日本語', 'UTF16', { bom: true }),
 ];
 
 test('detect（既定順）が一致', () => {

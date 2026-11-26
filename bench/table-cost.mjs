@@ -1,5 +1,5 @@
 // 表を作る初回コストの測定。呼び出しごとに新しい Node プロセス（= 新しいモジュール）で
-// 「最初の 1 回」と「2 回目」の時間を測り、中央値を出す。事前に `npm run build` が必要
+// 「最初の 1 回」と「2 回目」の時間を測り、中央値を出す。事前に `pnpm build` が必要
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -17,7 +17,7 @@ const cases = [
   ['encodeJis', "encodeJis('あ')"],
 ];
 
-const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
+const median = (a) => a.toSorted((x, y) => x - y)[Math.floor(a.length / 2)];
 
 console.log('| 関数 | 初回 (ms, 中央値) | 2 回目 (ms, 中央値) |');
 console.log('| --- | ---: | ---: |');

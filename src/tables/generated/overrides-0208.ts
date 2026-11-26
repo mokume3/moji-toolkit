@@ -1,4 +1,4 @@
-// 生成物・手で編集しない（scripts/gen-tables.ts を npm run gen:tables で実行して再生成する）
+// 生成物・手で編集しない（scripts/gen-tables.ts を pnpm gen:tables で実行して再生成する）
 //
 // encoding.js (encoding-japanese) の変換結果から導いた補正データを含む。
 // encoding.js: Copyright (c) 2012-present polygonplanet

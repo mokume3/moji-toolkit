@@ -1,0 +1,37 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "import", "vitest"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+  "env": {
+    "builtin": true,
+    "es2022": true
+  },
+  "ignorePatterns": ["dist/**", "src/tables/generated/**"],
+  "rules": {},
+  "overrides": [
+    {
+      "files": ["test/**", "bench/**"],
+      "rules": {
+        "vitest/expect-expect": [
+          "error",
+          {
+            "assertFunctionNames": [
+              "expect",
+              "expectSameBytes",
+              "expectSameResult",
+              "expectSameTable"
+            ]
+          }
+        ],
+        "vitest/valid-title": "off",
+        "vitest/no-conditional-expect": "off",
+        "import/namespace": "off",
+        "unicorn/consistent-function-scoping": "off",
+        "typescript/no-extraneous-class": "off"
+      }
+    }
+  ]
+}

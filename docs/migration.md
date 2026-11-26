@@ -116,15 +116,19 @@ UTF-8 との間は直接変換の関数を使います。UTF-16 系との間は�
 
 - `from: 'AUTO'`（または省略）: 先に `detect(bytes)` で文字コードを調べ、結果に応じて関数を選びます。
   ```ts
+  const decoders = {
+    SJIS: decodeSjis,
+    EUCJP: decodeEucjp,
+    JIS: decodeJis,
+    UTF16: decodeUtf16,
+    UTF16BE: decodeUtf16be,
+    UTF16LE: decodeUtf16le,
+  };
   const enc = detect(bytes);
-  const str =
-    enc === 'SJIS' ? decodeSjis(bytes)
-    : enc === 'EUCJP' ? decodeEucjp(bytes)
-    : enc === 'JIS' ? decodeJis(bytes)
-    : enc === 'UTF16' ? decodeUtf16(bytes)
-    : enc === 'UTF16BE' ? decodeUtf16be(bytes)
-    : enc === 'UTF16LE' ? decodeUtf16le(bytes)
-    : decodeUtf8(bytes); // UTF8（ASCII もここで読める）
+  // UTF8 と ASCII は decodeUtf8 で読める。UTF32・BINARY・false には対応する関数がない
+  const decode =
+    enc === 'UTF8' || enc === 'ASCII' ? decodeUtf8 : decoders[enc as keyof typeof decoders];
+  const str = decode ? decode(bytes) : undefined;
   ```
   `detect` が `UTF32`・`BINARY`・`false` を返した入力は、対応する復号関数がないため、呼び出し側で扱いを決めてください。
 - `UTF32`、`BINARY`、`ASCII` への変換: encoding.js では変換せず入力をそのまま返す組み合わせです。jisx では何もしないのと同じなので、関数はありません。

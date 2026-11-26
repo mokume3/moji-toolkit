@@ -11,8 +11,8 @@ jisx と encoding.js（`encoding-japanese` 2.5.0）の速度比較。
 ## 実行方法
 
 ```sh
-npm run bench         # tsdown でビルドしてから、node プロジェクトで速度比較を実行
-npm run bench:tables  # 表を作る初回コストの測定（新しい Node プロセスを 15 回起動して中央値）
+pnpm bench            # tsdown でビルドしてから、node プロジェクトで速度比較を実行
+pnpm bench:tables     # 表を作る初回コストの測定（新しい Node プロセスを 15 回起動して中央値）
 ```
 
 ## 測り方

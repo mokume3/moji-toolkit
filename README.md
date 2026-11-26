@@ -60,7 +60,7 @@ const text = enc === 'SJIS' ? decodeSjis(bytes) : decodeUtf8(bytes);
 
 ## サイズ
 
-その関数だけを import してバンドル・minify・gzip した後の値です（`npm run size`、size-limit）。
+その関数だけを import してバンドル・minify・gzip した後の値です（`pnpm size`、size-limit）。
 
 | 用途 | サイズ | 上限 |
 | --- | ---: | ---: |
@@ -86,6 +86,21 @@ installTables();
 ## encoding.js からの移行
 
 呼び出しごとの置き換え先と、出力が一致しない既知の差分は[移行ガイド](docs/migration.md)にまとめています。
+
+## 開発
+
+Node.js と pnpm の版は [proto](https://moonrepo.dev/proto) で固定しています（`.prototools`）。
+
+```sh
+proto use      # .prototools の Node.js と pnpm を入れる
+pnpm install   # 依存を入れ、lefthook の Git フックを登録する
+pnpm test      # Node.js でテスト（ブラウザは pnpm test:browser）
+pnpm lint      # oxlint
+pnpm format    # oxfmt で整形（確認だけなら pnpm format:check）
+```
+
+- コミット時に、lefthook が変更したファイルを oxfmt で整形し、oxlint で検査します。push 時には型検査とテストを実行します。
+- 利用者に影響する変更には `pnpm changeset` で変更内容を書き添えます。リリース時は `pnpm version-packages` で版と CHANGELOG を更新し、`pnpm release` で公開します。
 
 ## ライセンス
 

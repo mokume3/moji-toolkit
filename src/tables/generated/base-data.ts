@@ -1,4 +1,4 @@
-// 生成物・手で編集しない（scripts/gen-tables.ts を npm run gen:tables で実行して再生成する）
+// 生成物・手で編集しない（scripts/gen-tables.ts を pnpm gen:tables で実行して再生成する）
 //
 // Node の TextDecoder（WHATWG Encoding Standard の shift_jis / euc-jp）から作った基底表を、
 // 差分トークン列の文字列にしたもの。形式は scripts/gen-tables.ts の「基底表の同梱データ」を参照。

@@ -33,11 +33,13 @@ export function encodeUtf16(str: string, options?: Utf16EncodeOptions): Uint8Arr
 }
 
 /** `options.bom` は無視される（encoding.js と同じ。BOM なしの BE を返す） */
+// oxlint-disable-next-line no-unused-vars -- encoding.js と同じ形で options を受け取れるようにしている
 export function encodeUtf16be(str: string, options?: Utf16EncodeOptions): Uint8Array {
   return encodeUnits(str, false, false);
 }
 
 /** `options.bom` は無視される（encoding.js と同じ。BOM なしの LE を返す） */
+// oxlint-disable-next-line no-unused-vars -- encoding.js と同じ形で options を受け取れるようにしている
 export function encodeUtf16le(str: string, options?: Utf16EncodeOptions): Uint8Array {
   return encodeUnits(str, true, false);
 }
