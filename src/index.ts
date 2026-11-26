@@ -64,8 +64,8 @@ export {
   utf16beToUtf16,
   utf16leToUtf16,
 } from './convert/utf16';
-export { JisxTableUnavailableError } from './tables/errors';
-export type { JisxTableUnavailableReason } from './tables/errors';
+export { MojikitTableUnavailableError } from './tables/errors';
+export type { MojikitTableUnavailableReason } from './tables/errors';
 export { encodeSjis, decodeSjis } from './codecs/sjis';
 export { encodeEucjp, decodeEucjp } from './codecs/eucjp';
 export { encodeJis, decodeJis } from './codecs/jis';

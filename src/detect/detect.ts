@@ -60,7 +60,7 @@ export function detect(
   if (bytes == null) return false;
   if (!Array.isArray(candidates)) {
     throw new TypeError(
-      "jisx: detect candidates must be an array of encoding names such as ['SJIS', 'UTF8'].",
+      "mojikit: detect candidates must be an array of encoding names such as ['SJIS', 'UTF8'].",
     );
   }
   const data = toBytes(bytes);

@@ -1,6 +1,6 @@
 # ベンチマーク
 
-jisx と encoding.js（`encoding-japanese` 2.5.0）の速度比較。
+mojikit と encoding.js（`encoding-japanese` 2.5.0）の速度比較。
 
 ## 環境
 
@@ -20,34 +20,34 @@ pnpm bench:tables     # 表を作る初回コストの測定（新しい Node �
 - 入力: 漢字（JIS 第 1・第 2 水準）45% / ひらがな 25% / カタカナ 8% / ASCII 12% / 半角カナ 3% / 記号 7% の混在文 54 万字。
   SJIS で約 1MB（999,336 バイト）。固定シードの乱数で、毎回同じ文を使う（`bench/data.ts`）。
   SJIS / EUC-JP / JIS のすべてで表せる字だけを使い、フォールバック経路が結果を支配しないようにしている。
-- jisx 側はビルド成果物 `dist/index.mjs` を測る。ソース（`src/`）を vitest のモジュールランナー越しに測ると、
+- mojikit 側はビルド成果物 `dist/index.mjs` を測る。ソース（`src/`）を vitest のモジュールランナー越しに測ると、
   モジュール間のエクスポート参照のオーバーヘッドで実利用より遅く出る（SJIS エンコードで約 3 倍）ため、
   `vitest.config.ts` の node プロジェクトで `dist` を外部モジュール扱いにしている。
 - 入力の型は実利用と同じにそろえた。
-  - エンコード: 両者とも `string` を渡す。出力は jisx が `Uint8Array`、encoding.js が `type: 'arraybuffer'`（`E.convert(str, { to, from: 'UNICODE', type: 'arraybuffer' })`）。
+  - エンコード: 両者とも `string` を渡す。出力は mojikit が `Uint8Array`、encoding.js が `type: 'arraybuffer'`（`E.convert(str, { to, from: 'UNICODE', type: 'arraybuffer' })`）。
   - デコード: 両者とも `Uint8Array` を渡す。出力はどちらも `string`（`E.convert(bytes, { to: 'UNICODE', from, type: 'string' })`）。
   - `detect` は `Uint8Array` を渡す。`toHankanaCase` は `string`。
   - encoding.js に `number[]` を渡すと Uint8Array より遅くなるため、ここでは encoding.js に有利な Uint8Array 側を使っている。
 - 表を作る初回コストは、各ベンチの前に 1 回ずつ呼んで測定から除いた。初回コストは別に計測した（後述）。
-- 結果は 1 回あたりの平均時間（ms）。比は encoding.js ÷ jisx（大きいほど jisx が速い）。
+- 結果は 1 回あたりの平均時間（ms）。比は encoding.js ÷ mojikit（大きいほど mojikit が速い）。
 
 ## 結果（約 1MB の入力）
 
-| 変換                 | jisx (ms) | encoding.js (ms) |           比 |
-| -------------------- | --------: | ---------------: | -----------: |
-| SJIS エンコード      |      3.74 |            13.52 |         3.6× |
-| SJIS デコード        |      2.35 |             6.39 |         2.7× |
-| EUC-JP エンコード    |      1.86 |            17.54 |         9.4× |
-| EUC-JP デコード      |      2.04 |             4.20 |         2.1× |
-| JIS エンコード       |      2.31 |            17.72 |         7.7× |
-| JIS デコード         |      2.38 |             4.65 |         1.9× |
-| UTF-8 エンコード     |      1.45 |             1.82 |         1.3× |
-| UTF-8 デコード       |      2.50 |             2.49 | 1.0×（同等） |
-| UTF-16 エンコード    |      0.69 |             1.19 |         1.7× |
-| UTF-16 デコード      |      1.85 |             2.41 |         1.3× |
-| detect（SJIS 入力）  |      2.67 |             2.90 |         1.1× |
-| detect（UTF-8 入力） |      3.13 |             3.15 | 1.0×（同等） |
-| toHankanaCase        |      4.29 |             8.83 |         2.1× |
+| 変換                 | mojikit (ms) | encoding.js (ms) |           比 |
+| -------------------- | -----------: | ---------------: | -----------: |
+| SJIS エンコード      |         3.74 |            13.52 |         3.6× |
+| SJIS デコード        |         2.35 |             6.39 |         2.7× |
+| EUC-JP エンコード    |         1.86 |            17.54 |         9.4× |
+| EUC-JP デコード      |         2.04 |             4.20 |         2.1× |
+| JIS エンコード       |         2.31 |            17.72 |         7.7× |
+| JIS デコード         |         2.38 |             4.65 |         1.9× |
+| UTF-8 エンコード     |         1.45 |             1.82 |         1.3× |
+| UTF-8 デコード       |         2.50 |             2.49 | 1.0×（同等） |
+| UTF-16 エンコード    |         0.69 |             1.19 |         1.7× |
+| UTF-16 デコード      |         1.85 |             2.41 |         1.3× |
+| detect（SJIS 入力）  |         2.67 |             2.90 |         1.1× |
+| detect（UTF-8 入力） |         3.13 |             3.15 | 1.0×（同等） |
+| toHankanaCase        |         4.29 |             8.83 |         2.1× |
 
 速度目標（主要な変換で encoding.js より遅いものがない / SJIS のエンコード・デコードは 2 倍以上）は満たしている。
 UTF-8 デコードと UTF-8 入力の `detect` は encoding.js と同等で、実行ごとの揺れ（±3% 程度）の範囲で前後する。

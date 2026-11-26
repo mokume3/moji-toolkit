@@ -22,7 +22,7 @@
   },
   { "name": "all", "path": "dist/index.mjs", "import": "*", "limit": "12 KB", "gzip": true },
   {
-    "name": "jisx/tables",
+    "name": "mojikit/tables",
     "path": "dist/tables.mjs",
     "import": "*",
     "limit": "29 KB",

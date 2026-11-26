@@ -1,5 +1,7 @@
 # jisx 設計書
 
+> 2026-11-27: パッケージ名を jisx から mojikit に変更した（この文書は設計時の名前のまま残す）。
+
 - 日付: 2026-11-25
 - 状態: 承認待ち
 - 対象: [encoding.js（npm: encoding-japanese）v2.5.0](https://github.com/polygonplanet/encoding.js) を作り直した後継ライブラリ

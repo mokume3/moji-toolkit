@@ -1,15 +1,15 @@
-export type JisxTableUnavailableReason = 'unsupported' | 'checksum-mismatch';
+export type MojikitTableUnavailableReason = 'unsupported' | 'checksum-mismatch';
 
 /** 変換表を作れない・検証に通らないときに投げるエラー */
-export class JisxTableUnavailableError extends Error {
+export class MojikitTableUnavailableError extends Error {
   readonly view: string;
-  readonly reason: JisxTableUnavailableReason;
+  readonly reason: MojikitTableUnavailableReason;
 
-  constructor(view: string, reason: JisxTableUnavailableReason) {
+  constructor(view: string, reason: MojikitTableUnavailableReason) {
     super(
-      `jisx: conversion table "${view}" is unavailable (${reason}). Call installTables() from "jisx/tables" once before converting.`,
+      `mojikit: conversion table "${view}" is unavailable (${reason}). Call installTables() from "mojikit/tables" once before converting.`,
     );
-    this.name = 'JisxTableUnavailableError';
+    this.name = 'MojikitTableUnavailableError';
     this.view = view;
     this.reason = reason;
   }

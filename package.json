@@ -1,7 +1,25 @@
 {
-  "name": "jisx",
+  "name": "mojikit",
   "version": "0.0.0",
-  "description": "encoding.js と同じ出力を返す、ツリーシェイク可能で高速な日本語文字コード変換ライブラリ",
+  "description": "JavaScript で日本語を扱うためのユーティリティ関数集。文字コード変換・判定、かな・全角半角変換を encoding.js と同じ出力で、ツリーシェイク可能な関数として提供",
+  "keywords": [
+    "encoding",
+    "encoding-japanese",
+    "euc-jp",
+    "hankaku",
+    "hiragana",
+    "iso-2022-jp",
+    "japanese",
+    "jis",
+    "kana",
+    "katakana",
+    "shift_jis",
+    "sjis",
+    "tree-shakable",
+    "utf-16",
+    "utf-8",
+    "zenkaku"
+  ],
   "license": "MIT",
   "files": [
     "dist"

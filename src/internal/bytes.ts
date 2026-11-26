@@ -7,7 +7,7 @@ export function toBytes(input: BytesInput): Uint8Array {
   if (input instanceof Uint8Array) return input;
   if (typeof input !== 'object' || input === null) {
     throw new TypeError(
-      'jisx: expected bytes (Uint8Array, ArrayBuffer or an array of numbers) but got ' +
+      'mojikit: expected bytes (Uint8Array, ArrayBuffer or an array of numbers) but got ' +
         (input === null ? 'null' : typeof input) +
         '. To convert a string, use encodeUtf8(str) or stringToCode(str).',
     );
@@ -28,7 +28,7 @@ export function toBytes(input: BytesInput): Uint8Array {
 export function assertString(str: unknown): asserts str is string {
   if (typeof str !== 'string') {
     throw new TypeError(
-      'jisx: expected a string but got ' + (str === null ? 'null' : typeof str) + '.',
+      'mojikit: expected a string but got ' + (str === null ? 'null' : typeof str) + '.',
     );
   }
 }
