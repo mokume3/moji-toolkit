@@ -47,16 +47,70 @@ const enc = detect(bytes); // 'UTF8' | 'SJIS' | 'EUCJP' | 'JIS' | ... | false
 const text = enc === 'SJIS' ? decodeSjis(bytes) : decodeUtf8(bytes);
 ```
 
-### 提供する関数
+## 関数一覧
 
-- 変換: `encodeSjis` / `decodeSjis`、`encodeEucjp` / `decodeEucjp`、`encodeJis` / `decodeJis`、`encodeUtf8` / `decodeUtf8`、`encodeUtf16(be/le)` / `decodeUtf16(be/le)`
-- 日本語の文字コード同士のバイト列変換: `sjisToEucjp`、`sjisToJis`、`eucjpToSjis`、`eucjpToJis`、`jisToSjis`、`jisToEucjp`
-- UTF-8 との直接変換: `sjisToUtf8`、`eucjpToUtf8`、`jisToUtf8`、`utf8ToSjis`、`utf8ToEucjp`、`utf8ToJis`
-- UTF-16 どうしの変換: `utf16ToUtf16be`、`utf16ToUtf16le`、`utf16beToUtf16le`、`utf16leToUtf16be`、`utf16beToUtf16`、`utf16leToUtf16`
-- 判定: `detect`、`isSjis`、`isEucjp`、`isJis`、`isUtf8`、`isUtf16`、`isUtf16be`、`isUtf16le`、`isUtf32`、`isAscii`、`isBinary`
-- URL / Base64: `urlEncode`、`urlDecode`、`base64Encode`、`base64Decode`
-- 文字種: `toHankakuCase`、`toZenkakuCase`、`toHiraganaCase`、`toKatakanaCase`、`toHankanaCase`、`toZenkanaCase`、`toHankakuSpace`、`toZenkakuSpace`
-- その他: `codeToString`、`stringToCode`
+関数名の付け方は次の 3 通りです。どの関数も、使ったものだけがバンドルに入ります。
+
+| 形                 | 向き                                        | 例                   |
+| ------------------ | ------------------------------------------- | -------------------- |
+| `encodeXxx(str)`   | 文字列 → バイト列（`Uint8Array`）           | `encodeSjis('日本')` |
+| `decodeXxx(bytes)` | バイト列 → 文字列                           | `decodeSjis(bytes)`  |
+| `xxxToYyy(bytes)`  | バイト列 → バイト列（文字コードの付け替え） | `sjisToUtf8(bytes)`  |
+
+バイト列を受け取る引数には、`Uint8Array`（Node.js の `Buffer` を含む）、`ArrayBuffer`、数値の配列を渡せます。
+
+### 文字列とバイト列の変換
+
+| 文字コード                 | 文字列 → バイト列            | バイト列 → 文字列      |
+| -------------------------- | ---------------------------- | ---------------------- |
+| Shift_JIS                  | `encodeSjis(str, options?)`  | `decodeSjis(bytes)`    |
+| EUC-JP                     | `encodeEucjp(str, options?)` | `decodeEucjp(bytes)`   |
+| JIS（ISO-2022-JP）         | `encodeJis(str, options?)`   | `decodeJis(bytes)`     |
+| UTF-8                      | `encodeUtf8(str)`            | `decodeUtf8(bytes)`    |
+| UTF-16（BOM で向きを判定） | `encodeUtf16(str, { bom? })` | `decodeUtf16(bytes)`   |
+| UTF-16BE                   | `encodeUtf16be(str)`         | `decodeUtf16be(bytes)` |
+| UTF-16LE                   | `encodeUtf16le(str)`         | `decodeUtf16le(bytes)` |
+
+`options.fallback` は、変換先にない文字の扱いです。既定では `?` に置き換えます。`'html-entity'`（`&#8364;`）、`'html-entity-hex'`（`&#x20ac;`）、`'ignore'`（捨てる）、`'error'`（例外を投げる）を指定できます。
+
+### バイト列のまま文字コードを変える
+
+| 変換元 ＼ 変換先 | Shift_JIS     | EUC-JP        | JIS          | UTF-8         |
+| ---------------- | ------------- | ------------- | ------------ | ------------- |
+| Shift_JIS        | —             | `sjisToEucjp` | `sjisToJis`  | `sjisToUtf8`  |
+| EUC-JP           | `eucjpToSjis` | —             | `eucjpToJis` | `eucjpToUtf8` |
+| JIS              | `jisToSjis`   | `jisToEucjp`  | —            | `jisToUtf8`   |
+| UTF-8            | `utf8ToSjis`  | `utf8ToEucjp` | `utf8ToJis`  | —             |
+
+UTF-16 どうしの変換には、`utf16ToUtf16be`、`utf16ToUtf16le`、`utf16beToUtf16le`、`utf16leToUtf16be`、`utf16beToUtf16`、`utf16leToUtf16` があります。表にない組み合わせ（Shift_JIS → UTF-16 など）は、`encodeUtf16be(decodeSjis(bytes))` のように文字列を経由します。
+
+### 判定
+
+- `detect(bytes, candidates?)`: 文字コード名（`'SJIS'`、`'UTF8'` など）を返します。どれにも当たらなければ `false` です。`candidates` で、調べる候補と順番を指定できます。
+- `isXxx(bytes)`: バイト列がその文字コードの規則に合えば `true` を返します。`isSjis`・`isEucjp`・`isJis`・`isUtf8`・`isUtf16`・`isUtf16be`・`isUtf16le`・`isUtf32`・`isAscii`・`isBinary` があります。
+
+### かな・全角半角の変換（文字列 → 文字列）
+
+| 関数             | 変換                        | 例                               |
+| ---------------- | --------------------------- | -------------------------------- |
+| `toHankakuCase`  | 全角英数字・記号 → 半角     | `'ＡＢＣ１２３！'` → `'ABC123!'` |
+| `toZenkakuCase`  | 半角英数字・記号 → 全角     | `'ABC123!'` → `'ＡＢＣ１２３！'` |
+| `toHiraganaCase` | カタカナ → ひらがな         | `'カタカナ'` → `'かたかな'`      |
+| `toKatakanaCase` | ひらがな → カタカナ         | `'ひらがな'` → `'ヒラガナ'`      |
+| `toHankanaCase`  | 全角カタカナ → 半角カタカナ | `'ガッコウ'` → `'ｶﾞｯｺｳ'`          |
+| `toZenkanaCase`  | 半角カタカナ → 全角カタカナ | `'ｶﾞｯｺｳ'` → `'ガッコウ'`          |
+| `toHankakuSpace` | 全角スペース → 半角スペース | `'a　b'` → `'a b'`               |
+| `toZenkakuSpace` | 半角スペース → 全角スペース | `'a b'` → `'a　b'`               |
+
+### URL・Base64 とその他
+
+| 関数                                        | 内容                                       | 例                                                 |
+| ------------------------------------------- | ------------------------------------------ | -------------------------------------------------- |
+| `urlEncode(bytes)` / `urlDecode(str)`       | バイト列とパーセントエンコード文字列の変換 | `urlEncode(encodeSjis('日本'))` → `'%93%FA%96%7B'` |
+| `base64Encode(bytes)` / `base64Decode(str)` | バイト列と Base64 文字列の変換             | `base64Encode(encodeUtf8('あ'))` → `'44GC'`        |
+| `stringToCode(str)` / `codeToString(codes)` | 文字列と UTF-16 コード単位の配列の変換     | `stringToCode('あa')` → `[12354, 97]`              |
+
+`TextDecoder` が日本語に対応していない環境向けに、`mojikit/tables` の `installTables()` と、変換表を作れなかったときに投げる `MojikitTableUnavailableError` もあります（下記参照）。
 
 ## サイズ
 
