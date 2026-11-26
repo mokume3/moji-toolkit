@@ -20,7 +20,15 @@
     "utf-8",
     "zenkaku"
   ],
+  "homepage": "https://github.com/mokume3/mojikit#readme",
+  "bugs": {
+    "url": "https://github.com/mokume3/mojikit/issues"
+  },
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mokume3/mojikit.git"
+  },
   "files": [
     "dist"
   ],
