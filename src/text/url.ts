@@ -1,4 +1,4 @@
-import { toBytes } from '../internal/bytes';
+import { assertString, toBytes } from '../internal/bytes';
 import type { BytesInput } from '../types';
 
 const HEX = '0123456789ABCDEF';
@@ -34,6 +34,7 @@ export function urlEncode(data: BytesInput): string {
  * `%` 以外の文字はコード単位を 256 で割った剰余、不正なエスケープ（NaN）は 0 になる
  */
 export function urlDecode(str: string): Uint8Array {
+  assertString(str);
   const len = str.length;
   const out = new Uint8Array(len);
   let n = 0;

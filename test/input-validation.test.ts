@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  base64Decode,
   base64Encode,
   decodeEucjp,
   decodeJis,
@@ -27,6 +28,7 @@ import {
   toZenkakuCase,
   toZenkakuSpace,
   toZenkanaCase,
+  urlDecode,
   urlEncode,
 } from '../src/index';
 
@@ -53,6 +55,8 @@ const stringFns: Array<[string, (x: any) => unknown]> = [
   ['encodeUtf16be', encodeUtf16be],
   ['encodeUtf16le', encodeUtf16le],
   ['stringToCode', stringToCode],
+  ['urlDecode', urlDecode],
+  ['base64Decode', base64Decode],
   ['toHankakuCase', toHankakuCase],
   ['toZenkakuCase', toZenkakuCase],
   ['toHiraganaCase', toHiraganaCase],

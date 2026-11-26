@@ -1,4 +1,4 @@
-import { toBytes } from '../internal/bytes';
+import { assertString, toBytes } from '../internal/bytes';
 import type { BytesInput } from '../types';
 
 const ENC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
@@ -43,6 +43,7 @@ export function base64Encode(data: BytesInput): string {
  * （encoding.js と同じ解釈）
  */
 export function base64Decode(str: string): Uint8Array {
+  assertString(str);
   const len = str.length;
   const out = new Uint8Array(Math.ceil(len / 4) * 3 + 3);
   let n = 0;
