@@ -1,5 +1,11 @@
 import { assertString, unitsToString } from '../internal/bytes';
-import { getHankanaTable, getZenkanaTable, HANKANA_BASE, HANKANA_MARKS, hankanaSonant } from './kana-table';
+import {
+  getHankanaTable,
+  getZenkanaTable,
+  HANKANA_BASE,
+  HANKANA_MARKS,
+  hankanaSonant,
+} from './kana-table';
 
 /** 全角英数記号（U+FF01〜U+FF5E）を半角にする */
 export function toHankakuCase(str: string): string {

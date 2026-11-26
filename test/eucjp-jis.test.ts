@@ -170,7 +170,13 @@ describe('decodeJis', () => {
   });
 
   test('単一バイト 0x00〜0xFF を全部（エスケープなし、各エスケープの内側）', () => {
-    const escapes: number[][] = [[], [0x1b, 0x28, 0x42], [0x1b, 0x24, 0x42], [0x1b, 0x28, 0x49], [0x1b, 0x24, 0x28, 0x44]];
+    const escapes: number[][] = [
+      [],
+      [0x1b, 0x28, 0x42],
+      [0x1b, 0x24, 0x42],
+      [0x1b, 0x28, 0x49],
+      [0x1b, 0x24, 0x28, 0x44],
+    ];
     for (const esc of escapes) {
       for (let b = 0; b <= 0xff; b++) {
         const x = new Uint8Array([...esc, b]);
@@ -202,7 +208,8 @@ describe('decodeJis', () => {
       [0x41, 0xe3, 0x1b, 0x24, 0x42, 0x30, 0x21],
       [0x1b, 0x24, 0x42, 0x30, 0x21, 0x1b, 0x28, 0x42, 0xc3, 0x1b, 0x28, 0x49, 0x31],
     ];
-    for (const b of cases) expect(decodeJis(new Uint8Array(b))).toBe(oracleDecode(new Uint8Array(b), 'JIS'));
+    for (const b of cases)
+      expect(decodeJis(new Uint8Array(b))).toBe(oracleDecode(new Uint8Array(b), 'JIS'));
   });
 
   test('途中で切れたエスケープシーケンスでも一致', () => {
@@ -218,7 +225,8 @@ describe('decodeJis', () => {
       [0x41, 0x1b, 0x1b, 0x1b],
       [0x1b, 0x24, 0x42, 0x1b, 0x28, 0x42],
     ];
-    for (const b of cases) expect(decodeJis(new Uint8Array(b))).toBe(oracleDecode(new Uint8Array(b), 'JIS'));
+    for (const b of cases)
+      expect(decodeJis(new Uint8Array(b))).toBe(oracleDecode(new Uint8Array(b), 'JIS'));
   });
 
   test('ランダム入力で一致（エスケープ多め）', () => {
@@ -265,26 +273,31 @@ describe('表の遅延生成', () => {
   test('JIS: ASCII と半角カナだけなら表を作らない', async () => {
     stub();
     const mod = await import('../src/codecs/jis');
-    expect(Array.from(mod.encodeJis('aｱ'))).toEqual([0x61, 0x1b, 0x28, 0x49, 0x31, 0x1b, 0x28, 0x42]);
+    expect(Array.from(mod.encodeJis('aｱ'))).toEqual([
+      0x61, 0x1b, 0x28, 0x49, 0x31, 0x1b, 0x28, 0x42,
+    ]);
     expect(mod.decodeJis([0x61, 0x1b, 0x28, 0x49, 0x31])).toBe('aｱ');
   });
 
   // ブラウザモードでは ESM の名前空間を spyOn できず、vi.resetModules も効かない
-  test.skipIf(typeof window !== 'undefined')('0212 のデコード表は 0x8F / ESC $ ( D に出会うまで取得しない', async () => {
-    vi.resetModules();
-    const views0212 = await import('../src/tables/views-0212');
-    const spy = vi.spyOn(views0212, 'eucjp0212DecodeTable');
-    const spyJis = vi.spyOn(views0212, 'jis0212DecodeTable');
-    const euc = await import('../src/codecs/eucjp');
-    const jis = await import('../src/codecs/jis');
-    euc.decodeEucjp([0xa4, 0xa2]);
-    jis.decodeJis([0x1b, 0x24, 0x42, 0x24, 0x22]);
-    expect(spy).not.toHaveBeenCalled();
-    expect(spyJis).not.toHaveBeenCalled();
-    euc.decodeEucjp([0x8f, 0xb0, 0xa1]);
-    jis.decodeJis([0x1b, 0x24, 0x28, 0x44, 0x30, 0x21]);
-    expect(spy.mock.calls.length + spyJis.mock.calls.length).toBeGreaterThan(0);
-  });
+  test.skipIf(typeof window !== 'undefined')(
+    '0212 のデコード表は 0x8F / ESC $ ( D に出会うまで取得しない',
+    async () => {
+      vi.resetModules();
+      const views0212 = await import('../src/tables/views-0212');
+      const spy = vi.spyOn(views0212, 'eucjp0212DecodeTable');
+      const spyJis = vi.spyOn(views0212, 'jis0212DecodeTable');
+      const euc = await import('../src/codecs/eucjp');
+      const jis = await import('../src/codecs/jis');
+      euc.decodeEucjp([0xa4, 0xa2]);
+      jis.decodeJis([0x1b, 0x24, 0x42, 0x24, 0x22]);
+      expect(spy).not.toHaveBeenCalled();
+      expect(spyJis).not.toHaveBeenCalled();
+      euc.decodeEucjp([0x8f, 0xb0, 0xa1]);
+      jis.decodeJis([0x1b, 0x24, 0x28, 0x44, 0x30, 0x21]);
+      expect(spy.mock.calls.length + spyJis.mock.calls.length).toBeGreaterThan(0);
+    },
+  );
 });
 
 describe.each(codecs)('$name: フォールバックが多い入力', ({ oracle, encode }) => {
@@ -295,21 +308,24 @@ describe.each(codecs)('$name: フォールバックが多い入力', ({ oracle, 
     }
   });
 
-  test.skipIf(typeof window !== 'undefined')('処理時間が入力に対して線形（4 倍の入力で 10 倍未満、最小値で比較）', () => {
-    const small = '🍣Ā'.repeat(10_000);
-    const large = '🍣Ā'.repeat(40_000);
-    const best = (s: string) => {
-      encode(s, { fallback: 'html-entity' });
-      let min = Infinity;
-      for (let k = 0; k < 5; k++) {
-        const a = performance.now();
+  test.skipIf(typeof window !== 'undefined')(
+    '処理時間が入力に対して線形（4 倍の入力で 10 倍未満、最小値で比較）',
+    () => {
+      const small = '🍣Ā'.repeat(10_000);
+      const large = '🍣Ā'.repeat(40_000);
+      const best = (s: string) => {
         encode(s, { fallback: 'html-entity' });
-        min = Math.min(min, performance.now() - a);
-      }
-      return min;
-    };
-    const t1 = Math.max(best(small), 0.05);
-    const t2 = best(large);
-    expect(t2).toBeLessThan(t1 * 10);
-  });
+        let min = Infinity;
+        for (let k = 0; k < 5; k++) {
+          const a = performance.now();
+          encode(s, { fallback: 'html-entity' });
+          min = Math.min(min, performance.now() - a);
+        }
+        return min;
+      };
+      const t1 = Math.max(best(small), 0.05);
+      const t2 = best(large);
+      expect(t2).toBeLessThan(t1 * 10);
+    },
+  );
 });

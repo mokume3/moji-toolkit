@@ -37,18 +37,45 @@ for (const [code, label, enc, dec, data] of pairs) {
   conv(code, 'UNICODE', str, 'arraybuffer');
   conv('UNICODE', code, data, 'string');
   describe(label, () => {
-    compare(test, 'encode', () => enc(str), () => conv(code, 'UNICODE', str, 'arraybuffer'));
-    compare(test, 'decode', () => dec(data), () => conv('UNICODE', code, data, 'string'));
+    compare(
+      test,
+      'encode',
+      () => enc(str),
+      () => conv(code, 'UNICODE', str, 'arraybuffer'),
+    );
+    compare(
+      test,
+      'decode',
+      () => dec(data),
+      () => conv('UNICODE', code, data, 'string'),
+    );
   });
 }
 
-const sjisBytes = Uint8Array.from(E.convert(str, { to: 'SJIS', from: 'UNICODE', type: 'array' }) as number[]);
+const sjisBytes = Uint8Array.from(
+  E.convert(str, { to: 'SJIS', from: 'UNICODE', type: 'array' }) as number[],
+);
 
 describe('detect', () => {
-  compare(test, 'SJIS 1MB', () => detect(sjisBytes), () => E.detect(sjisBytes));
-  compare(test, 'UTF-8 1MB', () => detect(utf8), () => E.detect(utf8));
+  compare(
+    test,
+    'SJIS 1MB',
+    () => detect(sjisBytes),
+    () => E.detect(sjisBytes),
+  );
+  compare(
+    test,
+    'UTF-8 1MB',
+    () => detect(utf8),
+    () => E.detect(utf8),
+  );
 });
 
 describe('かな', () => {
-  compare(test, 'toHankanaCase', () => toHankanaCase(str), () => E.toHankanaCase(str));
+  compare(
+    test,
+    'toHankanaCase',
+    () => toHankanaCase(str),
+    () => E.toHankanaCase(str),
+  );
 });

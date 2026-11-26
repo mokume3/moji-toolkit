@@ -1,6 +1,13 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { decodeSjis, encodeSjis } from '../src/codecs/sjis';
-import { E, allBmpString, expectSameBytes, oracleDecode, oracleEncode, randomByteArrays } from './helpers/oracle';
+import {
+  E,
+  allBmpString,
+  expectSameBytes,
+  oracleDecode,
+  oracleEncode,
+  randomByteArrays,
+} from './helpers/oracle';
 
 const fallbacks = [undefined, 'html-entity', 'html-entity-hex', 'ignore'] as const;
 
@@ -118,11 +125,17 @@ describe('フォールバックが多い入力', () => {
     );
   });
 
-  test.skipIf(typeof window !== 'undefined')('処理時間が入力に対して線形（4 倍の入力で 10 倍未満）', () => {
-    const small = '🍣'.repeat(20_000);
-    const large = '🍣'.repeat(80_000);
-    const t1 = Math.max(best(() => encodeSjis(small, { fallback: 'html-entity' })), 0.05);
-    const t2 = best(() => encodeSjis(large, { fallback: 'html-entity' }));
-    expect(t2).toBeLessThan(t1 * 10);
-  });
+  test.skipIf(typeof window !== 'undefined')(
+    '処理時間が入力に対して線形（4 倍の入力で 10 倍未満）',
+    () => {
+      const small = '🍣'.repeat(20_000);
+      const large = '🍣'.repeat(80_000);
+      const t1 = Math.max(
+        best(() => encodeSjis(small, { fallback: 'html-entity' })),
+        0.05,
+      );
+      const t2 = best(() => encodeSjis(large, { fallback: 'html-entity' }));
+      expect(t2).toBeLessThan(t1 * 10);
+    },
+  );
 });

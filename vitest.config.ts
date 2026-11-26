@@ -3,7 +3,13 @@ import { defineConfig } from 'vitest/config';
 
 // Node 専用のテスト（ファイルシステム・esbuild・Node 固有の TextDecoder 差し替えを使うもの）
 // install.test.ts は同梱表と Node の TextDecoder の一致を確かめるため Node 専用
-const nodeOnly = ['test/treeshake.test.ts', 'test/tables-mode.test.ts', 'test/install.test.ts', 'test/bmp-units.test.ts', 'test/input-validation-node.test.ts'];
+const nodeOnly = [
+  'test/treeshake.test.ts',
+  'test/tables-mode.test.ts',
+  'test/install.test.ts',
+  'test/bmp-units.test.ts',
+  'test/input-validation-node.test.ts',
+];
 
 export default defineConfig({
   test: {

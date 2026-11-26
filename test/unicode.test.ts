@@ -10,7 +10,13 @@ import {
   encodeUtf8,
 } from '../src/index';
 import { utf8BytesOf } from '../src/codecs/utf8';
-import { allBmpString, expectSameBytes, oracleDecode, oracleEncode, randomByteArrays } from './helpers/oracle';
+import {
+  allBmpString,
+  expectSameBytes,
+  oracleDecode,
+  oracleEncode,
+  randomByteArrays,
+} from './helpers/oracle';
 
 test('encodeUtf8 は全 BMP と絵文字で一致', () => {
   for (const s of [allBmpString(), '🍣🍺', 'a\uD83Cb', '\uDC00x', '\uD800', '']) {
@@ -18,15 +24,20 @@ test('encodeUtf8 は全 BMP と絵文字で一致', () => {
   }
 });
 
-test.each([undefined, { bom: true }, { bom: 'LE' }, { bom: 'BE' }, { bom: 'le' }, { bom: '' }, { bom: false }])(
-  'UTF-16 系エンコード %o',
-  (opt) => {
-    const s = allBmpString() + '🍣\uD800';
-    expectSameBytes(encodeUtf16(s, opt), oracleEncode(s, 'UTF16', opt));
-    expectSameBytes(encodeUtf16be(s, opt), oracleEncode(s, 'UTF16BE', opt));
-    expectSameBytes(encodeUtf16le(s, opt), oracleEncode(s, 'UTF16LE', opt));
-  },
-);
+test.each([
+  undefined,
+  { bom: true },
+  { bom: 'LE' },
+  { bom: 'BE' },
+  { bom: 'le' },
+  { bom: '' },
+  { bom: false },
+])('UTF-16 系エンコード %o', (opt) => {
+  const s = allBmpString() + '🍣\uD800';
+  expectSameBytes(encodeUtf16(s, opt), oracleEncode(s, 'UTF16', opt));
+  expectSameBytes(encodeUtf16be(s, opt), oracleEncode(s, 'UTF16BE', opt));
+  expectSameBytes(encodeUtf16le(s, opt), oracleEncode(s, 'UTF16LE', opt));
+});
 
 test('デコードはランダム入力・途中切れで一致', () => {
   const inputs = [

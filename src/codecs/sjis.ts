@@ -10,7 +10,11 @@ export function encodeSjis(str: string, options?: EncodeOptions): Uint8Array {
 }
 
 /** encodeSjis の本体。`raw` は UTF-8 からの直接変換が不正な列の目印を書き出すのに使う */
-export function sjisEncode(str: string, fallback: Fallback | undefined, raw?: RawFallback): Uint8Array {
+export function sjisEncode(
+  str: string,
+  fallback: Fallback | undefined,
+  raw?: RawFallback,
+): Uint8Array {
   const len = str.length;
   const sink = createSink(len * 2);
   // 通常文字は 1 単位あたり最大 2 バイトなので、残りの単位数 * 2 の余裕を保てば境界確認は要らない

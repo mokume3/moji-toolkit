@@ -99,12 +99,15 @@ describe('バイト列入力の検査', () => {
   });
 
   // ブラウザでは cross-origin isolation がないと SharedArrayBuffer が存在しない
-  it.runIf(typeof SharedArrayBuffer !== 'undefined')('SharedArrayBuffer をバイト列として読む', () => {
-    const sab = new SharedArrayBuffer(3);
-    new Uint8Array(sab).set([0x61, 0x62, 0x63]);
-    expect(decodeUtf8(sab as any)).toBe('abc');
-    expect(base64Encode(sab as any)).toBe('YWJj');
-  });
+  it.runIf(typeof SharedArrayBuffer !== 'undefined')(
+    'SharedArrayBuffer をバイト列として読む',
+    () => {
+      const sab = new SharedArrayBuffer(3);
+      new Uint8Array(sab).set([0x61, 0x62, 0x63]);
+      expect(decodeUtf8(sab as any)).toBe('abc');
+      expect(base64Encode(sab as any)).toBe('YWJj');
+    },
+  );
 
   it('Uint8Array と配列は従来どおり、他の TypedArray は要素ごと', () => {
     expect(decodeUtf8(new Uint8Array([0x61]))).toBe('a');

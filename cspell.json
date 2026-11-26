@@ -3,16 +3,7 @@
   "ignorePaths": [],
   "dictionaryDefinitions": [],
   "dictionaries": [],
-  "words": [
-    "arraybuffer",
-    "eucjp",
-    "Hankaku",
-    "HANKANA",
-    "jisx",
-    "SJIS",
-    "Zenkaku",
-    "ZENKANA"
-  ],
+  "words": ["arraybuffer", "eucjp", "Hankaku", "HANKANA", "jisx", "SJIS", "Zenkaku", "ZENKANA"],
   "ignoreWords": [],
   "import": []
 }

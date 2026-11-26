@@ -7,13 +7,13 @@ const dist = fileURLToPath(new URL('../dist/index.mjs', import.meta.url));
 const RUNS = 15;
 
 const cases = [
-  ['decodeSjis', "decodeSjis(Uint8Array.of(0x82, 0xa0))"],
+  ['decodeSjis', 'decodeSjis(Uint8Array.of(0x82, 0xa0))'],
   ['encodeSjis', "encodeSjis('あ')"],
-  ['decodeEucjp', "decodeEucjp(Uint8Array.of(0xa4, 0xa2))"],
-  ['decodeEucjp (JIS X 0212)', "decodeEucjp(Uint8Array.of(0x8f, 0xb0, 0xa1))"],
+  ['decodeEucjp', 'decodeEucjp(Uint8Array.of(0xa4, 0xa2))'],
+  ['decodeEucjp (JIS X 0212)', 'decodeEucjp(Uint8Array.of(0x8f, 0xb0, 0xa1))'],
   ['encodeEucjp', "encodeEucjp('あ')"],
-  ['decodeJis', "decodeJis(Uint8Array.of(0x1b, 0x24, 0x42, 0x24, 0x22))"],
-  ['decodeJis (JIS X 0212)', "decodeJis(Uint8Array.of(0x1b, 0x24, 0x28, 0x44, 0x30, 0x21))"],
+  ['decodeJis', 'decodeJis(Uint8Array.of(0x1b, 0x24, 0x42, 0x24, 0x22))'],
+  ['decodeJis (JIS X 0212)', 'decodeJis(Uint8Array.of(0x1b, 0x24, 0x28, 0x44, 0x30, 0x21))'],
   ['encodeJis', "encodeJis('あ')"],
 ];
 
@@ -31,7 +31,9 @@ for (const [name, call] of cases) {
       let t = performance.now(); ${call}; const a = performance.now() - t;
       t = performance.now(); ${call}; const b = performance.now() - t;
       console.log(a + ' ' + b);`;
-    const r = spawnSync(process.execPath, ['--input-type=module', '-e', code], { encoding: 'utf8' });
+    const r = spawnSync(process.execPath, ['--input-type=module', '-e', code], {
+      encoding: 'utf8',
+    });
     if (r.status !== 0) throw new Error(r.stderr);
     const [a, b] = r.stdout.trim().split(' ').map(Number);
     firsts.push(a);

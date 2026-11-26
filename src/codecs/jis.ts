@@ -11,7 +11,11 @@ export function encodeJis(str: string, options?: EncodeOptions): Uint8Array {
 }
 
 /** encodeJis の本体。`raw` は UTF-8 からの直接変換が不正な列の目印を書き出すのに使う */
-export function jisEncode(str: string, fallback: Fallback | undefined, raw?: RawFallback): Uint8Array {
+export function jisEncode(
+  str: string,
+  fallback: Fallback | undefined,
+  raw?: RawFallback,
+): Uint8Array {
   const len = str.length;
   let buf: Uint8Array = new Uint8Array(len * 2 + 16);
   const sink: ByteSink = { buf, len: 0 };

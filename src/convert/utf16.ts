@@ -8,11 +8,20 @@ import { toBytes } from '../internal/bytes';
  */
 
 function hasBom(data: Uint8Array): boolean {
-  return data.length >= 2 && ((data[0] === 0xfe && data[1] === 0xff) || (data[0] === 0xff && data[1] === 0xfe));
+  return (
+    data.length >= 2 &&
+    ((data[0] === 0xfe && data[1] === 0xff) || (data[0] === 0xff && data[1] === 0xfe))
+  );
 }
 
 /** data[start] から 2 バイトずつ、swap なら前後を入れ替えて out[off] 以降に書く */
-function copyPairs(data: Uint8Array, start: number, out: Uint8Array, off: number, swap: boolean): Uint8Array {
+function copyPairs(
+  data: Uint8Array,
+  start: number,
+  out: Uint8Array,
+  off: number,
+  swap: boolean,
+): Uint8Array {
   const len = data.length;
   let n = off;
   for (let i = start; i < len; i += 2) {
@@ -64,7 +73,11 @@ export function utf16leToUtf16be(bytes: BytesInput): Uint8Array {
 }
 
 /** 入力の BOM は取り除き、`bom` を指定すれば付ける（解釈は encodeUtf16 と同じ）。BOM がなければ BE */
-function toUtf16(bytes: BytesInput, fromLe: boolean, options: Utf16EncodeOptions | undefined): Uint8Array {
+function toUtf16(
+  bytes: BytesInput,
+  fromLe: boolean,
+  options: Utf16EncodeOptions | undefined,
+): Uint8Array {
   const data = toBytes(bytes);
   const bom = options && options.bom;
   const out = new Uint8Array(data.length + 2);

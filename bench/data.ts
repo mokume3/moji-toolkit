@@ -25,7 +25,10 @@ const ascii = range(0x20, 0x7e);
 const kanji: string[] = (() => {
   const dec = new TextDecoder('shift_jis');
   const out: string[] = [];
-  const leads = [...Array.from({ length: 0x18 }, (_, i) => 0x88 + i), ...Array.from({ length: 0xb }, (_, i) => 0xe0 + i)];
+  const leads = [
+    ...Array.from({ length: 0x18 }, (_, i) => 0x88 + i),
+    ...Array.from({ length: 0xb }, (_, i) => 0xe0 + i),
+  ];
   for (const lead of leads) {
     for (let trail = 0x40; trail <= 0xfc; trail++) {
       if (trail === 0x7f) continue;
@@ -60,7 +63,12 @@ export const TEXT_1MB = japaneseText(540_000);
 type Fn = () => unknown;
 
 /** jisx と encoding.js を同じ入力で並べて測る。戻り値は捨てる */
-export function compare(test: (name: string, fn: (ctx: { bench: any }) => Promise<void>) => void, name: string, jisx: Fn, oracle: Fn): void {
+export function compare(
+  test: (name: string, fn: (ctx: { bench: any }) => Promise<void>) => void,
+  name: string,
+  jisx: Fn,
+  oracle: Fn,
+): void {
   test(name, async ({ bench }) => {
     await bench.compare(
       bench('jisx', () => void jisx()),

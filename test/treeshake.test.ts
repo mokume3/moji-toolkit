@@ -43,7 +43,17 @@ describe('ツリーシェイキング', () => {
     // 圧縮しないバンドルで、関数宣言の有無を直接確かめる
     const { text } = await bundle('isSjis', false);
     expect(text).toMatch(/function sjis\(/);
-    for (const other of ['utf32', 'utf16', 'utf16be', 'utf16le', 'binary', 'ascii', 'jis', 'utf8', 'eucjp']) {
+    for (const other of [
+      'utf32',
+      'utf16',
+      'utf16be',
+      'utf16le',
+      'binary',
+      'ascii',
+      'jis',
+      'utf8',
+      'eucjp',
+    ]) {
       expect(text).not.toMatch(new RegExp(`function ${other}\\(`));
     }
   });

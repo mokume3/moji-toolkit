@@ -26,7 +26,12 @@ if (!base0208 || !base0212) {
   process.exit(1);
 }
 
-type GeneratedView = 'sjisDecode' | 'eucjpDecode' | 'eucjp0212Decode' | 'sjisEncode' | 'eucjpEncode';
+type GeneratedView =
+  | 'sjisDecode'
+  | 'eucjpDecode'
+  | 'eucjp0212Decode'
+  | 'sjisEncode'
+  | 'eucjpEncode';
 
 const oracle = {
   sjisDecode: oracleDecodeView('sjisDecode'),
@@ -50,7 +55,9 @@ for (const [name, jis, euc] of jisPairs) {
   if (n > 0) jisDiffers = true;
 }
 if (jisDiffers) {
-  console.error('JIS views differ from EUC-JP views. Separate JIS constants are required; stop and report.');
+  console.error(
+    'JIS views differ from EUC-JP views. Separate JIS constants are required; stop and report.',
+  );
   process.exit(1);
 }
 
@@ -84,11 +91,17 @@ for (const name of Object.keys(oracle) as GeneratedView[]) {
 }
 
 for (const name of Object.keys(results) as GeneratedView[]) {
-  console.log(`${name.padEnd(16)} overrides: ${String(results[name].overrides.length).padStart(4)}`);
+  console.log(
+    `${name.padEnd(16)} overrides: ${String(results[name].overrides.length).padStart(4)}`,
+  );
 }
-const tooMany = (Object.keys(results) as GeneratedView[]).filter((n) => results[n].overrides.length > MAX_OVERRIDES);
+const tooMany = (Object.keys(results) as GeneratedView[]).filter(
+  (n) => results[n].overrides.length > MAX_OVERRIDES,
+);
 if (tooMany.length > 0) {
-  console.error(`Too many overrides (> ${MAX_OVERRIDES}): ${tooMany.join(', ')}. Stop and report to the designer.`);
+  console.error(
+    `Too many overrides (> ${MAX_OVERRIDES}): ${tooMany.join(', ')}. Stop and report to the designer.`,
+  );
   process.exit(1);
 }
 
@@ -100,7 +113,10 @@ const HEADER = `// 生成物・手で編集しない（scripts/gen-tables.ts を
 `;
 
 function constName(view: GeneratedView): string {
-  return view.replace(/([a-z])([A-Z0-9])/g, '$1_$2').replace(/(\d)([A-Z])/g, '$1_$2').toUpperCase();
+  return view
+    .replace(/([a-z])([A-Z0-9])/g, '$1_$2')
+    .replace(/(\d)([A-Z])/g, '$1_$2')
+    .toUpperCase();
 }
 
 function hex(n: number): string {
@@ -112,7 +128,14 @@ function renderView(view: GeneratedView): string {
   const name = constName(view);
   const lines: string[] = [];
   for (let i = 0; i < overrides.length; i += 8) {
-    lines.push('  ' + overrides.slice(i, i + 8).map(hex).join(', ') + ',');
+    lines.push(
+      '  ' +
+        overrides
+          .slice(i, i + 8)
+          .map(hex)
+          .join(', ') +
+        ',',
+    );
   }
   const body = lines.length === 0 ? '[]' : `[\n${lines.join('\n')}\n]`;
   return (
@@ -207,9 +230,13 @@ function decodeBaseCheck(data: string, size: number): Uint16Array {
 function writeBaseData(): void {
   const d0208 = encodeBase(base0208!);
   const d0212 = encodeBase(base0212!);
-  for (const [d, b] of [[d0208, base0208!], [d0212, base0212!]] as const) {
+  for (const [d, b] of [
+    [d0208, base0208!],
+    [d0212, base0212!],
+  ] as const) {
     const back = decodeBaseCheck(d, b.length);
-    for (let i = 0; i < b.length; i++) if (back[i] !== b[i]) throw new Error('base data round trip failed at ' + i);
+    for (let i = 0; i < b.length; i++)
+      if (back[i] !== b[i]) throw new Error('base data round trip failed at ' + i);
   }
   const path = fileURLToPath(new URL('../src/tables/generated/base-data.ts', import.meta.url));
   const header = `// 生成物・手で編集しない（scripts/gen-tables.ts を pnpm gen:tables で実行して再生成する）

@@ -1,21 +1,25 @@
 import { describe, expect, test } from 'vitest';
 import * as mod from '../src/index';
-import { E, allBmpString, codeSpaceBytes, expectSameBytes, randomByteArrays } from './helpers/oracle';
+import {
+  E,
+  allBmpString,
+  codeSpaceBytes,
+  expectSameBytes,
+  randomByteArrays,
+} from './helpers/oracle';
 
-type Name =
-  | 'SJIS'
-  | 'EUCJP'
-  | 'JIS'
-  | 'UTF8'
-  | 'UTF16'
-  | 'UTF16BE'
-  | 'UTF16LE';
+type Name = 'SJIS' | 'EUCJP' | 'JIS' | 'UTF8' | 'UTF16' | 'UTF16BE' | 'UTF16LE';
 
 function oracle(bytes: Uint8Array, from: Name, to: Name, options: object = {}): Uint8Array {
   return Uint8Array.from(E.convert(Array.from(bytes), { from, to, type: 'array', ...options }));
 }
 
-function oracleOrError(bytes: Uint8Array, from: Name, to: Name, options: object): Uint8Array | string {
+function oracleOrError(
+  bytes: Uint8Array,
+  from: Name,
+  to: Name,
+  options: object,
+): Uint8Array | string {
   try {
     return oracle(bytes, from, to, options);
   } catch (e) {
@@ -81,7 +85,10 @@ function sampledFourByteSequences(): Uint8Array {
 }
 
 const fallbacks = [undefined, 'html-entity', 'html-entity-hex', 'ignore', 'error'] as const;
-const utf8Pool = [0x41, 0x7f, 0x80, 0xbf, 0xc0, 0xc2, 0xdf, 0xe0, 0xe3, 0xed, 0xef, 0xf0, 0xf4, 0xf5, 0xff, 0x81, 0x82, 0xa0, 0x9f];
+const utf8Pool = [
+  0x41, 0x7f, 0x80, 0xbf, 0xc0, 0xc2, 0xdf, 0xe0, 0xe3, 0xed, 0xef, 0xf0, 0xf4, 0xf5, 0xff, 0x81,
+  0x82, 0xa0, 0x9f,
+];
 
 describe.each([
   ['utf8ToSjis', 'SJIS'],
@@ -131,7 +138,15 @@ describe.each([
   test('全コード空間・ランダム入力で一致', () => {
     const inputs = [
       codeSpaceBytes(from),
-      ...randomByteArrays(11, 3000, 32, [0x1b, 0x24, 0x28, 0x42, 0x40, 0x49, 0x44, 0x0e, 0x80, 0x8e, 0x8f, 0xa1, 0xfe, 0xff, 0x21, 0x7e]),
+      ...randomByteArrays(
+        11,
+        3000,
+        32,
+        [
+          0x1b, 0x24, 0x28, 0x42, 0x40, 0x49, 0x44, 0x0e, 0x80, 0x8e, 0x8f, 0xa1, 0xfe, 0xff, 0x21,
+          0x7e,
+        ],
+      ),
     ];
     for (const b of inputs) expectSameBytes(mod[fn](b), oracle(b, from, 'UTF8'));
   });
@@ -241,18 +256,37 @@ const compositions: [Name, Name][] = [
   ['UTF16LE', 'UTF8'],
 ];
 
-test.each(compositions)('%s → %s の文字列経由の組み合わせはランダム入力・オプション付きで一致', (from, to) => {
-  const options = [{}, { fallback: 'html-entity' }, { fallback: 'html-entity-hex' }, { fallback: 'ignore' }, { fallback: 'error' }, { bom: true }, { bom: 'LE' }];
-  const inputs = [
-    ...(from === 'SJIS' || from === 'EUCJP' || from === 'JIS' ? [codeSpaceBytes(from)] : []),
-    ...randomByteArrays(17, 3000, 16, [0x00, 0x1b, 0x24, 0x28, 0x42, 0x49, 0x80, 0x8e, 0x8f, 0xa1, 0xd8, 0xdc, 0xe3, 0xed, 0xf0, 0xfe, 0xff]),
-  ];
-  inputs.forEach((b, i) => {
-    const opt = options[i % options.length];
-    const enc = encoders[to] as (s: string, o?: object) => Uint8Array;
-    expectSameResult(
-      runOrError(() => enc(decoders[from](b), opt)),
-      oracleOrError(b, from, to, opt),
-    );
-  });
-});
+test.each(compositions)(
+  '%s → %s の文字列経由の組み合わせはランダム入力・オプション付きで一致',
+  (from, to) => {
+    const options = [
+      {},
+      { fallback: 'html-entity' },
+      { fallback: 'html-entity-hex' },
+      { fallback: 'ignore' },
+      { fallback: 'error' },
+      { bom: true },
+      { bom: 'LE' },
+    ];
+    const inputs = [
+      ...(from === 'SJIS' || from === 'EUCJP' || from === 'JIS' ? [codeSpaceBytes(from)] : []),
+      ...randomByteArrays(
+        17,
+        3000,
+        16,
+        [
+          0x00, 0x1b, 0x24, 0x28, 0x42, 0x49, 0x80, 0x8e, 0x8f, 0xa1, 0xd8, 0xdc, 0xe3, 0xed, 0xf0,
+          0xfe, 0xff,
+        ],
+      ),
+    ];
+    inputs.forEach((b, i) => {
+      const opt = options[i % options.length];
+      const enc = encoders[to] as (s: string, o?: object) => Uint8Array;
+      expectSameResult(
+        runOrError(() => enc(decoders[from](b), opt)),
+        oracleOrError(b, from, to, opt),
+      );
+    });
+  },
+);

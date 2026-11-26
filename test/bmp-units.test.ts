@@ -52,7 +52,10 @@ describe('TextDecoder が使えなくても長い入力を復号できる', () =
                 }
               },
         );
-        const mod = (await import(cases.find((c) => c[0] === code)![2])) as Record<string, (b: Uint8Array) => string>;
+        const mod = (await import(cases.find((c) => c[0] === code)![2])) as Record<
+          string,
+          (b: Uint8Array) => string
+        >;
         expect(mod[fn](bytes)).toBe(expected);
       });
     }

@@ -62,13 +62,13 @@ const text = enc === 'SJIS' ? decodeSjis(bytes) : decodeUtf8(bytes);
 
 その関数だけを import してバンドル・minify・gzip した後の値です（`pnpm size`、size-limit）。
 
-| 用途 | サイズ | 上限 |
-| --- | ---: | ---: |
-| `encodeSjis` だけ | 1.55 KB | 3 KB |
-| `decodeSjis` だけ | 1.38 KB | 2 KB |
-| `detect` だけ | 1.34 KB | 2 KB |
-| 全関数（`jisx/tables` を除く） | 7.78 KB | 12 KB |
-| `jisx/tables` | 15.53 KB | 29 KB |
+| 用途                           |   サイズ |  上限 |
+| ------------------------------ | -------: | ----: |
+| `encodeSjis` だけ              |  1.55 KB |  3 KB |
+| `decodeSjis` だけ              |  1.38 KB |  2 KB |
+| `detect` だけ                  |  1.34 KB |  2 KB |
+| 全関数（`jisx/tables` を除く） |  7.78 KB | 12 KB |
+| `jisx/tables`                  | 15.53 KB | 29 KB |
 
 変換表は `TextDecoder` から実行時に作るため、表のデータはバンドルに入りません。
 

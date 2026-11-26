@@ -29,7 +29,19 @@ test.each(Object.keys(fns))('%s は全 BMP 文字列で一致', (name) => {
 });
 
 test.each(Object.keys(fns))('%s は濁点・半濁点の連続と末尾で一致', (name) => {
-  const cases = ['ｶﾞｷﾞﾊﾟ', 'ﾞﾟ', 'ｶ', 'ｳﾞ', 'がぱゔ', 'ヷヺ', 'わ゛を゛ゐ゛ゑ゛わ゛', 'ワ゛ヰヱヲ', 'ｦﾞｳﾞﾜﾞﾊﾟﾊ', '　 ', ''];
+  const cases = [
+    'ｶﾞｷﾞﾊﾟ',
+    'ﾞﾟ',
+    'ｶ',
+    'ｳﾞ',
+    'がぱゔ',
+    'ヷヺ',
+    'わ゛を゛ゐ゛ゑ゛わ゛',
+    'ワ゛ヰヱヲ',
+    'ｦﾞｳﾞﾜﾞﾊﾟﾊ',
+    '　 ',
+    '',
+  ];
   for (const s of cases) expect(fns[name](s)).toBe(oracle[name](s));
 });
 

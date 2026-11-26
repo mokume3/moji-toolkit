@@ -13,7 +13,12 @@ let eucjpEncode: Uint16Array | undefined;
 export function eucjp0212DecodeTable(): Uint16Array {
   if (!eucjp0212Decode) {
     const t = copyBase('eucjp0212Decode', getJis0212Base());
-    eucjp0212Decode = finishView('eucjp0212Decode', t, EUCJP_0212_DECODE_OVERRIDES, EUCJP_0212_DECODE_CHECKSUM);
+    eucjp0212Decode = finishView(
+      'eucjp0212Decode',
+      t,
+      EUCJP_0212_DECODE_OVERRIDES,
+      EUCJP_0212_DECODE_CHECKSUM,
+    );
   }
   return eucjp0212Decode;
 }

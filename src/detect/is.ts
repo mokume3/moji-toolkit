@@ -100,7 +100,8 @@ function utf8(d: Uint8Array): boolean {
     } else if (b >= 0xf0 && b <= 0xf4) {
       if (i + 3 >= len) return false;
       const c1 = d[i + 1];
-      if ((c1 & 0xc0) !== 0x80 || (d[i + 2] & 0xc0) !== 0x80 || (d[i + 3] & 0xc0) !== 0x80) return false;
+      if ((c1 & 0xc0) !== 0x80 || (d[i + 2] & 0xc0) !== 0x80 || (d[i + 3] & 0xc0) !== 0x80)
+        return false;
       if (b === 0xf0 ? c1 < 0x90 : b === 0xf4 && c1 > 0x8f) return false;
       i += 3;
     } else {

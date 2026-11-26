@@ -24,7 +24,12 @@ test('detect（既定順）が一致', () => {
 });
 
 test('detect（候補指定）が一致', () => {
-  for (const c of [['SJIS', 'UTF8'], ['EUCJP'], ['UTF16LE', 'UTF16BE'], ['ASCII', 'BINARY']] as const)
+  for (const c of [
+    ['SJIS', 'UTF8'],
+    ['EUCJP'],
+    ['UTF16LE', 'UTF16BE'],
+    ['ASCII', 'BINARY'],
+  ] as const)
     for (const b of inputs) expect(detect(b, c)).toBe(E.detect(Array.from(b), [...c]));
 });
 
@@ -49,6 +54,8 @@ test('個別の判定関数が一致', () => {
 
 test('ArrayBuffer と配列の入力も同じ結果', () => {
   const b = oracleEncode('日本語', 'EUCJP');
-  expect(detect(b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer)).toBe('EUCJP');
+  expect(detect(b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer)).toBe(
+    'EUCJP',
+  );
   expect(detect(Array.from(b))).toBe('EUCJP');
 });

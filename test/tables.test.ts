@@ -1,5 +1,10 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { oracleDecodeView, oracleEncodeView, type DecodeView, type EncodeView } from '../scripts/oracle-views';
+import {
+  oracleDecodeView,
+  oracleEncodeView,
+  type DecodeView,
+  type EncodeView,
+} from '../scripts/oracle-views';
 import { JisxTableUnavailableError } from '../src/index';
 import { checksum } from '../src/tables/checksum';
 import { eucPointer, pointerToEuc, pointerToSjis, sjisPointer } from '../src/tables/pointer';
@@ -14,7 +19,9 @@ const oracleCache = new Map<string, Uint16Array>();
 function oracle(view: DecodeView | EncodeView): Uint16Array {
   let t = oracleCache.get(view);
   if (!t) {
-    t = view.endsWith('Encode') ? oracleEncodeView(view as EncodeView) : oracleDecodeView(view as DecodeView);
+    t = view.endsWith('Encode')
+      ? oracleEncodeView(view as EncodeView)
+      : oracleDecodeView(view as DecodeView);
     oracleCache.set(view, t);
   }
   return t;
@@ -31,7 +38,10 @@ function expectSameTable(actual: Uint16Array, expected: Uint16Array): void {
 }
 
 async function getter(name: string): Promise<() => Uint16Array> {
-  const views: Record<string, unknown> = { ...(await import('../src/tables/views')), ...(await import('../src/tables/views-0212')) };
+  const views: Record<string, unknown> = {
+    ...(await import('../src/tables/views')),
+    ...(await import('../src/tables/views-0212')),
+  };
   return views[name] as () => Uint16Array;
 }
 
@@ -49,10 +59,13 @@ function stubUnsupportedTextDecoder(): void {
   );
 }
 
-test.each(['sjis', 'eucjp', 'jis', 'eucjp0212', 'jis0212'])('%sDecodeTable は正解ビューと一致', async (v) => {
-  const table = (await getter(`${v}DecodeTable`))();
-  expectSameTable(table, oracle(`${v}Decode` as DecodeView));
-});
+test.each(['sjis', 'eucjp', 'jis', 'eucjp0212', 'jis0212'])(
+  '%sDecodeTable は正解ビューと一致',
+  async (v) => {
+    const table = (await getter(`${v}DecodeTable`))();
+    expectSameTable(table, oracle(`${v}Decode` as DecodeView));
+  },
+);
 
 test.each(['sjis', 'eucjp', 'jis'])('%sEncodeTable は正解ビューと一致', async (v) => {
   const table = (await getter(`${v}EncodeTable`))();
@@ -60,35 +73,53 @@ test.each(['sjis', 'eucjp', 'jis'])('%sEncodeTable は正解ビューと一致',
 });
 
 // ブラウザモードでは vi.resetModules が効かず、モジュールのキャッシュ済みの表が使われるため Node のみ
-test.skipIf(typeof window !== 'undefined')('TextDecoder が日本語に対応していないと unsupported エラー', async () => {
-  stubUnsupportedTextDecoder();
-  const { sjisDecodeTable } = await import('../src/tables/views');
-  expect(() => sjisDecodeTable()).toThrow(
-    expect.objectContaining({ name: 'JisxTableUnavailableError', reason: 'unsupported', view: 'sjisDecode' }),
-  );
-  const { eucjp0212DecodeTable } = await import('../src/tables/views-0212');
-  expect(() => eucjp0212DecodeTable()).toThrow(
-    expect.objectContaining({ name: 'JisxTableUnavailableError', reason: 'unsupported', view: 'eucjp0212Decode' }),
-  );
-});
+test.skipIf(typeof window !== 'undefined')(
+  'TextDecoder が日本語に対応していないと unsupported エラー',
+  async () => {
+    stubUnsupportedTextDecoder();
+    const { sjisDecodeTable } = await import('../src/tables/views');
+    expect(() => sjisDecodeTable()).toThrow(
+      expect.objectContaining({
+        name: 'JisxTableUnavailableError',
+        reason: 'unsupported',
+        view: 'sjisDecode',
+      }),
+    );
+    const { eucjp0212DecodeTable } = await import('../src/tables/views-0212');
+    expect(() => eucjp0212DecodeTable()).toThrow(
+      expect.objectContaining({
+        name: 'JisxTableUnavailableError',
+        reason: 'unsupported',
+        view: 'eucjp0212Decode',
+      }),
+    );
+  },
+);
 
-test.skipIf(typeof window !== 'undefined')('TextDecoder が違う表を出すと checksum-mismatch エラー', async () => {
-  // shift_jis のときだけ 0x88 0x9F（亜 U+4E9C）を別の文字（一 U+4E00）にずらす
-  const Real = TextDecoder;
-  vi.stubGlobal(
-    'TextDecoder',
-    class extends Real {
-      decode(input?: AllowSharedBufferSource, options?: TextDecodeOptions): string {
-        const s = super.decode(input, options);
-        return this.encoding === 'shift_jis' ? s.replace(/亜/g, '一') : s;
-      }
-    },
-  );
-  const { sjisDecodeTable } = await import('../src/tables/views');
-  expect(() => sjisDecodeTable()).toThrow(
-    expect.objectContaining({ name: 'JisxTableUnavailableError', reason: 'checksum-mismatch', view: 'sjisDecode' }),
-  );
-});
+test.skipIf(typeof window !== 'undefined')(
+  'TextDecoder が違う表を出すと checksum-mismatch エラー',
+  async () => {
+    // shift_jis のときだけ 0x88 0x9F（亜 U+4E9C）を別の文字（一 U+4E00）にずらす
+    const Real = TextDecoder;
+    vi.stubGlobal(
+      'TextDecoder',
+      class extends Real {
+        decode(input?: AllowSharedBufferSource, options?: TextDecodeOptions): string {
+          const s = super.decode(input, options);
+          return this.encoding === 'shift_jis' ? s.replace(/亜/g, '一') : s;
+        }
+      },
+    );
+    const { sjisDecodeTable } = await import('../src/tables/views');
+    expect(() => sjisDecodeTable()).toThrow(
+      expect.objectContaining({
+        name: 'JisxTableUnavailableError',
+        reason: 'checksum-mismatch',
+        view: 'sjisDecode',
+      }),
+    );
+  },
+);
 
 test('一括デコードの区切りが揃わないエンジンでは 1 つずつデコードし直して同じ基底表を作る', async () => {
   const { buildJis0208BaseFromTextDecoder } = await import('../src/tables/base');
@@ -113,22 +144,25 @@ test('一括デコードの区切りが揃わないエンジンでは 1 つず�
   expect(single).toBe(11280 + 8836);
 });
 
-test.skipIf(typeof window !== 'undefined')('失敗はキャッシュされず、後から登録した表で成功する', async () => {
-  const { buildJis0208BaseFromTextDecoder } = await import('../src/tables/base');
-  const { buildJis0212BaseFromTextDecoder } = await import('../src/tables/base-0212');
-  const jis0208 = buildJis0208BaseFromTextDecoder()!;
-  const jis0212 = buildJis0212BaseFromTextDecoder()!;
-  stubUnsupportedTextDecoder();
-  const { sjisDecodeTable } = await import('../src/tables/views');
-  const { eucjpEncodeTable } = await import('../src/tables/views-0212');
-  expect(() => sjisDecodeTable()).toThrow(expect.objectContaining({ reason: 'unsupported' }));
-  expect(() => eucjpEncodeTable()).toThrow(expect.objectContaining({ reason: 'unsupported' }));
+test.skipIf(typeof window !== 'undefined')(
+  '失敗はキャッシュされず、後から登録した表で成功する',
+  async () => {
+    const { buildJis0208BaseFromTextDecoder } = await import('../src/tables/base');
+    const { buildJis0212BaseFromTextDecoder } = await import('../src/tables/base-0212');
+    const jis0208 = buildJis0208BaseFromTextDecoder()!;
+    const jis0212 = buildJis0212BaseFromTextDecoder()!;
+    stubUnsupportedTextDecoder();
+    const { sjisDecodeTable } = await import('../src/tables/views');
+    const { eucjpEncodeTable } = await import('../src/tables/views-0212');
+    expect(() => sjisDecodeTable()).toThrow(expect.objectContaining({ reason: 'unsupported' }));
+    expect(() => eucjpEncodeTable()).toThrow(expect.objectContaining({ reason: 'unsupported' }));
 
-  const { setInstalledTables } = await import('../src/tables/registry');
-  setInstalledTables({ jis0208, jis0212 });
-  expectSameTable(sjisDecodeTable(), oracle('sjisDecode'));
-  expectSameTable(eucjpEncodeTable(), oracle('eucjpEncode'));
-});
+    const { setInstalledTables } = await import('../src/tables/registry');
+    setInstalledTables({ jis0208, jis0212 });
+    expectSameTable(sjisDecodeTable(), oracle('sjisDecode'));
+    expectSameTable(eucjpEncodeTable(), oracle('eucjpEncode'));
+  },
+);
 
 test('JIS の getter は EUC-JP と同じビューを返す', async () => {
   for (const [jis, euc] of [
@@ -146,7 +180,12 @@ test('EUC-JP / JIS の 0208 デコードビューは区点 1〜94 の 8836 要�
 });
 
 test('2 回目以降は同じインスタンスを返す', async () => {
-  for (const name of ['sjisDecodeTable', 'sjisEncodeTable', 'eucjp0212DecodeTable', 'jisEncodeTable']) {
+  for (const name of [
+    'sjisDecodeTable',
+    'sjisEncodeTable',
+    'eucjp0212DecodeTable',
+    'jisEncodeTable',
+  ]) {
     const get = await getter(name);
     expect(get()).toBe(get());
   }
@@ -170,7 +209,11 @@ test('ポインタの計算は SJIS / EUC-JP の全 2 バイトで往復する',
   for (let lead = 0; lead <= 0xff; lead++) {
     for (let trail = 0; trail <= 0xff; trail++) {
       const p = sjisPointer(lead, trail);
-      const valid = ((lead >= 0x81 && lead <= 0x9f) || (lead >= 0xe0 && lead <= 0xfc)) && trail >= 0x40 && trail <= 0xfc && trail !== 0x7f;
+      const valid =
+        ((lead >= 0x81 && lead <= 0x9f) || (lead >= 0xe0 && lead <= 0xfc)) &&
+        trail >= 0x40 &&
+        trail <= 0xfc &&
+        trail !== 0x7f;
       if (!valid) {
         expect(p).toBe(-1);
         continue;

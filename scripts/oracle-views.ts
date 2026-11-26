@@ -5,7 +5,12 @@
 import E from 'encoding-japanese';
 import { eucPointer, pointerToEuc, pointerToSjis, sjisPointer } from '../src/tables/pointer';
 
-export type DecodeView = 'sjisDecode' | 'eucjpDecode' | 'jisDecode' | 'eucjp0212Decode' | 'jis0212Decode';
+export type DecodeView =
+  | 'sjisDecode'
+  | 'eucjpDecode'
+  | 'jisDecode'
+  | 'eucjp0212Decode'
+  | 'jis0212Decode';
 export type EncodeView = 'sjisEncode' | 'eucjpEncode' | 'jisEncode';
 export type ViewName = DecodeView | EncodeView;
 
@@ -88,7 +93,11 @@ function encodeValue(view: EncodeView, out: number[]): number {
   return 0;
 }
 
-const ENCODE_TO: Record<EncodeView, string> = { sjisEncode: 'SJIS', eucjpEncode: 'EUCJP', jisEncode: 'JIS' };
+const ENCODE_TO: Record<EncodeView, string> = {
+  sjisEncode: 'SJIS',
+  eucjpEncode: 'EUCJP',
+  jisEncode: 'JIS',
+};
 
 /** 正解のエンコードビュー。BMP の各単位（サロゲート除く）を 1 つずつ encoding.js で変換する */
 export function oracleEncodeView(view: EncodeView): Uint16Array {

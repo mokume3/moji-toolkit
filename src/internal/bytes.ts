@@ -27,7 +27,9 @@ export function toBytes(input: BytesInput): Uint8Array {
 /** 文字列を受け取る関数の引数検査 */
 export function assertString(str: unknown): asserts str is string {
   if (typeof str !== 'string') {
-    throw new TypeError('jisx: expected a string but got ' + (str === null ? 'null' : typeof str) + '.');
+    throw new TypeError(
+      'jisx: expected a string but got ' + (str === null ? 'null' : typeof str) + '.',
+    );
   }
 }
 

@@ -25,7 +25,8 @@ export function writeFallback(
       return;
     case 'html-entity':
     case 'html-entity-hex': {
-      const entity = '&#' + (fallback === 'html-entity' ? cp.toString(10) : 'x' + cp.toString(16)) + ';';
+      const entity =
+        '&#' + (fallback === 'html-entity' ? cp.toString(10) : 'x' + cp.toString(16)) + ';';
       for (let i = 0; i < entity.length; i++) pushByte(sink, entity.charCodeAt(i));
       return;
     }

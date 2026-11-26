@@ -19,7 +19,11 @@ type Encoder = (str: string, fallback: Fallback | undefined, raw?: RawFallback) 
  * 「表せない文字」として fallback に渡す。ここでは正しい列を文字に、不正な列を目印に置き換えた文字列を作り、
  * 文字列用のエンコーダに通す。目印の fallback だけは元のバイト列で書き出す
  */
-function fromUtf8(bytes: BytesInput, options: EncodeOptions | undefined, encode: Encoder): Uint8Array {
+function fromUtf8(
+  bytes: BytesInput,
+  options: EncodeOptions | undefined,
+  encode: Encoder,
+): Uint8Array {
   const data = toBytes(bytes);
   const len = data.length;
   const units = new Uint16Array(len);
@@ -47,7 +51,8 @@ function fromUtf8(bytes: BytesInput, options: EncodeOptions | undefined, encode:
             } else {
               const c4 = data[i + 3];
               if ((c4 & 0xc0) === 0x80 && b <= 0xf4) {
-                const v = ((b & 0x07) << 18) | ((c2 & 0x3f) << 12) | ((c3 & 0x3f) << 6) | (c4 & 0x3f);
+                const v =
+                  ((b & 0x07) << 18) | ((c2 & 0x3f) << 12) | ((c3 & 0x3f) << 6) | (c4 & 0x3f);
                 if (v >= 0x10000 && v <= 0x10ffff) cp = v;
               }
             }
@@ -72,11 +77,17 @@ function fromUtf8(bytes: BytesInput, options: EncodeOptions | undefined, encode:
   }
   const fallback = options?.fallback;
   let next = 0;
-  return encode(unitsToString(units, n), fallback, (sink) => writeRawFallback(sink, bad[next++]!, fallback));
+  return encode(unitsToString(units, n), fallback, (sink) =>
+    writeRawFallback(sink, bad[next++]!, fallback),
+  );
 }
 
 /** encoding.js の handleFallback に不正な列のバイトを渡した場合と同じ */
-function writeRawFallback(sink: ByteSink, seq: (number | undefined)[], fallback: Fallback | undefined): void {
+function writeRawFallback(
+  sink: ByteSink,
+  seq: (number | undefined)[],
+  fallback: Fallback | undefined,
+): void {
   switch (fallback) {
     case undefined:
       pushByte(sink, 0x3f);
@@ -85,7 +96,8 @@ function writeRawFallback(sink: ByteSink, seq: (number | undefined)[], fallback:
     case 'html-entity-hex': {
       const cp = firstCodePoint(seq);
       if (cp) {
-        const entity = '&#' + (fallback === 'html-entity' ? cp.toString(10) : 'x' + cp.toString(16)) + ';';
+        const entity =
+          '&#' + (fallback === 'html-entity' ? cp.toString(10) : 'x' + cp.toString(16)) + ';';
         for (let i = 0; i < entity.length; i++) pushByte(sink, entity.charCodeAt(i));
       }
       return;
@@ -110,7 +122,8 @@ function firstCodePoint(seq: (number | undefined)[]): number | undefined {
     const nibble = c >> 4;
     if (nibble <= 7) return c;
     if (nibble === 12 || nibble === 13) return ((c & 0x1f) << 6) | ((seq[i] ?? 0) & 0x3f);
-    if (nibble === 14) return ((c & 0x0f) << 12) | (((seq[i] ?? 0) & 0x3f) << 6) | ((seq[i + 1] ?? 0) & 0x3f);
+    if (nibble === 14)
+      return ((c & 0x0f) << 12) | (((seq[i] ?? 0) & 0x3f) << 6) | ((seq[i + 1] ?? 0) & 0x3f);
     if (nibble === 15) {
       return (
         ((c & 0x07) << 18) |

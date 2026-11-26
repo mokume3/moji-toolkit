@@ -59,7 +59,9 @@ export function detect(
   // encoding.js と同じく null / undefined は false（空入力扱い）
   if (bytes == null) return false;
   if (!Array.isArray(candidates)) {
-    throw new TypeError("jisx: detect candidates must be an array of encoding names such as ['SJIS', 'UTF8'].");
+    throw new TypeError(
+      "jisx: detect candidates must be an array of encoding names such as ['SJIS', 'UTF8'].",
+    );
   }
   const data = toBytes(bytes);
   if (data.length === 0) return false;
