@@ -258,6 +258,7 @@ pnpm lint:package  # ビルドして publint と arethetypeswrong で公開物�
 ```
 
 - コミット時に、lefthook が変更したファイルを oxfmt で整形し、oxlint と cspell で検査します。push 時には型検査とテストを実行します。
+- Claude Code 向けのコードの書き方は `CLAUDE.md`、共有の設定（よく使う検査コマンドの許可と、編集したファイルを整形・lint するフック）は `.claude/settings.json` にあります。
 - 関数を足すときの手順:
   1. `src/<分類>/<関数名>.ts` を作り、JSDoc を書く。`@example` は 1 行に 1 つ、`呼び出し; // 結果` の形で書く（`test/examples.test.ts` が実行して結果を確かめる。バイト列の結果は `Uint8Array [0x82, 0xa0]` と書く）
   2. 隣に `<関数名>.spec.ts` を書く

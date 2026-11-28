@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(pnpm test *)",
+      "Bash(pnpm coverage *)",
+      "Bash(pnpm typecheck *)",
+      "Bash(pnpm lint *)",
+      "Bash(pnpm format *)",
+      "Bash(pnpm spell *)",
+      "Bash(pnpm build *)",
+      "Bash(pnpm exec vitest *)",
+      "Bash(pnpm exec oxlint *)",
+      "Bash(pnpm exec oxfmt *)",
+      "Bash(pnpm exec tsc *)",
+      "Bash(pnpm exec cspell *)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/after-edit.sh",
+            "timeout": 60,
+            "statusMessage": "整形と lint"
+          }
+        ]
+      }
+    ]
+  }
+}
