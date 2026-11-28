@@ -1,4 +1,4 @@
-import { assertString, unitsToString } from '../_internal/bytes';
+import { assertString, convertedToString } from '../_internal/bytes';
 
 /**
  * 半角英数記号を全角にする。
@@ -20,5 +20,5 @@ export function toZenkakuCase(str: string): string {
     const c = str.charCodeAt(i);
     out[i] = c >= 0x21 && c <= 0x7e ? c + 0xfee0 : c;
   }
-  return unitsToString(out, len);
+  return convertedToString(str, out, len);
 }

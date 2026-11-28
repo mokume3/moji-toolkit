@@ -74,9 +74,10 @@ export function unitsToString(units: Uint16Array, length: number): string {
 let utf16leDecoder: TextDecoder | null | undefined;
 
 /**
- * unitsToString と同じ結果を、サロゲートを含まない UTF-16 単位列（SJIS / EUC-JP / JIS の復号結果）に限って
- * より速く返す。UTF-16LE の TextDecoder は孤立サロゲートを U+FFFD に置き換えるので、
- * サロゲートを含みうる列には使わないこと。長い入力かつリトルエンディアンの環境でだけ TextDecoder を使う
+ * unitsToString と同じ結果を、孤立サロゲートを含まない UTF-16 単位列（SJIS / EUC-JP / JIS の復号結果や、
+ * 正しい文字列をかな変換した結果）に限ってより速く返す。UTF-16LE の TextDecoder は孤立サロゲートを U+FFFD に
+ * 置き換えるので、孤立サロゲートを含みうる列には使わないこと（サロゲートペアと U+FEFF はそのまま残る）。
+ * 長い入力かつリトルエンディアンの環境でだけ TextDecoder を使う
  */
 export function bmpUnitsToString(units: Uint16Array, length: number): string {
   if (length >= 1024) {
@@ -93,4 +94,15 @@ export function bmpUnitsToString(units: Uint16Array, length: number): string {
     if (utf16leDecoder) return utf16leDecoder.decode(units.subarray(0, length));
   }
   return unitsToString(units, length);
+}
+
+/**
+ * 文字列 str を 1 単位ずつ変換した結果（かな変換の出力）を文字列にする。かな変換は BMP の文字だけを置き換え・
+ * 分割・結合し、サロゲートには触れない（結合で消えるのは、かなの直後の濁点・半濁点だけ）。そのため str が孤立サロゲートを
+ * 含まなければ結果も含まず、bmpUnitsToString の速い方法を使える
+ */
+export function convertedToString(str: string, units: Uint16Array, length: number): string {
+  return length >= 1024 && (str as { isWellFormed?: () => boolean }).isWellFormed?.()
+    ? bmpUnitsToString(units, length)
+    : unitsToString(units, length);
 }

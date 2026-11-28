@@ -1,4 +1,4 @@
-import { assertString, unitsToString } from '../_internal/bytes';
+import { assertString, convertedToString } from '../_internal/bytes';
 
 /**
  * 全角カタカナを全角ひらがなにする。
@@ -28,5 +28,5 @@ export function toHiraganaCase(str: string): string {
     }
     out[n++] = c;
   }
-  return unitsToString(out, n);
+  return convertedToString(str, out, n);
 }

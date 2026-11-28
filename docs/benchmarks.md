@@ -26,7 +26,7 @@ pnpm bench:tables     # 表を作る初回コストの測定（新しい Node �
 - 入力の型は実利用と同じにそろえた。
   - エンコード: 両者とも `string` を渡す。出力は moji-toolkit が `Uint8Array`、encoding.js が `type: 'arraybuffer'`（`E.convert(str, { to, from: 'UNICODE', type: 'arraybuffer' })`）。
   - デコード: 両者とも `Uint8Array` を渡す。出力はどちらも `string`（`E.convert(bytes, { to: 'UNICODE', from, type: 'string' })`）。
-  - `detect` は `Uint8Array` を渡す。`toHankanaCase` は `string`。
+  - `detect` は `Uint8Array` を渡す。かな変換は `string`。
   - encoding.js に `number[]` を渡すと Uint8Array より遅くなるため、ここでは encoding.js に有利な Uint8Array 側を使っている。
 - 表を作る初回コストは、各ベンチの前に 1 回ずつ呼んで測定から除いた。初回コストは別に計測した（後述）。
 - 結果は 1 回あたりの平均時間（ms）。比は encoding.js ÷ moji-toolkit（大きいほど moji-toolkit が速い）。
@@ -47,7 +47,12 @@ pnpm bench:tables     # 表を作る初回コストの測定（新しい Node �
 | UTF-16 デコード      |              1.85 |             2.41 |         1.3× |
 | detect（SJIS 入力）  |              2.67 |             2.90 |         1.1× |
 | detect（UTF-8 入力） |              3.13 |             3.15 | 1.0×（同等） |
-| toHankanaCase        |              4.29 |             8.83 |         2.1× |
+| toHankakuCase        |              1.10 |             1.69 |         1.5× |
+| toZenkakuCase        |              1.25 |             1.87 |         1.5× |
+| toHiraganaCase       |              2.58 |             3.47 |         1.3× |
+| toKatakanaCase       |              2.33 |             3.11 |         1.3× |
+| toHankanaCase        |              3.34 |             8.81 |         2.6× |
+| toZenkanaCase        |              1.19 |             2.08 |         1.7× |
 | utf8ToSjis           |              2.34 |            12.22 |         5.2× |
 | sjisToUtf8           |              2.48 |             3.84 |         1.5× |
 
@@ -55,8 +60,9 @@ pnpm bench:tables     # 表を作る初回コストの測定（新しい Node �
 UTF-8 入力の `detect` は encoding.js と同等で、実行ごとの揺れ（±3% 程度）の範囲で前後する。
 encoding.js の移植元と同じ手順（同じ判定順）で 1 回ずつ全体を走査するため、これ以上の差は出にくい。
 
-SJIS エンコードと UTF-8 の 4 行（エンコード・デコード・`utf8ToSjis`・`sjisToUtf8`）は、後述の改善（SJIS の逆引き表に 2 バイトを直接持たせる、
-組み込みの `TextDecoder` / `TextEncoder` を使う）の後に、vitest 5.1.2 で測り直した値。ほかの行は改善の前の計測のまま（これらの改善の影響を受けない）。
+SJIS エンコード、UTF-8 の 4 行（エンコード・デコード・`utf8ToSjis`・`sjisToUtf8`）、かな変換の 6 行は、後述の改善（SJIS の逆引き表に 2 バイトを直接持たせる、
+組み込みの `TextDecoder` / `TextEncoder` を使う、かな変換の結果を UTF-16LE の `TextDecoder` で文字列にする）の後に、vitest 5.1.2 で測り直した値。
+ほかの行は改善の前の計測のまま（これらの改善の影響を受けない）。
 
 ## 表を作る初回コスト
 
@@ -95,3 +101,7 @@ SJIS エンコードと UTF-8 の 4 行（エンコード・デコード・`utf8
 - `encodeUtf8`（と、これを使う `sjisToUtf8` などの UTF-8 への付け替え）: 64 単位以上で `String.prototype.isWellFormed()` が真なら `TextEncoder` を使う。
   孤立サロゲートは encoding.js と同じく 3 バイトで書き出す必要があり、`TextEncoder` は U+FFFD に置き換えるので、そのときは従来の方法を使う
   （UTF-8 エンコード 1.46ms → 0.21ms、`sjisToUtf8` 3.71ms → 2.48ms）。
+- かな変換（`toHankakuCase`・`toZenkakuCase`・`toHiraganaCase`・`toKatakanaCase`・`toHankanaCase`・`toZenkanaCase`）:
+  変換結果を `String.fromCharCode` を分割して呼んで文字列にしていた。かな変換はサロゲートに触れないので、入力が `isWellFormed()` なら結果も孤立サロゲートを含まない。
+  そのときは、SJIS などの復号と同じく 1024 単位以上の結果を UTF-16LE の `TextDecoder` で文字列にする。改善の前は `toHankanaCase` 以外の 5 関数が
+  encoding.js よりわずかに遅かった（`toHankakuCase` 1.71ms → 1.10ms、`toHiraganaCase` 3.46ms → 2.58ms、`toHankanaCase` 4.31ms → 3.34ms、`toZenkanaCase` 2.02ms → 1.19ms）。

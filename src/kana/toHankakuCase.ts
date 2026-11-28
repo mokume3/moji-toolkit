@@ -1,4 +1,4 @@
-import { assertString, unitsToString } from '../_internal/bytes';
+import { assertString, convertedToString } from '../_internal/bytes';
 
 /**
  * 全角英数記号を半角にする。
@@ -20,5 +20,5 @@ export function toHankakuCase(str: string): string {
     const c = str.charCodeAt(i);
     out[i] = c >= 0xff01 && c <= 0xff5e ? c - 0xfee0 : c;
   }
-  return unitsToString(out, len);
+  return convertedToString(str, out, len);
 }

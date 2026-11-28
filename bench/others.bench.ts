@@ -11,7 +11,12 @@ import {
   encodeUtf16,
   encodeUtf8,
   sjisToUtf8,
+  toHankakuCase,
   toHankanaCase,
+  toHiraganaCase,
+  toKatakanaCase,
+  toZenkakuCase,
+  toZenkanaCase,
   utf8ToSjis,
 } from '../dist/index.mjs';
 import { compare, TEXT_1MB } from './data';
@@ -90,11 +95,23 @@ describe('detect', () => {
   );
 });
 
+const kana = {
+  toHankakuCase,
+  toZenkakuCase,
+  toHiraganaCase,
+  toKatakanaCase,
+  toHankanaCase,
+  toZenkanaCase,
+};
+const oracleKana = E as unknown as Record<string, (s: string) => string>;
+
 describe('かな', () => {
-  compare(
-    test,
-    'toHankanaCase',
-    () => toHankanaCase(str),
-    () => E.toHankanaCase(str),
-  );
+  for (const [name, fn] of Object.entries(kana)) {
+    compare(
+      test,
+      name,
+      () => fn(str),
+      () => oracleKana[name](str),
+    );
+  }
 });

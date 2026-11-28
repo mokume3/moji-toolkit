@@ -1,4 +1,4 @@
-import { assertString, unitsToString } from '../_internal/bytes';
+import { assertString, convertedToString } from '../_internal/bytes';
 import { getZenkanaTable } from '../_internal/kana-table';
 
 /**
@@ -46,5 +46,5 @@ export function toZenkanaCase(str: string): string {
     }
     out[n++] = c;
   }
-  return unitsToString(out, n);
+  return convertedToString(str, out, n);
 }
