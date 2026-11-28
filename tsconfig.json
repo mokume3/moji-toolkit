@@ -8,7 +8,9 @@
     "types": ["node"],
     "skipLibCheck": true,
     "noEmit": true,
-    "isolatedModules": true
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "exactOptionalPropertyTypes": true
   },
   "include": ["src", "test", "scripts", "*.ts"]
 }

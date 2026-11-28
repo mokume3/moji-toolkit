@@ -2,9 +2,11 @@ export type BytesInput = Uint8Array | ArrayBuffer | ArrayLike<number>;
 
 export type Fallback = 'html-entity' | 'html-entity-hex' | 'ignore' | 'error';
 
+// 省略可能なプロパティには `| undefined` を明示する。利用者が exactOptionalPropertyTypes を有効にしていても、
+// `{ fallback: maybeUndefined }` のように値が undefined になりうる変数をそのまま渡せるようにするため
 export interface EncodeOptions {
   /** 変換先に存在しない文字の扱い。未指定時は `?` に置き換える */
-  fallback?: Fallback;
+  fallback?: Fallback | undefined;
 }
 
 export interface Utf16EncodeOptions {
@@ -12,7 +14,7 @@ export interface Utf16EncodeOptions {
    * BOM の付与。真で文字列以外なら BE、文字列は先頭が `B`/`b` なら BE、それ以外は LE
    * （encoding.js と同じ解釈）
    */
-  bom?: boolean | string;
+  bom?: boolean | string | undefined;
 }
 
 export type DetectedEncoding =
@@ -32,5 +34,5 @@ export interface JisCharsetOptions {
    * 規格の対応表で ASCII の範囲（U+0000〜U+007F）の文字に当てられた形も、含まれると判定するか。
    * 既定は false（含めない）
    */
-  asciiForms?: boolean;
+  asciiForms?: boolean | undefined;
 }
