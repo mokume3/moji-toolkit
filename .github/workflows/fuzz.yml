@@ -1,0 +1,65 @@
+name: Fuzz
+
+# 乱数のバイト列で encoding.js と出力を照らし合わせるテストを、毎晩違う種・多い件数で走らせる。
+# 通常のテストは種が固定で、毎回同じ入力しか試さないため、試す入力をここで広げる。
+# 失敗したら、ジョブの概要に出る種と件数の倍率で、手元でも同じ入力を再現できる
+on:
+  schedule:
+    # 毎日 03:17（日本時間）。正時は混むのでずらす
+    - cron: '17 18 * * *'
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: 種（0〜4294967295）。空なら乱数で決める
+        required: false
+        default: ''
+      scale:
+        description: 乱数の入力の件数を通常の何倍にするか
+        required: false
+        default: '200'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # .prototools で固定した Node と pnpm を proto で入れる
+      - uses: moonrepo/setup-toolchain@261c62cb5b0f580c7be7c8cd0f023a2e96756095 # v0.6.4
+        with:
+          auto-install: true
+      - run: pnpm install --frozen-lockfile
+      - name: 種と件数を決める
+        id: params
+        env:
+          INPUT_SEED: ${{ inputs.seed }}
+          INPUT_SCALE: ${{ inputs.scale }}
+        run: |
+          seed="${INPUT_SEED:-$(od -An -N4 -tu4 /dev/urandom | tr -d ' ')}"
+          scale="${INPUT_SCALE:-200}"
+          echo "seed=$seed" >> "$GITHUB_OUTPUT"
+          echo "scale=$scale" >> "$GITHUB_OUTPUT"
+          {
+            echo "### 乱数の照合"
+            echo ""
+            echo "種 \`$seed\`、件数 ${scale} 倍。手元で再現するには:"
+            echo ""
+            echo '```bash'
+            echo "MOJI_FUZZ_SEED=$seed MOJI_FUZZ_SCALE=$scale pnpm exec vitest run --project node --project tables --testTimeout=1800000"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: 照合する
+        env:
+          MOJI_FUZZ_SEED: ${{ steps.params.outputs.seed }}
+          MOJI_FUZZ_SCALE: ${{ steps.params.outputs.scale }}
+        # 件数を増やすと 1 つのテストが既定の制限時間を超えるので、制限を延ばす
+        run: pnpm exec vitest run --project node --project tables --testTimeout=1800000

@@ -264,6 +264,7 @@ pnpm lint:package  # ビルドして publint と arethetypeswrong で公開物�
   3. `src/<分類>/index.ts` に 1 行足す
   4. `pnpm test` で、ずれの検出テスト（`test/structure.test.ts`）と例のテストが通ることを確かめる
 - 利用者に影響する変更には `pnpm changeset` で変更内容を書き添えます。
+- テストは乱数のバイト列でも encoding.js と出力を照らし合わせます。通常は種が固定ですが、`.github/workflows/fuzz.yml` が毎晩、違う種で件数を 200 倍にして走らせます。失敗したときは、ジョブの概要に出るコマンド（`MOJI_FUZZ_SEED` と `MOJI_FUZZ_SCALE` を付けて vitest を実行する）で同じ入力を再現できます。
 - 依存の更新は Dependabot が毎週月曜に PR で届けます（公開から 3 日たった版だけ）。`encoding-japanese` は出力を合わせる基準の版なので対象外です。
 
 ### リリース

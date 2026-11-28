@@ -37,16 +37,47 @@ function mulberry32(seed: number): () => number {
   };
 }
 
-/** 再現可能な乱数バイト列。pool があればその値から 70% の確率で選ぶ */
+/**
+ * 夜間の照合（.github/workflows/fuzz.yml）で乱数の入力を広げる設定。
+ * MOJI_FUZZ_SEED があると、各呼び出しの種をその値と混ぜて、毎回違う入力にする。
+ * MOJI_FUZZ_SCALE があると、作る件数をその倍にする。どちらもなければ、いつもと同じ入力になる。
+ * ブラウザでは process がないので、常にいつもと同じ入力になる
+ */
+function fuzzSettings(): { seed: number | undefined; scale: number } {
+  const env = typeof process === 'undefined' ? {} : process.env;
+  const parse = (name: string, value: string | undefined): number | undefined => {
+    if (value === undefined || value === '') return undefined;
+    const n = Number(value);
+    if (!Number.isSafeInteger(n) || n < 0) {
+      throw new Error(`${name} は 0 以上の整数にする: ${value}`);
+    }
+    return n;
+  };
+  const seed = parse('MOJI_FUZZ_SEED', env.MOJI_FUZZ_SEED);
+  const scale = parse('MOJI_FUZZ_SCALE', env.MOJI_FUZZ_SCALE) ?? 1;
+  if (scale === 0) throw new Error('MOJI_FUZZ_SCALE は 1 以上にする');
+  return { seed, scale };
+}
+
+const fuzz = fuzzSettings();
+
+/**
+ * 再現可能な乱数バイト列。pool があればその値から 70% の確率で選ぶ。
+ * MOJI_FUZZ_SEED・MOJI_FUZZ_SCALE で種と件数を変えられる（fuzzSettings を見る）
+ */
 export function randomByteArrays(
   seed: number,
   count: number,
   maxLen: number,
   pool?: number[],
 ): Uint8Array[] {
-  const rand = mulberry32(seed);
+  // 呼び出しごとの種と夜間の種を混ぜる。呼び出しどうしで同じ並びにならないよう、種ごとに散らす
+  const rand = mulberry32(
+    fuzz.seed === undefined ? seed : Math.imul(seed + 1, 0x9e3779b1) ^ fuzz.seed,
+  );
+  const total = count * fuzz.scale;
   const result: Uint8Array[] = [];
-  for (let i = 0; i < count; i++) {
+  for (let i = 0; i < total; i++) {
     const len = Math.floor(rand() * (maxLen + 1));
     const arr = new Uint8Array(len);
     for (let j = 0; j < len; j++) {
