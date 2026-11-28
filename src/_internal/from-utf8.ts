@@ -1,17 +1,15 @@
 import type { BytesInput, EncodeOptions, Fallback } from '../types';
-import { pushByte, toBytes, unitsToString, type ByteSink } from '../_internal/bytes';
-import type { RawFallback } from '../_internal/fallback';
-import { encodeUtf8 } from '../encoding/encodeUtf8';
-import { decodeSjis } from '../encoding/decodeSjis';
-import { decodeEucjp } from '../encoding/decodeEucjp';
-import { sjisEncode } from '../_internal/sjis';
-import { eucjpEncode } from '../_internal/eucjp';
-import { jisEncode, jisUtf8Bytes } from '../_internal/jis';
+import { pushByte, toBytes, unitsToString, type ByteSink } from './bytes';
+import type { RawFallback } from './fallback';
 
 /** 不正な列の目印。正しい UTF-8 からは孤立した下位サロゲートは生まれない */
 const MARK = 0xdc00;
 
-type Encoder = (str: string, fallback: Fallback | undefined, raw?: RawFallback) => Uint8Array;
+export type Encoder = (
+  str: string,
+  fallback: Fallback | undefined,
+  raw?: RawFallback,
+) => Uint8Array;
 
 /**
  * encoding.js の UTF8ToSJIS / UTF8ToEUCJP / UTF8ToJIS と同じ結果を返す。
@@ -21,7 +19,7 @@ type Encoder = (str: string, fallback: Fallback | undefined, raw?: RawFallback) 
  * 「表せない文字」として fallback に渡す。ここでは正しい列を文字に、不正な列を目印に置き換えた文字列を作り、
  * 文字列用のエンコーダに通す。目印の fallback だけは元のバイト列で書き出す
  */
-function fromUtf8(
+export function fromUtf8(
   bytes: BytesInput,
   options: EncodeOptions | undefined,
   encode: Encoder,
@@ -136,29 +134,4 @@ function firstCodePoint(seq: (number | undefined)[]): number | undefined {
     }
   }
   return undefined;
-}
-
-export function utf8ToSjis(bytes: BytesInput, options?: EncodeOptions): Uint8Array {
-  return fromUtf8(bytes, options, sjisEncode);
-}
-
-export function utf8ToEucjp(bytes: BytesInput, options?: EncodeOptions): Uint8Array {
-  return fromUtf8(bytes, options, eucjpEncode);
-}
-
-export function utf8ToJis(bytes: BytesInput, options?: EncodeOptions): Uint8Array {
-  return fromUtf8(bytes, options, jisEncode);
-}
-
-export function sjisToUtf8(bytes: BytesInput): Uint8Array {
-  return encodeUtf8(decodeSjis(bytes));
-}
-
-export function eucjpToUtf8(bytes: BytesInput): Uint8Array {
-  return encodeUtf8(decodeEucjp(bytes));
-}
-
-/** 通常モードの 8 ビットのバイトはそのまま通す（encoding.js の JISToUTF8 と同じ） */
-export function jisToUtf8(bytes: BytesInput): Uint8Array {
-  return jisUtf8Bytes(toBytes(bytes));
 }

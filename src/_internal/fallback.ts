@@ -4,7 +4,7 @@ import { pushByte, type ByteSink } from './bytes';
 
 /**
  * 不正な UTF-8 の列の代わりに文字列へ置いた目印（孤立した下位サロゲート）を書き出す関数。
- * UTF-8 → SJIS などの直接変換だけが渡す（`convert/utf8.ts`）
+ * UTF-8 → SJIS などの直接変換だけが渡す（`_internal/from-utf8.ts`）
  */
 export type RawFallback = (sink: ByteSink) => void;
 

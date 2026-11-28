@@ -1,5 +1,5 @@
 import type { BytesInput, Utf16EncodeOptions } from '../types';
-import { toBytes } from '../_internal/bytes';
+import { toBytes } from './bytes';
 
 /*
  * UTF-16 どうしのバイト列変換。encoding.js はバイトの組を並べ替えるだけで、文字列を経由しない。
@@ -35,7 +35,7 @@ function copyPairs(
 }
 
 /** BOM があればそれに従って読み飛ばし、なければ encoding.js の isUTF16LE（最初の 0x00 が奇数位置なら LE） */
-function fromUtf16(bytes: BytesInput, toLe: boolean): Uint8Array {
+export function fromUtf16(bytes: BytesInput, toLe: boolean): Uint8Array {
   const data = toBytes(bytes);
   const len = data.length;
   let le: boolean;
@@ -53,27 +53,14 @@ function fromUtf16(bytes: BytesInput, toLe: boolean): Uint8Array {
   return copyPairs(data, start, new Uint8Array(len), 0, le !== toLe);
 }
 
-export function utf16ToUtf16be(bytes: BytesInput): Uint8Array {
-  return fromUtf16(bytes, false);
-}
-
-export function utf16ToUtf16le(bytes: BytesInput): Uint8Array {
-  return fromUtf16(bytes, true);
-}
-
-/** 先頭の BOM（どちらの向きでも）は取り除く */
-export function utf16beToUtf16le(bytes: BytesInput): Uint8Array {
+/** 先頭の BOM（どちらの向きでも）を取り除き、2 バイトずつ前後を入れ替える */
+export function swapUtf16(bytes: BytesInput): Uint8Array {
   const data = toBytes(bytes);
   return copyPairs(data, hasBom(data) ? 2 : 0, new Uint8Array(data.length), 0, true);
 }
 
-/** 先頭の BOM（どちらの向きでも）は取り除く */
-export function utf16leToUtf16be(bytes: BytesInput): Uint8Array {
-  return utf16beToUtf16le(bytes);
-}
-
 /** 入力の BOM は取り除き、`bom` を指定すれば付ける（解釈は encodeUtf16 と同じ）。BOM がなければ BE */
-function toUtf16(
+export function toUtf16(
   bytes: BytesInput,
   fromLe: boolean,
   options: Utf16EncodeOptions | undefined,
@@ -91,12 +78,4 @@ function toUtf16(
     off = 2;
   }
   return copyPairs(data, hasBom(data) ? 2 : 0, out, off, le !== fromLe);
-}
-
-export function utf16beToUtf16(bytes: BytesInput, options?: Utf16EncodeOptions): Uint8Array {
-  return toUtf16(bytes, false, options);
-}
-
-export function utf16leToUtf16(bytes: BytesInput, options?: Utf16EncodeOptions): Uint8Array {
-  return toUtf16(bytes, true, options);
 }
