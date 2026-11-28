@@ -7,7 +7,7 @@
  * 4. 正解ビューのチェックサムとともに src/_internal/tables/generated/ に書き出す
  *
  * JIS のビューは EUC-JP のビューと同一であることを確かめ、EUC-JP の分だけを出力する
- * （src/tables/views*.ts の jis* getter は eucjp* のビューをそのまま返す）。
+ * （src/_internal/tables/views*.ts の jis* getter は eucjp* のビューをそのまま返す）。
  */
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -68,7 +68,7 @@ if (jisDiffers) {
   process.exit(1);
 }
 
-/** 実行時（src/tables/views*.ts）と同じ導出。エンコード系は補正済みのデコードビュー（= 正解）から作る */
+/** 実行時（src/_internal/tables/views*.ts）と同じ導出。エンコード系は補正済みのデコードビュー（= 正解）から作る */
 const sjisEncodeDerived = new Uint16Array(65536);
 deriveEncode(oracle.sjisDecode, 0, sjisEncodeDerived);
 const derived: Record<GeneratedView, Uint16Array> = {

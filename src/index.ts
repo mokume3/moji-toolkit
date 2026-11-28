@@ -6,9 +6,7 @@ export type {
   JisCharsetOptions,
   Utf16EncodeOptions,
 } from './types';
-export { codeToString, stringToCode } from './text/code';
-export { urlEncode, urlDecode } from './text/url';
-export { base64Encode, base64Decode } from './text/base64';
+export * from './text/index';
 export {
   toHankakuCase,
   toZenkakuCase,

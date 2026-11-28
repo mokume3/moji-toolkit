@@ -35,7 +35,7 @@ describe('ツリーシェイキング', () => {
     '%s は変換表を一切含まない',
     async (name) => {
       const { inputs } = await bundle(name);
-      expect(inputs.some((f) => f.startsWith('src/_internal/tables/'))).toBe(false);
+      expect(inputs.some((f) => /^src\/(_internal\/)?tables\//.test(f))).toBe(false);
     },
   );
 
@@ -60,7 +60,7 @@ describe('ツリーシェイキング', () => {
 
   test('isJisx0201 だけを使うと変換表も判定用のデータも入らない', async () => {
     const { inputs } = await bundle('isJisx0201');
-    expect(inputs.some((f) => f.startsWith('src/_internal/tables/'))).toBe(false);
+    expect(inputs.some((f) => /^src\/(_internal\/)?tables\//.test(f))).toBe(false);
     expect(inputs).not.toContain('src/_internal/charset/generated/jis-charsets.ts');
     expect(inputs).not.toContain('src/charset/jisx0208.ts');
   });
