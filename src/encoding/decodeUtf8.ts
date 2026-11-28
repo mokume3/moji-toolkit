@@ -1,5 +1,6 @@
 import type { BytesInput } from '../types';
 import { toBytes, unitsToString } from '../_internal/bytes';
+import { decodeValidUtf8 } from '../_internal/utf8-native';
 
 /**
  * UTF-8 のバイト列を文字列にする。
@@ -15,6 +16,8 @@ import { toBytes, unitsToString } from '../_internal/bytes';
  */
 export function decodeUtf8(bytes: BytesInput): string {
   const data = toBytes(bytes);
+  const valid = decodeValidUtf8(data);
+  if (valid !== null) return valid;
   const len = data.length;
   const units = new Uint16Array(len * 2);
   let n = 0;

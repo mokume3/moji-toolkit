@@ -10,7 +10,9 @@ import {
   encodeJis,
   encodeUtf16,
   encodeUtf8,
+  sjisToUtf8,
   toHankanaCase,
+  utf8ToSjis,
 } from '../dist/index.mjs';
 import { compare, TEXT_1MB } from './data';
 
@@ -55,6 +57,25 @@ for (const [code, label, enc, dec, data] of pairs) {
 const sjisBytes = Uint8Array.from(
   E.convert(str, { to: 'SJIS', from: 'UNICODE', type: 'array' }) as number[],
 );
+
+// 表の構築（初回コスト）を測定から除くため、先に 1 回ずつ呼ぶ
+utf8ToSjis(utf8);
+sjisToUtf8(sjisBytes);
+
+describe('UTF-8 と SJIS の付け替え', () => {
+  compare(
+    test,
+    'utf8ToSjis',
+    () => utf8ToSjis(utf8),
+    () => E.convert(utf8, { to: 'SJIS', from: 'UTF8', type: 'arraybuffer' }),
+  );
+  compare(
+    test,
+    'sjisToUtf8',
+    () => sjisToUtf8(sjisBytes),
+    () => E.convert(sjisBytes, { to: 'UTF8', from: 'SJIS', type: 'arraybuffer' }),
+  );
+});
 
 describe('detect', () => {
   compare(

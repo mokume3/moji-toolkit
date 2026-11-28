@@ -1,4 +1,5 @@
 import { assertString } from '../_internal/bytes';
+import { encodeWellFormedUtf8 } from '../_internal/utf8-native';
 
 /**
  * 文字列を UTF-8 のバイト列にする。
@@ -14,6 +15,8 @@ import { assertString } from '../_internal/bytes';
  */
 export function encodeUtf8(str: string): Uint8Array {
   assertString(str);
+  const native = encodeWellFormedUtf8(str);
+  if (native !== null) return native;
   const len = str.length;
   const out = new Uint8Array(len * 3);
   let n = 0;

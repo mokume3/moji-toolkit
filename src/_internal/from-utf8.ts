@@ -1,6 +1,7 @@
 import type { BytesInput, EncodeOptions, Fallback } from '../types';
 import { pushByte, toBytes, unitsToString, type ByteSink } from './bytes';
 import type { RawFallback } from './fallback';
+import { decodeValidUtf8 } from './utf8-native';
 
 /** 不正な列の目印。正しい UTF-8 からは孤立した下位サロゲートは生まれない */
 const MARK = 0xdc00;
@@ -25,6 +26,9 @@ export function fromUtf8(
   encode: Encoder,
 ): Uint8Array {
   const data = toBytes(bytes);
+  // 正しい UTF-8 なら目印は生まれないので、組み込みの復号結果をそのままエンコーダに渡せる
+  const valid = decodeValidUtf8(data);
+  if (valid !== null) return encode(valid, options?.fallback);
   const len = data.length;
   const units = new Uint16Array(len);
   const bad: (number | undefined)[][] = [];

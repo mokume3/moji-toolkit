@@ -23,6 +23,7 @@ const nodeOnly = [
   'test/tables-mode.test.ts',
   'test/install.test.ts',
   'test/bmp-units.test.ts',
+  'test/utf8-native-fallback.test.ts',
   'test/input-validation-node.test.ts',
   'test/structure.test.ts',
   'test/examples.test.ts',
