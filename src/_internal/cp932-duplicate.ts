@@ -11,7 +11,7 @@ const IBM_EXT_TRAIL_LEN = 188;
 function remapIbmExt(b1: number, b2: number): number {
   const ibmExtIndex = (b1 - 0xfa) * IBM_EXT_TRAIL_LEN + (b2 - (b2 < 0x7f ? 0x40 : 0x41));
   if (ibmExtIndex < 0 || ibmExtIndex >= IBM_EXT_LEN) return (b1 << 8) | b2;
-  if (ibmExtIndex < IBM_EXT_SYMBOL_MAP.length) return IBM_EXT_SYMBOL_MAP[ibmExtIndex]!;
+  if (ibmExtIndex < IBM_EXT_SYMBOL_MAP.length) return IBM_EXT_SYMBOL_MAP[ibmExtIndex];
   let offset = ibmExtIndex - IBM_EXT_SYMBOL_MAP.length;
   let lead = 0xed;
   if (offset >= IBM_EXT_TRAIL_LEN) {

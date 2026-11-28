@@ -8,9 +8,7 @@ test('isAscii が一致', () => {
 
 test('ArrayBuffer と配列の入力も同じ結果', () => {
   const a = new Uint8Array([0x61, 0x62]);
-  expect(isAscii(a.buffer.slice(a.byteOffset, a.byteOffset + a.length) as ArrayBuffer)).toBe(
-    isAscii(a),
-  );
+  expect(isAscii(a.buffer.slice(a.byteOffset, a.byteOffset + a.length))).toBe(isAscii(a));
   expect(isAscii(Array.from(a))).toBe(isAscii(a));
   expect(isAscii(new Uint8Array())).toBe(false);
 });

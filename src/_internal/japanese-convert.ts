@@ -6,7 +6,7 @@ export const FALLBACK_CHARACTER = 63;
 
 // 範囲外の読み取りは undefined になり、算術では NaN → 書き込み時に 0 になる（encoding.js と同じ挙動）
 export function at(data: Uint8Array, i: number): number {
-  return data[i] as number;
+  return data[i];
 }
 
 /** JIS から SJIS / EUC-JP への変換（エスケープ区間を読み分ける） */

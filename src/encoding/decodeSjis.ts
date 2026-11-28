@@ -49,7 +49,7 @@ export function decodeSjis(bytes: BytesInput): string {
     } else {
       // 先頭バイトの次は常に 1 バイト消費する（末尾なら undefined。`| 0` 相当で 0 番の列になり表は 0）
       const t = data[++i];
-      units[n++] = (table ??= wideTable ??= buildWideTable())[((b - 0x80) << 8) | t!] || 0x3f;
+      units[n++] = (table ??= wideTable ??= buildWideTable())[((b - 0x80) << 8) | t] || 0x3f;
     }
   }
   return bmpUnitsToString(units, n);

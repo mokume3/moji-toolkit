@@ -54,9 +54,7 @@ for (const [code, label, enc, dec, data] of pairs) {
   });
 }
 
-const sjisBytes = Uint8Array.from(
-  E.convert(str, { to: 'SJIS', from: 'UNICODE', type: 'array' }) as number[],
-);
+const sjisBytes = Uint8Array.from(E.convert(str, { to: 'SJIS', from: 'UNICODE', type: 'array' }));
 
 // 表の構築（初回コスト）を測定から除くため、先に 1 回ずつ呼ぶ
 utf8ToSjis(utf8);

@@ -82,7 +82,7 @@ export function fromUtf8(
   const fallback = options?.fallback;
   let next = 0;
   return encode(unitsToString(units, n), fallback, (sink) =>
-    writeRawFallback(sink, bad[next++]!, fallback),
+    writeRawFallback(sink, bad[next++], fallback),
   );
 }
 

@@ -90,6 +90,7 @@ if (py.status !== 0) throw new Error(`python3 failed: ${py.stderr}`);
 const pyForms = new Map<number, number[]>(
   Object.entries(JSON.parse(py.stdout) as Record<string, string>).map(([k, s]) => [
     Number(k),
+    // oxlint-disable-next-line typescript/no-misused-spread -- 結合文字を含む並びをコードポイント単位に分けたい
     [...s].map((c) => c.codePointAt(0)!),
   ]),
 );

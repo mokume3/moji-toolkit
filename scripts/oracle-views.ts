@@ -34,6 +34,7 @@ const JIS0208_SIZE = 11280;
 const EUC_SIZE = 8836;
 
 /** ポインタに対応するバイト列と、その文字コード名 */
+// oxlint-disable-next-line typescript/consistent-return -- switch が DecodeView を網羅していることは tsc が確かめている
 function decodeInput(view: DecodeView, p: number): [number[], string] {
   switch (view) {
     case 'sjisDecode':
@@ -60,7 +61,7 @@ export function oracleDecodeView(view: DecodeView): Uint16Array {
   const table = new Uint16Array(size);
   for (let p = 0; p < size; p++) {
     const input = decodeInput(view, p);
-    const out = E.convert(input[0], { from: input[1], to: 'UNICODE', type: 'array' }) as number[];
+    const out = E.convert(input[0], { from: input[1], to: 'UNICODE', type: 'array' });
     if (out.length === 1 && out[0] !== 0x3f) table[p] = out[0];
   }
   return table;
@@ -110,7 +111,7 @@ export function oracleEncodeView(view: EncodeView): Uint16Array {
   const to = ENCODE_TO[view];
   for (let cp = 0; cp <= 0xffff; cp++) {
     if (cp >= 0xd800 && cp <= 0xdfff) continue;
-    const out = E.convert([cp], { from: 'UNICODE', to, type: 'array' }) as number[];
+    const out = E.convert([cp], { from: 'UNICODE', to, type: 'array' });
     table[cp] = encodeValue(view, out);
   }
   return table;

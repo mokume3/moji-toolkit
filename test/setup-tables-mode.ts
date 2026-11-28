@@ -12,5 +12,5 @@ class LimitedTextDecoder extends RealTextDecoder {
   }
 }
 
-globalThis.TextDecoder = LimitedTextDecoder as typeof TextDecoder;
+globalThis.TextDecoder = LimitedTextDecoder;
 installTables();

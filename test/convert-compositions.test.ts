@@ -80,6 +80,7 @@ test.each(compositions)(
     ];
     inputs.forEach((b, i) => {
       const opt = options[i % options.length];
+      // oxlint-disable-next-line typescript/no-unnecessary-type-assertion -- 関数の合併型のままでは opt を渡せないので広げる（ルールはこれを不要と誤判定する）
       const enc = encoders[to] as (s: string, o?: object) => Uint8Array;
       expect(
         resultMismatch(

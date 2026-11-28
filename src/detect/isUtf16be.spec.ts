@@ -8,9 +8,7 @@ test('isUtf16be が一致', () => {
 
 test('ArrayBuffer と配列の入力も同じ結果', () => {
   const a = new Uint8Array([0xfe, 0xff, 0x00, 0x61]);
-  expect(isUtf16be(a.buffer.slice(a.byteOffset, a.byteOffset + a.length) as ArrayBuffer)).toBe(
-    isUtf16be(a),
-  );
+  expect(isUtf16be(a.buffer.slice(a.byteOffset, a.byteOffset + a.length))).toBe(isUtf16be(a));
   expect(isUtf16be(Array.from(a))).toBe(isUtf16be(a));
   expect(isUtf16be(new Uint8Array())).toBe(false);
 });

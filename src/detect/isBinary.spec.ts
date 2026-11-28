@@ -8,9 +8,7 @@ test('isBinary が一致', () => {
 
 test('ArrayBuffer と配列の入力も同じ結果', () => {
   const a = new Uint8Array([0x00, 0x61]);
-  expect(isBinary(a.buffer.slice(a.byteOffset, a.byteOffset + a.length) as ArrayBuffer)).toBe(
-    isBinary(a),
-  );
+  expect(isBinary(a.buffer.slice(a.byteOffset, a.byteOffset + a.length))).toBe(isBinary(a));
   expect(isBinary(Array.from(a))).toBe(isBinary(a));
   expect(isBinary(new Uint8Array())).toBe(false);
 });

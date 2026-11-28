@@ -8,9 +8,7 @@ test('isUtf8 が一致', () => {
 
 test('ArrayBuffer と配列の入力も同じ結果', () => {
   const a = new Uint8Array([0xe3, 0x81, 0x82]);
-  expect(isUtf8(a.buffer.slice(a.byteOffset, a.byteOffset + a.length) as ArrayBuffer)).toBe(
-    isUtf8(a),
-  );
+  expect(isUtf8(a.buffer.slice(a.byteOffset, a.byteOffset + a.length))).toBe(isUtf8(a));
   expect(isUtf8(Array.from(a))).toBe(isUtf8(a));
   expect(isUtf8(new Uint8Array())).toBe(false);
 });

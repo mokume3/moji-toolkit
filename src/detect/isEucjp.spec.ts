@@ -8,9 +8,7 @@ test('isEucjp が一致', () => {
 
 test('ArrayBuffer と配列の入力も同じ結果', () => {
   const a = new Uint8Array([0xa4, 0xa2]);
-  expect(isEucjp(a.buffer.slice(a.byteOffset, a.byteOffset + a.length) as ArrayBuffer)).toBe(
-    isEucjp(a),
-  );
+  expect(isEucjp(a.buffer.slice(a.byteOffset, a.byteOffset + a.length))).toBe(isEucjp(a));
   expect(isEucjp(Array.from(a))).toBe(isEucjp(a));
   expect(isEucjp(new Uint8Array())).toBe(false);
 });

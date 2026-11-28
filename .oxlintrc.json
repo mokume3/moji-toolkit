@@ -1,6 +1,9 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "unicorn", "oxc", "import", "vitest"],
+  "options": {
+    "typeAware": true
+  },
   "categories": {
     "correctness": "error",
     "suspicious": "warn"
@@ -15,7 +18,9 @@
     "src/_internal/charset/generated/**",
     "scripts/data/**"
   ],
-  "rules": {},
+  "rules": {
+    "typescript/no-unsafe-type-assertion": "off"
+  },
   "overrides": [
     {
       "files": ["test/**", "bench/**", "src/**/*.spec.ts"],

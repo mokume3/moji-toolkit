@@ -51,7 +51,9 @@ test.each(cases)('$category/$name の @example どおりに動く', async ({ cat
   const mod = await import(/* @vite-ignore */ `../src/${category}/${name}`);
   for (const { call, expected } of examples) {
     // 例は自分の関数だけを使う。ほかの名前を使っていれば ReferenceError で落ちる
+    // oxlint-disable-next-line typescript/no-implied-eval -- JSDoc の @example をそのまま実行して確かめる
     const actual = new Function(name, `return ${call};`)(mod[name]);
+    // oxlint-disable-next-line typescript/no-implied-eval -- 期待値も @example の文字列から作る
     const want = new Function(`return ${expectedExpression(expected)};`)();
     // 型まで比べる（Uint8Array と配列を取り違えていないか）
     expect(actual, `${file}: ${call}`).toStrictEqual(want);
