@@ -71,6 +71,13 @@
     "gzip": true
   },
   {
+    "name": "isKatakana (deep import)",
+    "path": "dist/charset/isKatakana.mjs",
+    "import": "{ isKatakana }",
+    "limit": "1 KB",
+    "gzip": true
+  },
+  {
     "name": "toHankanaCase (deep import)",
     "path": "dist/kana/toHankanaCase.mjs",
     "import": "{ toHankanaCase }",

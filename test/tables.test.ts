@@ -132,6 +132,18 @@ test.skipIf(typeof window !== 'undefined')(
   },
 );
 
+// かなの種類の判定は範囲の比較だけなので、表を作れない環境でも installTables() なしで動く（README の約束）
+test.skipIf(typeof window !== 'undefined')(
+  'TextDecoder が日本語に対応していなくても isHiragana・isKatakana・isHankana は動く',
+  async () => {
+    stubUnsupportedTextDecoder();
+    const { isHankana, isHiragana, isKatakana } = await import('../src/index');
+    expect(isHiragana('ひらがな')).toBe(true);
+    expect(isKatakana('カタカナ')).toBe(true);
+    expect(isHankana('ｶﾀｶﾅ')).toBe(true);
+  },
+);
+
 test.skipIf(typeof window !== 'undefined')(
   'TextDecoder が違う表を出すと checksum-mismatch エラー',
   async () => {

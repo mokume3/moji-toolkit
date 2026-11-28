@@ -109,7 +109,7 @@ UTF-16 どうしの変換には、`utf16ToUtf16be`、`utf16ToUtf16le`、`utf16be
 
 `moji-toolkit/charset`（例: `moji-toolkit/charset/isJisx0208`）
 
-文字列のすべての文字が、その JIS の文字集合に含まれれば `true` を返します。1 文字でも含まれなければ `false` です。空文字列は `true` です。
+文字列のすべての文字が、その JIS の文字集合に含まれれば `true` を返します。1 文字でも含まれなければ `false` です。空文字列は `true` です。かなの種類（ひらがな・カタカナ・半角カタカナ）の判定も、この分類にあります（[後述](#かなの種類ishiraganaiskatakanaishankana)）。
 
 下の字数は、各関数が `true` を返す 1 文字の数です（`asciiForms` は後述）。
 
@@ -126,7 +126,7 @@ UTF-16 どうしの変換には、`utf16ToUtf16be`、`utf16ToUtf16le`、`utf16be
 - JIS X 0208 は、NEC 特殊文字（13 区）、NEC 選定 IBM 拡張文字（89〜92 区）、IBM 拡張文字を含みません。IBM 拡張漢字は JIS X 0208 に含まれません。`﨑` のように JIS X 0213 に含まれるものもありますが（CP932 の IBM 拡張の漢字 360 字のうち、JIS X 0213 に 276 字、JIS X 0212 に 279 字）、`髙` のようにどの集合にも含まれないものもあります（34 字）。
 - `isJisx0213` は、`か゚`（U+304B U+309A）のような 2 つのコードポイントの並び 25 字も、1 文字として判定します（表の字数には含みません）。補助面の文字（`𠀋` など）も判定できます。JIS X 0208 の文字は、すべて JIS X 0213 に含まれます。
 - 孤立したサロゲートや、改行・タブなどの制御文字は、どの集合にも含まれません。
-- `isJisx0201` 以外は、変換関数と同じく、`TextDecoder` が日本語に対応しているか、`moji-toolkit/tables` の `installTables()` を先に呼ぶ必要があります。表を作れないときは `TableUnavailableError` を投げます。
+- `isJisx0208`・`isJisx0212`・`isJisx0213` は、変換関数と同じく、`TextDecoder` が日本語に対応しているか、`moji-toolkit/tables` の `installTables()` を先に呼ぶ必要があります。表を作れないときは `TableUnavailableError` を投げます。
 
 ```ts
 isJisx0208('漢字ひらがな'); // true
@@ -180,6 +180,28 @@ ASCII の範囲の外の形（`¥` `‾` `¢` `£` `¬` など）は、`asciiFor
 
 オプションの型は `JisCharsetOptions` です（`import type { JisCharsetOptions } from 'moji-toolkit'`）。
 
+#### かなの種類（`isHiragana`・`isKatakana`・`isHankana`）
+
+文字列のすべての文字が、ひらがな・全角カタカナ・半角カタカナなら `true` を返します。空文字列は `true` です。範囲の比較だけで判定するので、`installTables()` は要りません。
+
+| 関数                        | 含める文字                                                                        |
+| --------------------------- | --------------------------------------------------------------------------------- |
+| `isHiragana(str, options?)` | ぁ〜ゖ、濁点・半濁点（結合用の U+3099・U+309A と単独の ゛゜）、ゝゞゟ、長音「ー」 |
+| `isKatakana(str, options?)` | ァ〜ヺ、長音「ー」、ヽヾヿ、小書きの ㇰ〜ㇿ、濁点・半濁点（結合用と単独）         |
+| `isHankana(str, options?)`  | ｦ〜ﾟ（長音 ｰ と濁点 ﾞﾟ を含む）                                                      |
+
+空白（半角・全角）、中黒「・」、句読点「、。」、半角の「｡｢｣､･」は含みません。許すときは、`allow` に足したい文字を渡します（コードポイント単位なので、サロゲートペアの文字も渡せます）。
+
+```ts
+isKatakana('ハーバー'); // true
+isKatakana('ヤマダ　タロウ'); // false
+isKatakana('ヤマダ　タロウ', { allow: '　' }); // true
+isHiragana('らーめん'); // true
+isHankana('ｶﾞｯｺｳ'); // true
+```
+
+オプションの型は `KanaCharsetOptions` です。
+
 ### kana: かな・全角半角の変換（文字列 → 文字列）
 
 `moji-toolkit/kana`（例: `moji-toolkit/kana/toHiraganaCase`）
@@ -220,9 +242,10 @@ ASCII の範囲の外の形（`¥` `‾` `¢` `£` `¬` など）は、`asciiFor
 | `isJisx0208` だけ                      |  1.50 KB |  2 KB |
 | `isJisx0213` だけ                      |  4.75 KB |  6 KB |
 | `sjisToUtf8`（関数ごとの入口から）     |  1.68 KB |  3 KB |
+| `isKatakana`（関数ごとの入口から）     |  0.44 KB |  1 KB |
 | `toHankanaCase`（関数ごとの入口から）  |  0.89 KB |  1 KB |
 | `base64Encode`（関数ごとの入口から）   |  0.49 KB |  1 KB |
-| 全関数（`moji-toolkit/tables` を除く） | 13.26 KB | 14 KB |
+| 全関数（`moji-toolkit/tables` を除く） | 13.53 KB | 14 KB |
 | `moji-toolkit/tables`                  | 15.53 KB | 29 KB |
 
 変換表は `TextDecoder` から実行時に作るため、表のデータはバンドルに入りません。

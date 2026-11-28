@@ -36,3 +36,12 @@ export interface JisCharsetOptions {
    */
   asciiForms?: boolean | undefined;
 }
+
+/** `isHiragana`・`isKatakana`・`isHankana` のオプション */
+export interface KanaCharsetOptions {
+  /**
+   * 含める文字に足す文字（コードポイント単位）。たとえば `'\u3000・'` で全角スペースと中黒も許す。
+   * 既定は何も足さない
+   */
+  allow?: string | undefined;
+}
