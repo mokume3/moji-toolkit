@@ -1,5 +1,7 @@
 // Node 20 でビルド成果物（ESM）が動くことを確かめるスモークテスト
 // パッケージ名（自己参照）で、package.json の exports を通して読み込む
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import E from 'encoding-japanese';
 import * as all from 'moji-toolkit';
 import { isJisx0208 } from 'moji-toolkit/charset';
@@ -21,29 +23,6 @@ const fail = (m) => {
 const same = (a, b) => a.length === b.length && Array.from(a).every((v, i) => v === b[i]);
 const ref = (to) => E.convert(sample, { to, from: 'UNICODE', type: 'array' });
 
-// 全部入りと関数ごとの入口は、同じ 1 つのファイルを指す
-if (all.encodeSjis !== encodeSjis) fail('encodeSjis is not the same function');
-
-// TextDecoder が shift_jis に対応しない環境で、関数ごとの入口が投げるエラーは全部入りの TableUnavailableError
-// 表は成功したときだけ作り置くので、確かめた後に TextDecoder を戻せば以降の検査に影響しない
-const RealTextDecoder = globalThis.TextDecoder;
-globalThis.TextDecoder = class extends RealTextDecoder {
-  constructor(label, options) {
-    if (label !== undefined && label !== 'utf-8' && label !== 'utf-16le')
-      throw new RangeError(label);
-    super(label, options);
-  }
-};
-try {
-  encodeSjis(sample);
-  fail('encodeSjis did not throw without tables');
-} catch (e) {
-  if (!(e instanceof all.TableUnavailableError))
-    fail('TableUnavailableError is not the same class');
-} finally {
-  globalThis.TextDecoder = RealTextDecoder;
-}
-
 function check(label) {
   const sjis = encodeSjis(sample);
   if (!same(sjis, ref('SJIS'))) fail(`${label} encodeSjis`);
@@ -63,6 +42,35 @@ function check(label) {
   console.log(`ok ${label} (node ${process.version})`);
 }
 
-check('before installTables');
-installTables();
-check('after installTables');
+if (process.argv[2] === '--without-decoder') {
+  // 子プロセス: TextDecoder が shift_jis / euc-jp に対応せず、まだ表を 1 つも作っていない状態
+  globalThis.TextDecoder = class extends globalThis.TextDecoder {
+    constructor(label, options) {
+      if (label !== undefined && label !== 'utf-8' && label !== 'utf-16le')
+        throw new RangeError(label);
+      super(label, options);
+    }
+  };
+  // 関数ごとの入口が投げるエラーは、全部入りの TableUnavailableError
+  try {
+    encodeSjis(sample);
+    fail('encodeSjis did not throw without tables');
+  } catch (e) {
+    if (!(e instanceof all.TableUnavailableError))
+      fail('TableUnavailableError is not the same class');
+  }
+  // moji-toolkit/tables で登録した表を、関数ごとの入口の関数が使う
+  installTables();
+  check('after installTables without TextDecoder support');
+} else {
+  // 全部入りと関数ごとの入口は、同じ 1 つのファイルを指す
+  if (all.encodeSjis !== encodeSjis) fail('encodeSjis is not the same function');
+  check('before installTables');
+  installTables();
+  check('after installTables');
+  // 表は一度作ると作り置かれるため、表がない状態からの検査は別のプロセスで行う
+  const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--without-decoder'], {
+    stdio: 'inherit',
+  });
+  if (r.status !== 0) fail('run without TextDecoder support');
+}
