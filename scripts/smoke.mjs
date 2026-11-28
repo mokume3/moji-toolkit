@@ -1,7 +1,17 @@
 // Node 20 でビルド成果物（ESM）が動くことを確かめるスモークテスト
+// パッケージ名（自己参照）で、package.json の exports を通して読み込む
 import E from 'encoding-japanese';
-import { decodeJis, decodeSjis, detect, encodeEucjp, encodeSjis } from '../dist/index.mjs';
-import { installTables } from '../dist/tables.mjs';
+import * as all from 'moji-toolkit';
+import { isJisx0208 } from 'moji-toolkit/charset';
+import { sjisToUtf8 } from 'moji-toolkit/convert';
+import { isSjis } from 'moji-toolkit/detect';
+import { detect } from 'moji-toolkit/detect/detect';
+import { decodeJis, encodeEucjp } from 'moji-toolkit/encoding';
+import { decodeSjis } from 'moji-toolkit/encoding/decodeSjis';
+import { encodeSjis } from 'moji-toolkit/encoding/encodeSjis';
+import { toHiraganaCase } from 'moji-toolkit/kana';
+import { installTables } from 'moji-toolkit/tables';
+import { base64Encode } from 'moji-toolkit/text';
 
 const sample = 'Abc 漢字かなカナｶﾅ丂123';
 const fail = (m) => {
@@ -10,6 +20,29 @@ const fail = (m) => {
 };
 const same = (a, b) => a.length === b.length && Array.from(a).every((v, i) => v === b[i]);
 const ref = (to) => E.convert(sample, { to, from: 'UNICODE', type: 'array' });
+
+// 全部入りと関数ごとの入口は、同じ 1 つのファイルを指す
+if (all.encodeSjis !== encodeSjis) fail('encodeSjis is not the same function');
+
+// TextDecoder が shift_jis に対応しない環境で、関数ごとの入口が投げるエラーは全部入りの TableUnavailableError
+// 表は成功したときだけ作り置くので、確かめた後に TextDecoder を戻せば以降の検査に影響しない
+const RealTextDecoder = globalThis.TextDecoder;
+globalThis.TextDecoder = class extends RealTextDecoder {
+  constructor(label, options) {
+    if (label !== undefined && label !== 'utf-8' && label !== 'utf-16le')
+      throw new RangeError(label);
+    super(label, options);
+  }
+};
+try {
+  encodeSjis(sample);
+  fail('encodeSjis did not throw without tables');
+} catch (e) {
+  if (!(e instanceof all.TableUnavailableError))
+    fail('TableUnavailableError is not the same class');
+} finally {
+  globalThis.TextDecoder = RealTextDecoder;
+}
 
 function check(label) {
   const sjis = encodeSjis(sample);
@@ -21,6 +54,12 @@ function check(label) {
   const sjisStr = E.convert(Array.from(sjis), { to: 'UNICODE', from: 'SJIS', type: 'string' });
   if (decodeSjis(sjis) !== sjisStr) fail(`${label} decodeSjis`);
   if (detect(sjis) !== E.detect(Array.from(sjis))) fail(`${label} detect`);
+  const utf8 = E.convert(Array.from(sjis), { to: 'UTF8', from: 'SJIS', type: 'array' });
+  if (!same(sjisToUtf8(sjis), utf8)) fail(`${label} sjisToUtf8`);
+  if (isSjis(sjis) !== (E.detect(Array.from(sjis), ['SJIS']) === 'SJIS')) fail(`${label} isSjis`);
+  if (!isJisx0208('山田') || isJisx0208('ABC')) fail(`${label} isJisx0208`);
+  if (toHiraganaCase(sample) !== E.toHiraganaCase(sample)) fail(`${label} toHiraganaCase`);
+  if (base64Encode(sjis) !== E.base64Encode(Array.from(sjis))) fail(`${label} base64Encode`);
   console.log(`ok ${label} (node ${process.version})`);
 }
 

@@ -1,7 +1,13 @@
 import { defineConfig } from 'tsdown';
 
 export default defineConfig({
-  entry: { index: 'src/index.ts', tables: 'src/tables/index.ts' },
+  entry: [
+    'src/index.ts',
+    'src/tables/index.ts',
+    ...['encoding', 'convert', 'detect', 'charset', 'kana', 'text'].map((c) => `src/${c}/index.ts`),
+  ],
+  // 1 モジュールを 1 つの出力ファイルにする。dist/<分類>/<関数名>.* をワイルドカードの入口で公開する
+  unbundle: true,
   format: ['esm', 'cjs'],
   dts: true,
   clean: true,

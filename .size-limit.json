@@ -37,9 +37,16 @@
   { "name": "all", "path": "dist/index.mjs", "import": "*", "limit": "13 KB", "gzip": true },
   {
     "name": "moji-toolkit/tables",
-    "path": "dist/tables.mjs",
+    "path": "dist/tables/index.mjs",
     "import": "*",
     "limit": "29 KB",
+    "gzip": true
+  },
+  {
+    "name": "encodeSjis (deep import)",
+    "path": "dist/encoding/encodeSjis.mjs",
+    "import": "{ encodeSjis }",
+    "limit": "3 KB",
     "gzip": true
   }
 ]

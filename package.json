@@ -39,8 +39,10 @@
   "types": "./dist/index.d.mts",
   "typesVersions": {
     "*": {
-      "tables": [
-        "./dist/tables.d.cts"
+      "*": [
+        "./dist/*.d.cts",
+        "./dist/*/index.d.cts",
+        "./*"
       ]
     }
   },
@@ -57,14 +59,135 @@
     },
     "./tables": {
       "import": {
-        "types": "./dist/tables.d.mts",
-        "default": "./dist/tables.mjs"
+        "types": "./dist/tables/index.d.mts",
+        "default": "./dist/tables/index.mjs"
       },
       "require": {
-        "types": "./dist/tables.d.cts",
-        "default": "./dist/tables.cjs"
+        "types": "./dist/tables/index.d.cts",
+        "default": "./dist/tables/index.cjs"
       }
-    }
+    },
+    "./encoding": {
+      "import": {
+        "types": "./dist/encoding/index.d.mts",
+        "default": "./dist/encoding/index.mjs"
+      },
+      "require": {
+        "types": "./dist/encoding/index.d.cts",
+        "default": "./dist/encoding/index.cjs"
+      }
+    },
+    "./encoding/*": {
+      "import": {
+        "types": "./dist/encoding/*.d.mts",
+        "default": "./dist/encoding/*.mjs"
+      },
+      "require": {
+        "types": "./dist/encoding/*.d.cts",
+        "default": "./dist/encoding/*.cjs"
+      }
+    },
+    "./convert": {
+      "import": {
+        "types": "./dist/convert/index.d.mts",
+        "default": "./dist/convert/index.mjs"
+      },
+      "require": {
+        "types": "./dist/convert/index.d.cts",
+        "default": "./dist/convert/index.cjs"
+      }
+    },
+    "./convert/*": {
+      "import": {
+        "types": "./dist/convert/*.d.mts",
+        "default": "./dist/convert/*.mjs"
+      },
+      "require": {
+        "types": "./dist/convert/*.d.cts",
+        "default": "./dist/convert/*.cjs"
+      }
+    },
+    "./detect": {
+      "import": {
+        "types": "./dist/detect/index.d.mts",
+        "default": "./dist/detect/index.mjs"
+      },
+      "require": {
+        "types": "./dist/detect/index.d.cts",
+        "default": "./dist/detect/index.cjs"
+      }
+    },
+    "./detect/*": {
+      "import": {
+        "types": "./dist/detect/*.d.mts",
+        "default": "./dist/detect/*.mjs"
+      },
+      "require": {
+        "types": "./dist/detect/*.d.cts",
+        "default": "./dist/detect/*.cjs"
+      }
+    },
+    "./charset": {
+      "import": {
+        "types": "./dist/charset/index.d.mts",
+        "default": "./dist/charset/index.mjs"
+      },
+      "require": {
+        "types": "./dist/charset/index.d.cts",
+        "default": "./dist/charset/index.cjs"
+      }
+    },
+    "./charset/*": {
+      "import": {
+        "types": "./dist/charset/*.d.mts",
+        "default": "./dist/charset/*.mjs"
+      },
+      "require": {
+        "types": "./dist/charset/*.d.cts",
+        "default": "./dist/charset/*.cjs"
+      }
+    },
+    "./kana": {
+      "import": {
+        "types": "./dist/kana/index.d.mts",
+        "default": "./dist/kana/index.mjs"
+      },
+      "require": {
+        "types": "./dist/kana/index.d.cts",
+        "default": "./dist/kana/index.cjs"
+      }
+    },
+    "./kana/*": {
+      "import": {
+        "types": "./dist/kana/*.d.mts",
+        "default": "./dist/kana/*.mjs"
+      },
+      "require": {
+        "types": "./dist/kana/*.d.cts",
+        "default": "./dist/kana/*.cjs"
+      }
+    },
+    "./text": {
+      "import": {
+        "types": "./dist/text/index.d.mts",
+        "default": "./dist/text/index.mjs"
+      },
+      "require": {
+        "types": "./dist/text/index.d.cts",
+        "default": "./dist/text/index.cjs"
+      }
+    },
+    "./text/*": {
+      "import": {
+        "types": "./dist/text/*.d.mts",
+        "default": "./dist/text/*.mjs"
+      },
+      "require": {
+        "types": "./dist/text/*.d.cts",
+        "default": "./dist/text/*.cjs"
+      }
+    },
+    "./package.json": "./package.json"
   },
   "scripts": {
     "build": "tsdown",
@@ -80,7 +203,7 @@
     "lint:fix": "oxlint --fix",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "lint:package": "pnpm run build && publint && attw --pack .",
+    "lint:package": "pnpm run build && publint && attw --pack . --include-entrypoints ./encoding/encodeSjis ./convert/sjisToUtf8 ./detect/isSjis ./charset/isJisx0208 ./kana/toHiraganaCase ./text/base64Encode",
     "spell": "cspell --no-progress --gitignore --dot .",
     "changeset": "changeset",
     "version-packages": "changeset version",
