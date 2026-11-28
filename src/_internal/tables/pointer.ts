@@ -24,7 +24,14 @@ export function eucPointer(b1: number, b2: number): number {
   return (b1 - 0xa1) * 94 + (b2 - 0xa1);
 }
 
+/** ポインタ（p < 8836）を JIS の 7 ビットの 2 バイト（`b1 << 8 | b2`、各 0x21〜0x7e）にする。EUC-JP は各バイトに 0x80 を足す */
+export function pointerToJisCode(p: number): number {
+  const row = (p / 94) | 0;
+  return ((0x21 + row) << 8) | (0x21 + p - row * 94);
+}
+
 /** ポインタ（p < 8836）を EUC-JP の 2 バイトにする */
 export function pointerToEuc(p: number): [number, number] {
-  return [0xa1 + ((p / 94) | 0), 0xa1 + (p % 94)];
+  const code = pointerToJisCode(p) | 0x8080;
+  return [code >> 8, code & 0xff];
 }

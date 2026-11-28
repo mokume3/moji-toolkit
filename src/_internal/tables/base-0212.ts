@@ -1,5 +1,5 @@
 import { decodeBaseTable, deriveEncode } from './base';
-import { pointerToEuc } from './pointer';
+import { pointerToJisCode } from './pointer';
 import { getInstalledTables } from './registry';
 
 /** 0212 ポインタの数（94 × 94） */
@@ -7,10 +7,10 @@ const JIS0212_SIZE = 8836;
 
 export function buildJis0212BaseFromTextDecoder(): Uint16Array | null {
   return decodeBaseTable('euc-jp', JIS0212_SIZE, 3, (q, bytes, offset) => {
-    const [b1, b2] = pointerToEuc(q);
+    const code = pointerToJisCode(q);
     bytes[offset] = 0x8f;
-    bytes[offset + 1] = b1;
-    bytes[offset + 2] = b2;
+    bytes[offset + 1] = (code >> 8) | 0x80;
+    bytes[offset + 2] = (code & 0xff) | 0x80;
   });
 }
 

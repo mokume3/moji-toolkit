@@ -1,7 +1,7 @@
 import type { Fallback } from '../types';
 import type { ByteSink } from './bytes';
 import { writeFallback, type RawFallback } from './fallback';
-import { eucjpEncodeTable } from './tables/views-0212';
+import { jisCodeEncodeTable } from './tables/views-0212';
 
 /** encodeEucjp / utf8ToEucjp の本体。`raw` は UTF-8 からの直接変換が不正な列の目印を書き出すのに使う */
 export function eucjpEncode(
@@ -38,17 +38,13 @@ export function eucjpEncode(
           i++;
         }
       }
-      if (cp < 0x10000) v = (table ??= eucjpEncodeTable())[cp];
+      if (cp < 0x10000) v = (table ??= jisCodeEncodeTable())[cp];
       if (v !== 0) {
-        // 0x4000 が立っていれば JIS X 0212（0x8F + 2 バイト）、なければ JIS X 0208
-        let p = v - 1;
-        if (v & 0x4000) {
-          p = (v & 0x3fff) - 1;
-          buf[n++] = 0x8f;
-        }
-        const row = (p / 94) | 0;
-        buf[n++] = 0xa1 + row;
-        buf[n++] = 0xa1 + p - row * 94;
+        // 表の値は JIS の 2 バイト。0x8000 が立っていれば JIS X 0212（0x8f + 2 バイト）、なければ JIS X 0208。
+        // 0212 の印は上位バイトの最上位ビットにあるので、0x80 を足すのと同じく | 0x80 でそのまま消える
+        if (v & 0x8000) buf[n++] = 0x8f;
+        buf[n++] = (v >> 8) | 0x80;
+        buf[n++] = (v & 0xff) | 0x80;
       } else {
         sink.buf = buf;
         sink.len = n;

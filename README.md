@@ -222,7 +222,7 @@ ASCII の範囲の外の形（`¥` `‾` `¢` `£` `¬` など）は、`asciiFor
 | `sjisToUtf8`（関数ごとの入口から）     |  1.68 KB |  3 KB |
 | `toHankanaCase`（関数ごとの入口から）  |  0.89 KB |  1 KB |
 | `base64Encode`（関数ごとの入口から）   |  0.49 KB |  1 KB |
-| 全関数（`moji-toolkit/tables` を除く） | 13.02 KB | 14 KB |
+| 全関数（`moji-toolkit/tables` を除く） | 13.12 KB | 14 KB |
 | `moji-toolkit/tables`                  | 15.53 KB | 29 KB |
 
 変換表は `TextDecoder` から実行時に作るため、表のデータはバンドルに入りません。

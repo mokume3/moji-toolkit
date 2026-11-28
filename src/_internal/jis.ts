@@ -2,7 +2,7 @@ import type { Fallback } from '../types';
 import type { ByteSink } from './bytes';
 import { writeFallback, type RawFallback } from './fallback';
 import { jisDecodeTable } from './tables/views';
-import { jis0212DecodeTable, jisEncodeTable } from './tables/views-0212';
+import { jis0212DecodeTable, jisCodeEncodeTable } from './tables/views-0212';
 
 /** encodeJis / utf8ToJis の本体。`raw` は UTF-8 からの直接変換が不正な列の目印を書き出すのに使う */
 export function jisEncode(
@@ -53,12 +53,10 @@ export function jisEncode(
           i++;
         }
       }
-      if (cp < 0x10000) v = (table ??= jisEncodeTable())[cp];
+      if (cp < 0x10000) v = (table ??= jisCodeEncodeTable())[cp];
       if (v !== 0) {
-        let p = v - 1;
-        if (v & 0x4000) {
-          // JIS X 0212
-          p = (v & 0x3fff) - 1;
+        // 表の値は JIS の 2 バイト。0x8000 が立っていれば JIS X 0212
+        if (v & 0x8000) {
           if (mode !== 3) {
             mode = 3;
             buf[n++] = 0x1b;
@@ -72,9 +70,8 @@ export function jisEncode(
           buf[n++] = 0x24;
           buf[n++] = 0x42;
         }
-        const row = (p / 94) | 0;
-        buf[n++] = 0x21 + row;
-        buf[n++] = 0x21 + p - row * 94;
+        buf[n++] = (v >> 8) & 0x7f;
+        buf[n++] = v & 0xff;
       } else {
         if (mode !== 0) {
           mode = 0;
