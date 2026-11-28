@@ -16,9 +16,3 @@ test('jisToUtf8 は通常モードの 8 ビットのバイトをそのまま通�
 test('jisToUtf8 は新しい Uint8Array を返し、入力型を問わない', () => {
   expect(outputContractMismatch(jisToUtf8)).toBeNull();
 });
-
-test('JSDoc の例', () => {
-  expect(jisToUtf8(new Uint8Array([0x1b, 0x24, 0x42, 0x24, 0x22, 0x1b, 0x28, 0x42]))).toEqual(
-    new Uint8Array([0xe3, 0x81, 0x82]),
-  );
-});

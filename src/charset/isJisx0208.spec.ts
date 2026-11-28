@@ -64,9 +64,3 @@ test('empty string and type check', () => {
   expect(isJisx0208('')).toBe(true);
   expect(() => isJisx0208(123 as any)).toThrow(/moji-toolkit: expected a string but got number\./);
 });
-
-test('JSDoc の例', () => {
-  expect(isJisx0208('山田')).toBe(true);
-  expect(isJisx0208('ABC')).toBe(false);
-  expect(isJisx0208('ABC', { asciiForms: true })).toBe(true);
-});

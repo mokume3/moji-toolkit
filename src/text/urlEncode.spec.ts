@@ -10,7 +10,3 @@ test('urlEncode は全バイト値で一致', () => {
 test('空入力', () => {
   expect(urlEncode(new Uint8Array())).toBe('');
 });
-
-test('JSDoc の例', () => {
-  expect(urlEncode([0x82, 0xa0, 0x41])).toBe('%82%A0A');
-});

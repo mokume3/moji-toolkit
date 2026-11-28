@@ -14,8 +14,3 @@ test('ArrayBuffer と配列の入力も同じ結果', () => {
   expect(isUtf32(Array.from(a))).toBe(isUtf32(a));
   expect(isUtf32(new Uint8Array())).toBe(false);
 });
-
-test('JSDoc の例', () => {
-  expect(isUtf32(new Uint8Array([0x00, 0x00, 0xfe, 0xff]))).toBe(true);
-  expect(isUtf32(new Uint8Array([0x61]))).toBe(false);
-});

@@ -29,9 +29,3 @@ test('utf8ToJis は末尾で切れた列の error メッセージで足りない
 test('utf8ToJis は新しい Uint8Array を返し、入力型を問わない', () => {
   expect(outputContractMismatch(utf8ToJis)).toBeNull();
 });
-
-test('JSDoc の例', () => {
-  expect(utf8ToJis(new Uint8Array([0xe3, 0x81, 0x82]))).toEqual(
-    new Uint8Array([0x1b, 0x24, 0x42, 0x24, 0x22, 0x1b, 0x28, 0x42]),
-  );
-});

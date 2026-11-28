@@ -25,6 +25,7 @@ const nodeOnly = [
   'test/bmp-units.test.ts',
   'test/input-validation-node.test.ts',
   'test/structure.test.ts',
+  'test/examples.test.ts',
 ];
 
 export default defineConfig({

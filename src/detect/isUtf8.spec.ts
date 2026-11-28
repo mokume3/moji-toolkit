@@ -14,8 +14,3 @@ test('ArrayBuffer と配列の入力も同じ結果', () => {
   expect(isUtf8(Array.from(a))).toBe(isUtf8(a));
   expect(isUtf8(new Uint8Array())).toBe(false);
 });
-
-test('JSDoc の例', () => {
-  expect(isUtf8(new Uint8Array([0xe3, 0x81, 0x82]))).toBe(true);
-  expect(isUtf8(new Uint8Array([0x82, 0xa0]))).toBe(false);
-});

@@ -137,7 +137,3 @@ describe('表の遅延生成', () => {
     },
   );
 });
-
-test('JSDoc の例', () => {
-  expect(decodeJis(new Uint8Array([0x1b, 0x24, 0x42, 0x24, 0x22, 0x1b, 0x28, 0x42]))).toBe('あ');
-});

@@ -78,7 +78,3 @@ describe('フォールバックが多い入力', () => {
     },
   );
 });
-
-test('JSDoc の例', () => {
-  expect(encodeSjis('あ')).toEqual(new Uint8Array([0x82, 0xa0]));
-});

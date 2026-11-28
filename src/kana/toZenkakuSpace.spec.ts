@@ -16,7 +16,3 @@ test('toZenkakuSpace は 8192 単位を超える長い入力で一致', () => {
   const { actual, expected } = runOnLongInput('toZenkakuSpace', toZenkakuSpace);
   expect(actual).toEqual(expected);
 });
-
-test('JSDoc の例', () => {
-  expect(toZenkakuSpace('あ い')).toBe('あ\u3000い');
-});

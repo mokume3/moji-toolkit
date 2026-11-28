@@ -15,9 +15,3 @@ test('control and space', () => {
     expect(isJisx0212(s)).toBe(false);
   }
 });
-
-test('JSDoc の例', () => {
-  expect(isJisx0212('～')).toBe(true);
-  expect(isJisx0212('~')).toBe(false);
-  expect(isJisx0212('~', { asciiForms: true })).toBe(true);
-});

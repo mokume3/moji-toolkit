@@ -20,7 +20,3 @@ test('ArrayBuffer / 配列の入力を受け付ける', () => {
   expect(decodeUtf8(Array.from(b))).toBe('あ🍣');
   expect(decodeUtf8(b.buffer.slice(0) as ArrayBuffer)).toBe('あ🍣');
 });
-
-test('JSDoc の例', () => {
-  expect(decodeUtf8(new Uint8Array([0xe3, 0x81, 0x82]))).toBe('あ');
-});

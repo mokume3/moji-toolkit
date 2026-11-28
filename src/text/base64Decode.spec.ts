@@ -18,7 +18,3 @@ test('base64Decode は不正な文字・パディング・空白入りでも一�
 test('空入力', () => {
   expect(base64Decode('')).toEqual(new Uint8Array());
 });
-
-test('JSDoc の例', () => {
-  expect(base64Decode('QUJD')).toEqual(Uint8Array.of(0x41, 0x42, 0x43));
-});

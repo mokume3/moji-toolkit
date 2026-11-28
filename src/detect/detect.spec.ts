@@ -26,9 +26,3 @@ test('ArrayBuffer と配列の入力も同じ結果', () => {
   );
   expect(detect(Array.from(b))).toBe('EUCJP');
 });
-
-test('JSDoc の例', () => {
-  expect(detect(new Uint8Array([0x82, 0xa0]))).toBe('SJIS');
-  expect(detect(new Uint8Array([0xe3, 0x81, 0x82]), ['SJIS', 'UTF8'])).toBe('UTF8');
-  expect(detect(new Uint8Array())).toBe(false);
-});

@@ -98,7 +98,3 @@ describe('表の遅延生成', () => {
     },
   );
 });
-
-test('JSDoc の例', () => {
-  expect(decodeEucjp(new Uint8Array([0xa4, 0xa2]))).toBe('あ');
-});

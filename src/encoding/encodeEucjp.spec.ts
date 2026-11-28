@@ -101,7 +101,3 @@ describe('EUC-JP: フォールバックが多い入力', () => {
     },
   );
 });
-
-test('JSDoc の例', () => {
-  expect(encodeEucjp('あ')).toEqual(new Uint8Array([0xa4, 0xa2]));
-});

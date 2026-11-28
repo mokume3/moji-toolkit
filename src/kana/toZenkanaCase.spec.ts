@@ -16,7 +16,3 @@ test('toZenkanaCase は 8192 単位を超える長い入力で一致', () => {
   const { actual, expected } = runOnLongInput('toZenkanaCase', toZenkanaCase);
   expect(actual).toEqual(expected);
 });
-
-test('JSDoc の例', () => {
-  expect(toZenkanaCase('ｶﾞｷ')).toBe('ガキ');
-});

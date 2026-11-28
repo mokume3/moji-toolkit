@@ -14,8 +14,3 @@ test('ArrayBuffer と配列の入力も同じ結果', () => {
   expect(isSjis(Array.from(a))).toBe(isSjis(a));
   expect(isSjis(new Uint8Array())).toBe(false);
 });
-
-test('JSDoc の例', () => {
-  expect(isSjis(new Uint8Array([0x82, 0xa0]))).toBe(true);
-  expect(isSjis(new Uint8Array([0xe3, 0x81, 0x82]))).toBe(false);
-});

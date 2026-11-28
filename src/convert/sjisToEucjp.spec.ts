@@ -10,7 +10,3 @@ test('sjisToEucjp は全コード空間・ランダム入力で一致', () => {
 test('sjisToEucjp は新しい Uint8Array を返し、入力型を問わない', () => {
   expect(outputContractMismatch(sjisToEucjp, codeSpaceBytes('SJIS').subarray(0, 40))).toBeNull();
 });
-
-test('JSDoc の例', () => {
-  expect(sjisToEucjp(new Uint8Array([0x82, 0xa0]))).toEqual(new Uint8Array([0xa4, 0xa2]));
-});

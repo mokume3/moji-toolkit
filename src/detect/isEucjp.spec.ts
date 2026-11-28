@@ -14,8 +14,3 @@ test('ArrayBuffer と配列の入力も同じ結果', () => {
   expect(isEucjp(Array.from(a))).toBe(isEucjp(a));
   expect(isEucjp(new Uint8Array())).toBe(false);
 });
-
-test('JSDoc の例', () => {
-  expect(isEucjp(new Uint8Array([0xa4, 0xa2]))).toBe(true);
-  expect(isEucjp(new Uint8Array([0x82, 0xa0]))).toBe(false);
-});

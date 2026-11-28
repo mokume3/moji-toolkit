@@ -33,7 +33,3 @@ test('utf8ToSjis は末尾で切れた列の error メッセージで足りな�
 test('utf8ToSjis は新しい Uint8Array を返し、入力型を問わない', () => {
   expect(outputContractMismatch(utf8ToSjis)).toBeNull();
 });
-
-test('JSDoc の例', () => {
-  expect(utf8ToSjis(new Uint8Array([0xe3, 0x81, 0x82]))).toEqual(new Uint8Array([0x82, 0xa0]));
-});

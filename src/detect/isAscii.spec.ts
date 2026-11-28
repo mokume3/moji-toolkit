@@ -14,8 +14,3 @@ test('ArrayBuffer と配列の入力も同じ結果', () => {
   expect(isAscii(Array.from(a))).toBe(isAscii(a));
   expect(isAscii(new Uint8Array())).toBe(false);
 });
-
-test('JSDoc の例', () => {
-  expect(isAscii(new Uint8Array([0x61, 0x62]))).toBe(true);
-  expect(isAscii(new Uint8Array([0x82, 0xa0]))).toBe(false);
-});

@@ -16,7 +16,3 @@ test('toHankanaCase は 8192 単位を超える長い入力で一致', () => {
   const { actual, expected } = runOnLongInput('toHankanaCase', toHankanaCase);
   expect(actual).toEqual(expected);
 });
-
-test('JSDoc の例', () => {
-  expect(toHankanaCase('ガキ')).toBe('ｶﾞｷ');
-});

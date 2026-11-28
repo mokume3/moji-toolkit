@@ -50,7 +50,3 @@ describe('表の遅延生成', () => {
     expect(mod.decodeSjis([0xb1])).toBe('ｱ');
   });
 });
-
-test('JSDoc の例', () => {
-  expect(decodeSjis(new Uint8Array([0x82, 0xa0]))).toBe('あ');
-});

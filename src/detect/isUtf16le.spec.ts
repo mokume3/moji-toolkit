@@ -14,8 +14,3 @@ test('ArrayBuffer と配列の入力も同じ結果', () => {
   expect(isUtf16le(Array.from(a))).toBe(isUtf16le(a));
   expect(isUtf16le(new Uint8Array())).toBe(false);
 });
-
-test('JSDoc の例', () => {
-  expect(isUtf16le(new Uint8Array([0xff, 0xfe, 0x61, 0x00]))).toBe(true);
-  expect(isUtf16le(new Uint8Array([0xfe, 0xff, 0x00, 0x61]))).toBe(false);
-});

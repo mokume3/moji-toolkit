@@ -14,8 +14,3 @@ test('ArrayBuffer と配列の入力も同じ結果', () => {
   expect(isBinary(Array.from(a))).toBe(isBinary(a));
   expect(isBinary(new Uint8Array())).toBe(false);
 });
-
-test('JSDoc の例', () => {
-  expect(isBinary(new Uint8Array([0x00, 0x61]))).toBe(true);
-  expect(isBinary(new Uint8Array([0x61, 0x62]))).toBe(false);
-});

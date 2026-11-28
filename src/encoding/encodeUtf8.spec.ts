@@ -7,7 +7,3 @@ test('encodeUtf8 は全 BMP と絵文字で一致', () => {
     expect(bytesMismatch(encodeUtf8(s), oracleEncode(s, 'UTF8'))).toBeNull();
   }
 });
-
-test('JSDoc の例', () => {
-  expect(encodeUtf8('あ')).toEqual(new Uint8Array([0xe3, 0x81, 0x82]));
-});

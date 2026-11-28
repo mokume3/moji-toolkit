@@ -12,7 +12,3 @@ test.each(['%82%A0%82%A2', 'abc%zz', '%', '%4', 'あ%41', ''])(
 test('空入力', () => {
   expect(urlDecode('')).toEqual(new Uint8Array());
 });
-
-test('JSDoc の例', () => {
-  expect(urlDecode('%82%A0A')).toEqual(Uint8Array.of(0x82, 0xa0, 0x41));
-});

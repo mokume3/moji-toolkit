@@ -54,9 +54,3 @@ test('0213 ascii forms follow the option', () => {
   expect(isJisx0213("'", { asciiForms: true })).toBe(true);
   expect(isJisx0213('～〜＂＇')).toBe(true);
 });
-
-test('JSDoc の例', () => {
-  expect(isJisx0213('𠮟')).toBe(true);
-  expect(isJisx0213('髙')).toBe(false);
-  expect(isJisx0213("'", { asciiForms: true })).toBe(true);
-});
