@@ -17,6 +17,16 @@ Node.js 20 以上。
 
 ## 使い方
 
+import は 3 通りで書けます。どれも同じ関数で、使った関数だけがバンドルに入ります。
+
+```ts
+import { encodeSjis } from 'moji-toolkit'; // 全部入りの入口
+import { encodeSjis } from 'moji-toolkit/encoding'; // 分類ごとの入口
+import { encodeSjis } from 'moji-toolkit/encoding/encodeSjis'; // 関数ごとの入口
+```
+
+分類は `encoding`・`convert`・`detect`・`charset`・`kana`・`text` の 6 つです（[関数一覧](#関数一覧)）。
+
 ### SJIS の CSV を生成する
 
 ```ts
@@ -59,7 +69,9 @@ const text = enc === 'SJIS' ? decodeSjis(bytes) : decodeUtf8(bytes);
 
 バイト列を受け取る引数には、`Uint8Array`（Node.js の `Buffer` を含む）、`ArrayBuffer`、数値の配列を渡せます。
 
-### 文字列とバイト列の変換
+### encoding: 文字列とバイト列の変換
+
+`moji-toolkit/encoding`（例: `moji-toolkit/encoding/encodeSjis`）
 
 | 文字コード                 | 文字列 → バイト列            | バイト列 → 文字列      |
 | -------------------------- | ---------------------------- | ---------------------- |
@@ -73,7 +85,9 @@ const text = enc === 'SJIS' ? decodeSjis(bytes) : decodeUtf8(bytes);
 
 `options.fallback` は、変換先にない文字の扱いです。既定では `?` に置き換えます。`'html-entity'`（`&#8364;`）、`'html-entity-hex'`（`&#x20ac;`）、`'ignore'`（捨てる）、`'error'`（例外を投げる）を指定できます。
 
-### バイト列のまま文字コードを変える
+### convert: バイト列のまま文字コードを変える
+
+`moji-toolkit/convert`（例: `moji-toolkit/convert/sjisToUtf8`）
 
 | 変換元 ＼ 変換先 | Shift_JIS     | EUC-JP        | JIS          | UTF-8         |
 | ---------------- | ------------- | ------------- | ------------ | ------------- |
@@ -84,12 +98,16 @@ const text = enc === 'SJIS' ? decodeSjis(bytes) : decodeUtf8(bytes);
 
 UTF-16 どうしの変換には、`utf16ToUtf16be`、`utf16ToUtf16le`、`utf16beToUtf16le`、`utf16leToUtf16be`、`utf16beToUtf16`、`utf16leToUtf16` があります。表にない組み合わせ（Shift_JIS → UTF-16 など）は、`encodeUtf16be(decodeSjis(bytes))` のように文字列を経由します。
 
-### 判定
+### detect: 文字コードの判定
+
+`moji-toolkit/detect`（例: `moji-toolkit/detect/detect`）
 
 - `detect(bytes, candidates?)`: 文字コード名（`'SJIS'`、`'UTF8'` など）を返します。どれにも当たらなければ `false` です。`candidates` で、調べる候補と順番を指定できます。
 - `isXxx(bytes)`: バイト列がその文字コードの規則に合えば `true` を返します。`isSjis`・`isEucjp`・`isJis`・`isUtf8`・`isUtf16`・`isUtf16be`・`isUtf16le`・`isUtf32`・`isAscii`・`isBinary` があります。
 
-### 文字集合の判定
+### charset: 文字集合の判定
+
+`moji-toolkit/charset`（例: `moji-toolkit/charset/isJisx0208`）
 
 文字列のすべての文字が、その JIS の文字集合に含まれれば `true` を返します。1 文字でも含まれなければ `false` です。空文字列は `true` です。
 
@@ -162,7 +180,9 @@ ASCII の範囲の外の形（`¥` `‾` `¢` `£` `¬` など）は、`asciiFor
 
 オプションの型は `JisCharsetOptions` です（`import type { JisCharsetOptions } from 'moji-toolkit'`）。
 
-### かな・全角半角の変換（文字列 → 文字列）
+### kana: かな・全角半角の変換（文字列 → 文字列）
+
+`moji-toolkit/kana`（例: `moji-toolkit/kana/toHiraganaCase`）
 
 | 関数             | 変換                        | 例                               |
 | ---------------- | --------------------------- | -------------------------------- |
@@ -175,7 +195,9 @@ ASCII の範囲の外の形（`¥` `‾` `¢` `£` `¬` など）は、`asciiFor
 | `toHankakuSpace` | 全角スペース → 半角スペース | `'a　b'` → `'a b'`               |
 | `toZenkakuSpace` | 半角スペース → 全角スペース | `'a b'` → `'a　b'`               |
 
-### URL・Base64 とその他
+### text: URL・Base64 とその他
+
+`moji-toolkit/text`（例: `moji-toolkit/text/urlEncode`）
 
 | 関数                                        | 内容                                       | 例                                                 |
 | ------------------------------------------- | ------------------------------------------ | -------------------------------------------------- |
@@ -192,11 +214,12 @@ ASCII の範囲の外の形（`¥` `‾` `¢` `£` `¬` など）は、`asciiFor
 | 用途                                   |   サイズ |  上限 |
 | -------------------------------------- | -------: | ----: |
 | `encodeSjis` だけ                      |  1.58 KB |  3 KB |
+| `encodeSjis`（関数ごとの入口から）     |  1.59 KB |  3 KB |
 | `decodeSjis` だけ                      |  1.39 KB |  2 KB |
-| `detect` だけ                          |  1.35 KB |  2 KB |
-| `isJisx0208` だけ                      |  1.47 KB |  2 KB |
-| `isJisx0213` だけ                      |  4.72 KB |  6 KB |
-| 全関数（`moji-toolkit/tables` を除く） | 12.73 KB | 13 KB |
+| `detect` だけ                          |  1.27 KB |  2 KB |
+| `isJisx0208` だけ                      |  1.50 KB |  2 KB |
+| `isJisx0213` だけ                      |  4.75 KB |  6 KB |
+| 全関数（`moji-toolkit/tables` を除く） | 12.76 KB | 13 KB |
 | `moji-toolkit/tables`                  | 15.53 KB | 29 KB |
 
 変換表は `TextDecoder` から実行時に作るため、表のデータはバンドルに入りません。
@@ -231,6 +254,11 @@ pnpm lint:package  # ビルドして publint と arethetypeswrong で公開物�
 ```
 
 - コミット時に、lefthook が変更したファイルを oxfmt で整形し、oxlint と cspell で検査します。push 時には型検査とテストを実行します。
+- 関数を足すときの手順:
+  1. `src/<分類>/<関数名>.ts` を作り、JSDoc を書く
+  2. 隣に `<関数名>.spec.ts` を書く
+  3. `src/<分類>/index.ts` に 1 行足す
+  4. `pnpm test` で、ずれの検出テスト（`test/structure.test.ts`）が通ることを確かめる
 - 利用者に影響する変更には `pnpm changeset` で変更内容を書き添えます。リリース時は `pnpm version-packages` で版と CHANGELOG を更新し、`pnpm release` で公開物を検査してから公開します。
 - 依存の更新は Dependabot が毎週月曜に PR で届けます（公開から 3 日たった版だけ）。`encoding-japanese` は出力を合わせる基準の版なので対象外です。
 

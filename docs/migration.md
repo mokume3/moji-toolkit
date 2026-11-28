@@ -20,6 +20,8 @@ import { encodeSjis } from 'moji-toolkit';
 const sjis = encodeSjis(str); // Uint8Array
 ```
 
+分類ごとの入口（`moji-toolkit/encoding`）や関数ごとの入口（`moji-toolkit/encoding/encodeSjis`）からも import できます。
+
 ## オプション
 
 | encoding.js                                                              | moji-toolkit                                                                                                                            |
