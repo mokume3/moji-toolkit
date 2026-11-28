@@ -213,8 +213,8 @@ ASCII の範囲の外の形（`¥` `‾` `¢` `£` `¬` など）は、`asciiFor
 
 | 用途                                   |   サイズ |  上限 |
 | -------------------------------------- | -------: | ----: |
-| `encodeSjis` だけ                      |  1.58 KB |  3 KB |
-| `encodeSjis`（関数ごとの入口から）     |  1.59 KB |  3 KB |
+| `encodeSjis` だけ                      |  1.64 KB |  3 KB |
+| `encodeSjis`（関数ごとの入口から）     |  1.65 KB |  3 KB |
 | `decodeSjis` だけ                      |  1.39 KB |  2 KB |
 | `detect` だけ                          |  1.27 KB |  2 KB |
 | `isJisx0208` だけ                      |  1.50 KB |  2 KB |
@@ -222,7 +222,7 @@ ASCII の範囲の外の形（`¥` `‾` `¢` `£` `¬` など）は、`asciiFor
 | `sjisToUtf8`（関数ごとの入口から）     |  1.67 KB |  3 KB |
 | `toHankanaCase`（関数ごとの入口から）  |  0.76 KB |  1 KB |
 | `base64Encode`（関数ごとの入口から）   |  0.49 KB |  1 KB |
-| 全関数（`moji-toolkit/tables` を除く） | 12.94 KB | 13 KB |
+| 全関数（`moji-toolkit/tables` を除く） | 12.99 KB | 14 KB |
 | `moji-toolkit/tables`                  | 15.53 KB | 29 KB |
 
 変換表は `TextDecoder` から実行時に作るため、表のデータはバンドルに入りません。

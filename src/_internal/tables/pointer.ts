@@ -5,11 +5,17 @@ export function sjisPointer(lead: number, trail: number): number {
   return (lead - (lead < 0xa0 ? 0x81 : 0xc1)) * 188 + (trail - (trail < 0x7f ? 0x40 : 0x41));
 }
 
+/** 0208 ポインタを SJIS の 2 バイト（`lead << 8 | trail`）にする */
+export function pointerToSjisCode(p: number): number {
+  const row = (p / 188) | 0;
+  const cell = p - row * 188;
+  return ((row + (row < 0x1f ? 0x81 : 0xc1)) << 8) | (cell + (cell < 0x3f ? 0x40 : 0x41));
+}
+
 /** 0208 ポインタを SJIS の 2 バイトにする */
 export function pointerToSjis(p: number): [number, number] {
-  const row = (p / 188) | 0;
-  const cell = p % 188;
-  return [row + (row < 0x1f ? 0x81 : 0xc1), cell + (cell < 0x3f ? 0x40 : 0x41)];
+  const code = pointerToSjisCode(p);
+  return [code >> 8, code & 0xff];
 }
 
 /** EUC-JP の 2 バイト（区点 1〜94）をポインタにする。範囲外なら -1 */

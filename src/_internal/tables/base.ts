@@ -1,5 +1,5 @@
 import { getInstalledTables } from './registry';
-import { pointerToSjis } from './pointer';
+import { pointerToSjisCode } from './pointer';
 
 /** 0208 ポインタの数（SJIS の 0x81〜0xFC 行） */
 const JIS0208_SIZE = 11280;
@@ -43,9 +43,9 @@ export function decodeBaseTable(
 
 export function buildJis0208BaseFromTextDecoder(): Uint16Array | null {
   return decodeBaseTable('shift_jis', JIS0208_SIZE, 2, (p, bytes, offset) => {
-    const [lead, trail] = pointerToSjis(p);
-    bytes[offset] = lead;
-    bytes[offset + 1] = trail;
+    const code = pointerToSjisCode(p);
+    bytes[offset] = code >> 8;
+    bytes[offset + 1] = code & 0xff;
   });
 }
 

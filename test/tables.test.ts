@@ -77,6 +77,16 @@ test.each(['sjis', 'eucjp', 'jis'])('%sEncodeTable は正解ビューと一致',
   expectSameTable(table, oracle(`${v}Encode` as EncodeView));
 });
 
+test('sjisEncodeBytesTable は正解ビューのポインタを SJIS の 2 バイトにした表', async () => {
+  const pointers = oracle('sjisEncode');
+  const expected = pointers.map((v) => {
+    if (v === 0) return 0;
+    const [lead, trail] = pointerToSjis(v - 1);
+    return (lead << 8) | trail;
+  });
+  expectSameTable((await getter('sjisEncodeBytesTable'))(), expected);
+});
+
 // ブラウザモードでは vi.resetModules が効かず、モジュールのキャッシュ済みの表が使われるため Node のみ
 test.skipIf(typeof window !== 'undefined')(
   'TextDecoder が日本語に対応していないと unsupported エラー',
@@ -200,6 +210,7 @@ test('2 回目以降は同じインスタンスを返す', async () => {
   for (const name of [
     'sjisDecodeTable',
     'sjisEncodeTable',
+    'sjisEncodeBytesTable',
     'eucjp0212DecodeTable',
     'jisEncodeTable',
   ]) {

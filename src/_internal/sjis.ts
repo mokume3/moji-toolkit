@@ -1,8 +1,7 @@
 import type { Fallback } from '../types';
 import { createSink, finishSink } from './bytes';
 import { writeFallback, type RawFallback } from './fallback';
-import { pointerToSjis } from './tables/pointer';
-import { sjisEncodeTable } from './tables/views';
+import { sjisEncodeBytesTable } from './tables/views';
 
 /** encodeSjis / utf8ToSjis の本体。`raw` は UTF-8 からの直接変換が不正な列の目印を書き出すのに使う */
 export function sjisEncode(
@@ -33,11 +32,11 @@ export function sjisEncode(
           i++;
         }
       }
-      if (cp < 0x10000) v = (table ??= sjisEncodeTable())[cp];
+      if (cp < 0x10000) v = (table ??= sjisEncodeBytesTable())[cp];
       if (v !== 0) {
-        const [lead, trail] = pointerToSjis(v - 1);
-        buf[n++] = lead;
-        buf[n++] = trail;
+        // 表の値は SJIS の 2 バイト（lead << 8 | trail）
+        buf[n++] = v >> 8;
+        buf[n++] = v & 0xff;
       } else {
         sink.len = n;
         writeFallback(sink, cp, fallback, raw);
