@@ -7,16 +7,7 @@ export type {
   Utf16EncodeOptions,
 } from './types';
 export * from './text/index';
-export {
-  toHankakuCase,
-  toZenkakuCase,
-  toHiraganaCase,
-  toKatakanaCase,
-  toHankanaCase,
-  toZenkanaCase,
-  toHankakuSpace,
-  toZenkakuSpace,
-} from './text/kana';
+export * from './kana/index';
 export { encodeUtf8, decodeUtf8 } from './codecs/utf8';
 export {
   encodeUtf16,
