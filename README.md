@@ -263,8 +263,24 @@ pnpm lint:package  # ビルドして publint と arethetypeswrong で公開物�
   2. 隣に `<関数名>.spec.ts` を書く
   3. `src/<分類>/index.ts` に 1 行足す
   4. `pnpm test` で、ずれの検出テスト（`test/structure.test.ts`）と例のテストが通ることを確かめる
-- 利用者に影響する変更には `pnpm changeset` で変更内容を書き添えます。リリース時は `pnpm version-packages` で版と CHANGELOG を更新し、`pnpm release` で公開物を検査してから公開します。
+- 利用者に影響する変更には `pnpm changeset` で変更内容を書き添えます。
 - 依存の更新は Dependabot が毎週月曜に PR で届けます（公開から 3 日たった版だけ）。`encoding-japanese` は出力を合わせる基準の版なので対象外です。
+
+### リリース
+
+リリースは `.github/workflows/release.yml` が行います。
+
+1. 変更記録（`.changeset/*.md`）が main に入ると、版と CHANGELOG を上げる「リリース PR」が作られる
+2. リリース PR をマージすると、`pnpm release` で公開物を検査してから npm に公開し、Git のタグと GitHub のリリースを作る
+
+npm の認証はトークンを置かず、Trusted Publishing（GitHub の OIDC）で行います。ワークフローを動かす前に、次の準備が要ります。
+
+1. 最初の版だけは手元から公開する（Trusted Publishing は npm 上にパッケージがないと設定できないため）。`pnpm version-packages` で版を上げてコミットし、`npm login` してから `pnpm release` を実行する
+2. npmjs.com のパッケージ設定で、Trusted Publisher に GitHub Actions（リポジトリ `mokume3/moji-toolkit`、ワークフロー `release.yml`）を登録する
+3. GitHub のリポジトリ設定の Actions > General で、「Allow GitHub Actions to create and approve pull requests」を有効にする
+4. リポジトリの変数（Settings > Secrets and variables > Actions > Variables）に `RELEASE_ENABLED` = `true` を足す
+
+非公開のリポジトリからは、npm の provenance（どのコミットから作ったかの証明）は付きません。リポジトリを公開すると自動で付きます。
 
 ## ライセンス
 

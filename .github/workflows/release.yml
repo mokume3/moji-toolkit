@@ -1,0 +1,49 @@
+name: Release
+
+# main に変更記録（.changeset/*.md）が入ると、版と CHANGELOG を上げる「リリース PR」を作り直す。
+# リリース PR をマージすると、npm に公開して Git のタグと GitHub のリリースを作る。
+# npm の認証はトークンを置かず、Trusted Publishing（GitHub の OIDC）で行う。
+#
+# 準備（README の「リリース」）が済むまでは動かさない。リポジトリの変数 RELEASE_ENABLED を true にすると動く
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# 公開は途中で止めない。続けて push されたら、前の実行が終わるのを待つ
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: vars.RELEASE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # リリース PR のブランチ・タグ・GitHub のリリースを作る
+      pull-requests: write # リリース PR を作る
+      id-token: write # npm の Trusted Publishing
+    steps:
+      # リリース PR のコミットとタグは GitHub API で作るので、チェックアウトの認証情報は残さない
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # .prototools で固定した Node と pnpm を proto で入れる（Trusted Publishing には Node 22.14 以上が必要）
+      - uses: moonrepo/setup-toolchain@261c62cb5b0f580c7be7c8cd0f023a2e96756095 # v0.6.4
+        with:
+          auto-install: true
+      - run: pnpm install --frozen-lockfile
+      - uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+        with:
+          version-script: pnpm version-packages
+          # 公開物の exports・型解決を検査してから公開する
+          publish-script: pnpm release
+          commit-message: 'chore: リリースの版を上げる'
+          pr-title: 'chore: リリースの版を上げる'
+          create-github-releases: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # 空にすると、action が .npmrc にトークンを書かず、npm が OIDC で認証する
+          NPM_TOKEN: ''
