@@ -226,10 +226,13 @@ pnpm install   # 依存を入れ、lefthook の Git フックを登録する
 pnpm test      # Node.js でテスト（ブラウザは pnpm test:browser）
 pnpm lint      # oxlint
 pnpm format    # oxfmt で整形（確認だけなら pnpm format:check）
+pnpm spell     # cspell で綴りを検査（単語は cspell.json に足す）
+pnpm lint:package  # ビルドして publint と arethetypeswrong で公開物の exports・型解決を検査
 ```
 
-- コミット時に、lefthook が変更したファイルを oxfmt で整形し、oxlint で検査します。push 時には型検査とテストを実行します。
-- 利用者に影響する変更には `pnpm changeset` で変更内容を書き添えます。リリース時は `pnpm version-packages` で版と CHANGELOG を更新し、`pnpm release` で公開します。
+- コミット時に、lefthook が変更したファイルを oxfmt で整形し、oxlint と cspell で検査します。push 時には型検査とテストを実行します。
+- 利用者に影響する変更には `pnpm changeset` で変更内容を書き添えます。リリース時は `pnpm version-packages` で版と CHANGELOG を更新し、`pnpm release` で公開物を検査してから公開します。
+- 依存の更新は Dependabot が毎週月曜に PR で届けます（公開から 3 日たった版だけ）。`encoding-japanese` は出力を合わせる基準の版なので対象外です。
 
 ## ライセンス
 

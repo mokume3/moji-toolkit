@@ -1,0 +1,39 @@
+# 依存の更新を毎週 PR で受け取る
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Asia/Tokyo
+    # pnpm の minimumReleaseAge（公開から 1 日はインストールしない）より長く待つ
+    cooldown:
+      default-days: 3
+    versioning-strategy: increase
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore
+      include: scope
+    ignore:
+      # 出力を合わせる基準の版なので、自動では上げない
+      - dependency-name: encoding-japanese
+    groups:
+      # 開発用ツールのマイナー・パッチは 1 つの PR にまとめる
+      dev-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Asia/Tokyo
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: ci
+    groups:
+      github-actions:
+        patterns: ['*']

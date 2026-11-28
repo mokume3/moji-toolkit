@@ -9,7 +9,7 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # .prototools で固定した Node と pnpm を proto で入れる
       - uses: moonrepo/setup-toolchain@v0
         with:
@@ -17,7 +17,10 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm format:check
+      - run: pnpm spell
       - run: pnpm typecheck
+      # 公開するパッケージの exports・型解決を検査する（内部でビルドする）
+      - run: pnpm lint:package
 
   test:
     runs-on: ubuntu-latest
@@ -26,10 +29,10 @@ jobs:
         # 開発用ツールは Node 22 以上が必要。26 は .prototools で固定している開発用の版
         node-version: [22, 24, 26]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # Node の版を変えて試すジョブは setup-node を使い、pnpm の版は package.json の packageManager から読む
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
           cache: pnpm
@@ -43,17 +46,19 @@ jobs:
   node20-smoke:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
-      - uses: actions/setup-node@v4
+      # Node 20 ではインストールしないので、package.json の packageManager による自動キャッシュは切る
+      - uses: actions/setup-node@v7
         with:
           node-version: 20
+          package-manager-cache: false
       - run: node --version
       - run: node scripts/smoke.mjs
       - run: node scripts/smoke.cjs
@@ -61,7 +66,7 @@ jobs:
   browser:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: moonrepo/setup-toolchain@v0
         with:
           auto-install: true
