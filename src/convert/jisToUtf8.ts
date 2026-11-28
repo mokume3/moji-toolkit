@@ -9,6 +9,7 @@ import { jisUtf8Bytes } from '../_internal/jis';
  *
  * @param bytes - JIS（ISO-2022-JP）のバイト列（`Uint8Array`・`number[]`・`ArrayBuffer`）
  * @returns UTF-8 のバイト列（新しい `Uint8Array`）
+ * @throws {TypeError} `bytes` がバイト列として扱えないとき
  *
  * @example
  * jisToUtf8(new Uint8Array([0x1b, 0x24, 0x42, 0x24, 0x22, 0x1b, 0x28, 0x42])); // Uint8Array [0xe3, 0x81, 0x82]

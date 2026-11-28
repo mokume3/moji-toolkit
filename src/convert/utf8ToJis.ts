@@ -11,7 +11,8 @@ import { jisEncode } from '../_internal/jis';
  * @param bytes - UTF-8 のバイト列（`Uint8Array`・`number[]`・`ArrayBuffer`）
  * @param options - `fallback`: JIS（ISO-2022-JP） に表せない文字の扱い（`'html-entity'`・`'html-entity-hex'`・`'ignore'`・`'error'`）
  * @returns JIS（ISO-2022-JP）のバイト列（新しい `Uint8Array`）
- * @throws {TypeError} `bytes` がバイト列として読めない型のとき
+ * @throws {TypeError} `bytes` がバイト列として扱えないとき
+ * @throws {Error} `fallback: 'error'` で表にない文字があったとき
  *
  * @example
  * utf8ToJis(new Uint8Array([0xe3, 0x81, 0x82])); // Uint8Array [0x1b, 0x24, 0x42, 0x24, 0x22, 0x1b, 0x28, 0x42]

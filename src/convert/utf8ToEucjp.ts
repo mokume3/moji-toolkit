@@ -11,7 +11,8 @@ import { eucjpEncode } from '../_internal/eucjp';
  * @param bytes - UTF-8 のバイト列（`Uint8Array`・`number[]`・`ArrayBuffer`）
  * @param options - `fallback`: EUC-JP に表せない文字の扱い（`'html-entity'`・`'html-entity-hex'`・`'ignore'`・`'error'`）
  * @returns EUC-JP のバイト列（新しい `Uint8Array`）
- * @throws {TypeError} `bytes` がバイト列として読めない型のとき
+ * @throws {TypeError} `bytes` がバイト列として扱えないとき
+ * @throws {Error} `fallback: 'error'` で表にない文字があったとき
  *
  * @example
  * utf8ToEucjp(new Uint8Array([0xe3, 0x81, 0x82])); // Uint8Array [0xa4, 0xa2]

@@ -7,6 +7,7 @@ import { at } from '../_internal/japanese-convert';
  *
  * @param bytes - EUC-JP のバイト列（`Uint8Array`・`number[]`・`ArrayBuffer`）
  * @returns JIS（ISO-2022-JP）のバイト列（新しい `Uint8Array`）
+ * @throws {TypeError} `bytes` がバイト列として扱えないとき
  *
  * @example
  * eucjpToJis(new Uint8Array([0xa4, 0xa2])); // Uint8Array [0x1b, 0x24, 0x42, 0x24, 0x22, 0x1b, 0x28, 0x42]

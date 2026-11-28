@@ -8,6 +8,7 @@ import { hasDuplicate, remapDuplicate } from '../_internal/cp932-duplicate';
  *
  * @param bytes - Shift_JIS のバイト列（`Uint8Array`・`number[]`・`ArrayBuffer`）
  * @returns JIS（ISO-2022-JP）のバイト列（新しい `Uint8Array`）
+ * @throws {TypeError} `bytes` がバイト列として扱えないとき
  *
  * @example
  * sjisToJis(new Uint8Array([0x82, 0xa0])); // Uint8Array [0x1b, 0x24, 0x42, 0x24, 0x22, 0x1b, 0x28, 0x42]

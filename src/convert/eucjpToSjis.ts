@@ -7,6 +7,7 @@ import { FALLBACK_CHARACTER, at } from '../_internal/japanese-convert';
  *
  * @param bytes - EUC-JP のバイト列（`Uint8Array`・`number[]`・`ArrayBuffer`）
  * @returns Shift_JIS のバイト列（新しい `Uint8Array`）
+ * @throws {TypeError} `bytes` がバイト列として扱えないとき
  *
  * @example
  * eucjpToSjis(new Uint8Array([0xa4, 0xa2])); // Uint8Array [0x82, 0xa0]

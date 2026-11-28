@@ -8,6 +8,7 @@ import { fromUtf16 } from '../_internal/utf16-convert';
  *
  * @param bytes - UTF-16 のバイト列（`Uint8Array`・`number[]`・`ArrayBuffer`）
  * @returns UTF-16LE のバイト列（新しい `Uint8Array`）
+ * @throws {TypeError} `bytes` がバイト列として扱えないとき
  *
  * @example
  * utf16ToUtf16le(new Uint8Array([0xfe, 0xff, 0x30, 0x42])); // Uint8Array [0x42, 0x30]
