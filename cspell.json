@@ -12,6 +12,7 @@
   "words": [
     "arraybuffer",
     "boms",
+    "CFFIXED",
     "charsets",
     "codepoint",
     "conv",

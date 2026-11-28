@@ -1,5 +1,20 @@
+import { mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
+
+/**
+ * macOS 27 では、Playwright の Firefox が ~/Library/Application Support/Firefox（プライバシー保護の対象）を
+ * 読もうとして「Could not find profile folder」で起動しない（microsoft/playwright#42768）。
+ * Firefox にだけ、ホームの代わりになる空のディレクトリを CFFIXED_USER_HOME で渡す。
+ * 一時ディレクトリにすると、中にできる Library/Application Support を後から消せないため、固定の場所を使い回す
+ */
+function firefoxProvider() {
+  if (process.platform !== 'darwin') return playwright();
+  const home = fileURLToPath(new URL('./.vitest/firefox-home', import.meta.url));
+  mkdirSync(home, { recursive: true });
+  return playwright({ launchOptions: { env: { ...process.env, CFFIXED_USER_HOME: home } } });
+}
 
 // Node 専用のテスト（ファイルシステム・esbuild・Node 固有の TextDecoder 差し替えを使うもの）
 // install.test.ts は同梱表と Node の TextDecoder の一致を確かめるため Node 専用
@@ -45,7 +60,11 @@ export default defineConfig({
             enabled: true,
             headless: true,
             provider: playwright(),
-            instances: [{ browser: 'chromium' }, { browser: 'firefox' }, { browser: 'webkit' }],
+            instances: [
+              { browser: 'chromium' },
+              { browser: 'firefox', provider: firefoxProvider() },
+              { browser: 'webkit' },
+            ],
           },
         },
       },
