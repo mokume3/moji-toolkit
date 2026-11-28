@@ -1,16 +1,10 @@
-import type { BytesInput, EncodeOptions, Fallback } from '../types';
-import { assertString, toBytes, bmpUnitsToString, type ByteSink } from '../_internal/bytes';
-import { writeFallback, type RawFallback } from '../_internal/fallback';
-import { decodeUtf8 } from './utf8';
-import { jisDecodeTable } from '../_internal/tables/views';
-import { jis0212DecodeTable, jisEncodeTable } from '../_internal/tables/views-0212';
+import type { Fallback } from '../types';
+import type { ByteSink } from './bytes';
+import { writeFallback, type RawFallback } from './fallback';
+import { jisDecodeTable } from './tables/views';
+import { jis0212DecodeTable, jisEncodeTable } from './tables/views-0212';
 
-export function encodeJis(str: string, options?: EncodeOptions): Uint8Array {
-  assertString(str);
-  return jisEncode(str, options?.fallback);
-}
-
-/** encodeJis の本体。`raw` は UTF-8 からの直接変換が不正な列の目印を書き出すのに使う */
+/** encodeJis / utf8ToJis の本体。`raw` は UTF-8 からの直接変換が不正な列の目印を書き出すのに使う */
 export function jisEncode(
   str: string,
   fallback: Fallback | undefined,
@@ -102,61 +96,6 @@ export function jisEncode(
     buf[n++] = 0x42;
   }
   return buf.slice(0, n);
-}
-
-export function decodeJis(bytes: BytesInput): string {
-  const data = toBytes(bytes);
-  const len = data.length;
-  const units = new Uint16Array(len);
-  let n = 0;
-  let mode = 0;
-  let table: Uint16Array | null = null;
-  let table0212: Uint16Array | null = null;
-  for (let i = 0; i < len; i++) {
-    let b = data[i];
-    while (b === 0x1b) {
-      const a1 = data[i + 1];
-      const a2 = data[i + 2];
-      if (a1 === 0x24 && (a2 === 0x42 || a2 === 0x40)) {
-        mode = 1;
-      } else if (a1 === 0x28 && a2 === 0x49) {
-        mode = 2;
-      } else if (a1 === 0x24 && a2 === 0x28 && data[i + 3] === 0x44) {
-        mode = 3;
-        i++;
-      } else {
-        // 未知のシーケンスも ESC を含む 4 バイトを読み飛ばして ASCII に戻る（encoding.js と同じ）
-        mode = 0;
-      }
-      i += 3;
-      if (i >= len) return bmpUnitsToString(units, n);
-      b = data[i];
-    }
-    if (mode === 0) {
-      if (b >= 0x80) return decodeJisViaUtf8(data);
-      units[n++] = b;
-    } else if (mode === 2) {
-      units[n++] = 0xff00 + ((b + 0x40) & 0xff);
-    } else {
-      // 先頭バイトの次は常に 1 バイト消費する（末尾なら undefined）
-      const t = data[++i];
-      let u = 0;
-      if (b >= 0x21 && b <= 0x7e && t >= 0x21 && t <= 0x7e) {
-        const k = (b - 0x21) * 94 + (t - 0x21);
-        u = mode === 1 ? (table ??= jisDecodeTable())[k] : (table0212 ??= jis0212DecodeTable())[k];
-      }
-      units[n++] = u || 0x3f;
-    }
-  }
-  return bmpUnitsToString(units, n);
-}
-
-/**
- * 通常モードで 0x80 以上のバイトに出会った場合。encoding.js はそのバイトを UTF-8 の一部として
- * 後続の変換結果と一緒に解釈し直すので、同じように UTF-8 バイト列を経由して復号する（まれなので速度は問わない）
- */
-function decodeJisViaUtf8(data: Uint8Array): string {
-  return decodeUtf8(jisUtf8Bytes(data));
 }
 
 /**

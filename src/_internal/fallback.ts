@@ -1,5 +1,5 @@
 import type { Fallback } from '../types';
-import { utf8BytesOf } from '../codecs/utf8';
+import { utf8BytesOf } from './utf8';
 import { pushByte, type ByteSink } from './bytes';
 
 /**

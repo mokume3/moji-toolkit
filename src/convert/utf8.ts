@@ -1,10 +1,12 @@
 import type { BytesInput, EncodeOptions, Fallback } from '../types';
 import { pushByte, toBytes, unitsToString, type ByteSink } from '../_internal/bytes';
 import type { RawFallback } from '../_internal/fallback';
-import { encodeUtf8 } from '../codecs/utf8';
-import { decodeSjis, sjisEncode } from '../codecs/sjis';
-import { decodeEucjp, eucjpEncode } from '../codecs/eucjp';
-import { jisEncode, jisUtf8Bytes } from '../codecs/jis';
+import { encodeUtf8 } from '../encoding/encodeUtf8';
+import { decodeSjis } from '../encoding/decodeSjis';
+import { decodeEucjp } from '../encoding/decodeEucjp';
+import { sjisEncode } from '../_internal/sjis';
+import { eucjpEncode } from '../_internal/eucjp';
+import { jisEncode, jisUtf8Bytes } from '../_internal/jis';
 
 /** 不正な列の目印。正しい UTF-8 からは孤立した下位サロゲートは生まれない */
 const MARK = 0xdc00;

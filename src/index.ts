@@ -9,15 +9,7 @@ export type {
 export * from './text/index';
 export * from './kana/index';
 export * from './charset/index';
-export { encodeUtf8, decodeUtf8 } from './codecs/utf8';
-export {
-  encodeUtf16,
-  encodeUtf16be,
-  encodeUtf16le,
-  decodeUtf16,
-  decodeUtf16be,
-  decodeUtf16le,
-} from './codecs/utf16';
+export * from './encoding/index';
 export * from './detect/index';
 export {
   sjisToEucjp,
@@ -45,6 +37,3 @@ export {
 } from './convert/utf16';
 export { TableUnavailableError } from './_internal/tables/errors';
 export type { TableUnavailableReason } from './_internal/tables/errors';
-export { encodeSjis, decodeSjis } from './codecs/sjis';
-export { encodeEucjp, decodeEucjp } from './codecs/eucjp';
-export { encodeJis, decodeJis } from './codecs/jis';

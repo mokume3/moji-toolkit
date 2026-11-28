@@ -27,9 +27,9 @@ describe('TextDecoder が使えなくても長い入力を復号できる', () =
 
   const str = allBmpString().replace(/[^ぁ-ヶ一-鿿｡-ﾟ -~]/g, '');
   const cases = [
-    ['SJIS', 'decodeSjis', '../src/codecs/sjis'],
-    ['EUCJP', 'decodeEucjp', '../src/codecs/eucjp'],
-    ['JIS', 'decodeJis', '../src/codecs/jis'],
+    ['SJIS', 'decodeSjis', '../src/encoding/decodeSjis'],
+    ['EUCJP', 'decodeEucjp', '../src/encoding/decodeEucjp'],
+    ['JIS', 'decodeJis', '../src/encoding/decodeJis'],
   ] as const;
 
   for (const mode of ['未定義', 'コンストラクタが例外を投げる'] as const) {

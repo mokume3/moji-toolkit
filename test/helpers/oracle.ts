@@ -60,7 +60,8 @@ export function randomByteArrays(
   return result;
 }
 
-export function expectSameBytes(actual: Uint8Array, expected: Uint8Array): void {
+/** 2 つのバイト列が違う最初の位置の説明。同じなら `null`（spec 側で `expect(...).toBeNull()` と書く） */
+export function bytesMismatch(actual: Uint8Array, expected: Uint8Array): string | null {
   const n = Math.max(actual.length, expected.length);
   for (let i = 0; i < n; i++) {
     if (actual[i] !== expected[i]) {
@@ -68,12 +69,18 @@ export function expectSameBytes(actual: Uint8Array, expected: Uint8Array): void 
       const to = i + 9;
       const fmt = (a: Uint8Array) =>
         Array.from(a.subarray(from, to), (b) => b.toString(16).padStart(2, '0')).join(' ');
-      throw new Error(
+      return (
         `bytes differ at index ${i} (actual length ${actual.length}, expected length ${expected.length})\n` +
-          `actual  [${from}..]: ${fmt(actual)}\nexpected[${from}..]: ${fmt(expected)}`,
+        `actual  [${from}..]: ${fmt(actual)}\nexpected[${from}..]: ${fmt(expected)}`
       );
     }
   }
+  return null;
+}
+
+export function expectSameBytes(actual: Uint8Array, expected: Uint8Array): void {
+  const diff = bytesMismatch(actual, expected);
+  if (diff !== null) throw new Error(diff);
 }
 
 /** 指定した文字コードの有効な 1・2・3 バイト文字を全部並べたバイト列 */
