@@ -4,16 +4,23 @@
  * 1. Node の TextDecoder で基底表（0208 / 0212）を作る
  * 2. encoding.js から正解ビューを作る（scripts/oracle-views.ts）
  * 3. 実行時と同じ手順で基底からビューを導出し、正解との差を補正として列挙する
- * 4. 正解ビューのチェックサムとともに src/tables/generated/ に書き出す
+ * 4. 正解ビューのチェックサムとともに src/_internal/tables/generated/ に書き出す
  *
  * JIS のビューは EUC-JP のビューと同一であることを確かめ、EUC-JP の分だけを出力する
  * （src/tables/views*.ts の jis* getter は eucjp* のビューをそのまま返す）。
  */
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { applyOverrides, buildJis0208BaseFromTextDecoder, deriveEncode } from '../src/tables/base';
-import { buildJis0212BaseFromTextDecoder, deriveEucjpEncode } from '../src/tables/base-0212';
-import { checksum } from '../src/tables/checksum';
+import {
+  applyOverrides,
+  buildJis0208BaseFromTextDecoder,
+  deriveEncode,
+} from '../src/_internal/tables/base';
+import {
+  buildJis0212BaseFromTextDecoder,
+  deriveEucjpEncode,
+} from '../src/_internal/tables/base-0212';
+import { checksum } from '../src/_internal/tables/checksum';
 import { oracleDecodeView, oracleEncodeView, type ViewName } from './oracle-views';
 
 /** どれかのビューの補正がこれを超えたら、この方式は成り立たないとみなして止める */
@@ -146,7 +153,7 @@ function renderView(view: GeneratedView): string {
 }
 
 function writeGenerated(file: string, views: GeneratedView[]): void {
-  const path = fileURLToPath(new URL(`../src/tables/generated/${file}`, import.meta.url));
+  const path = fileURLToPath(new URL(`../src/_internal/tables/generated/${file}`, import.meta.url));
   writeFileSync(path, HEADER + '\n' + views.map(renderView).join('\n'));
   console.log(`wrote ${path}`);
 }
@@ -238,12 +245,14 @@ function writeBaseData(): void {
     for (let i = 0; i < b.length; i++)
       if (back[i] !== b[i]) throw new Error('base data round trip failed at ' + i);
   }
-  const path = fileURLToPath(new URL('../src/tables/generated/base-data.ts', import.meta.url));
+  const path = fileURLToPath(
+    new URL('../src/_internal/tables/generated/base-data.ts', import.meta.url),
+  );
   const header = `// 生成物・手で編集しない（scripts/gen-tables.ts を pnpm gen:tables で実行して再生成する）
 //
 // Node の TextDecoder（WHATWG Encoding Standard の shift_jis / euc-jp）から作った基底表を、
 // 差分トークン列の文字列にしたもの。形式は scripts/gen-tables.ts の「基底表の同梱データ」を参照。
-// src/tables/install.ts 以外から import しないこと（import すると同梱データがバンドルに入る）。
+// src/tables/index.ts 以外から import しないこと（import すると同梱データがバンドルに入る）。
 `;
   writeFileSync(
     path,

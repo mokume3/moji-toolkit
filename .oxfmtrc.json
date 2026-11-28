@@ -4,8 +4,8 @@
   "singleQuote": true,
   "ignorePatterns": [
     ".claude/**",
-    "src/tables/generated/**",
-    "src/charset/generated/**",
+    "src/_internal/tables/generated/**",
+    "src/_internal/charset/generated/**",
     "scripts/data/**",
     "docs/superpowers/**",
     "pnpm-lock.yaml",

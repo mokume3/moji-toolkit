@@ -1,5 +1,5 @@
 import type { BytesInput, Utf16EncodeOptions } from '../types';
-import { toBytes } from '../internal/bytes';
+import { toBytes } from '../_internal/bytes';
 
 /*
  * UTF-16 どうしのバイト列変換。encoding.js はバイトの組を並べ替えるだけで、文字列を経由しない。

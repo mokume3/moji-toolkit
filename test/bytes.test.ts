@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { createSink, finishSink, pushByte, toBytes, unitsToString } from '../src/internal/bytes';
+import { createSink, finishSink, pushByte, toBytes, unitsToString } from '../src/_internal/bytes';
 
 // Buffer は Node 専用
 test.skipIf(typeof Buffer === 'undefined')('toBytes はオフセット付きビューの範囲だけを読む', () => {

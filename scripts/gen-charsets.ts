@@ -3,16 +3,16 @@
  *
  * 入力: scripts/data/ の JIS0208.TXT / JIS0212.TXT / jisx0213-2004-std.txt、
  *       既存の変換表（src/tables）、python3 の euc_jis_2004 コーデック
- * 出力: src/charset/generated/jis-charsets.ts
+ * 出力: src/_internal/charset/generated/jis-charsets.ts
  */
 import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { packCodePoints } from '../src/charset/pack';
-import { getJis0208Base } from '../src/tables/base';
-import { getJis0212Base } from '../src/tables/base-0212';
-import { jisDecodeTable } from '../src/tables/views';
-import { jis0212DecodeTable } from '../src/tables/views-0212';
+import { packCodePoints } from '../src/_internal/charset/pack';
+import { getJis0208Base } from '../src/_internal/tables/base';
+import { getJis0212Base } from '../src/_internal/tables/base-0212';
+import { jisDecodeTable } from '../src/_internal/tables/views';
+import { jis0212DecodeTable } from '../src/_internal/tables/views-0212';
 
 const read = (name: string): string =>
   readFileSync(fileURLToPath(new URL(`./data/${name}`, import.meta.url)), 'utf8');
@@ -198,7 +198,9 @@ const body = [
   `/** JIS X 0213 の 2 文字の並び。${sequencesSorted.length} 個 */\nexport const JISX0213_SEQUENCES: readonly string[] = [\n${sequencesSorted.map((s) => `  '${s}',`).join('\n')}\n];\n`,
 ].join('\n');
 
-const outPath = fileURLToPath(new URL('../src/charset/generated/jis-charsets.ts', import.meta.url));
+const outPath = fileURLToPath(
+  new URL('../src/_internal/charset/generated/jis-charsets.ts', import.meta.url),
+);
 writeFileSync(outPath, header + '\n' + body);
 console.log(
   `0208 extra ${extra0208Sorted.length}, 0212 extra ${extra0212Sorted.length}, ` +

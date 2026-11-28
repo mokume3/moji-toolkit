@@ -3,7 +3,7 @@ import { isJisx0201 } from '../src/charset/jisx0201';
 import { isJisx0208 } from '../src/charset/jisx0208';
 import { isJisx0212 } from '../src/charset/jisx0212';
 import { isJisx0213 } from '../src/charset/jisx0213';
-import { addToBitset, createBmpBitset, matchesAll } from '../src/charset/bitset';
+import { addToBitset, createBmpBitset, matchesAll } from '../src/_internal/charset/bitset';
 
 /** U+0000〜U+FFFF のうちサロゲートを除く単独の文字で、pred が真になる数 */
 function countBmp(pred: (s: string) => boolean): number {

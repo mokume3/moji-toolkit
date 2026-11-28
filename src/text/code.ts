@@ -1,4 +1,4 @@
-import { assertString, unitsToString } from '../internal/bytes';
+import { assertString, unitsToString } from '../_internal/bytes';
 
 /** 文字コード（UTF-16 コード単位）の配列を文字列にする */
 export function codeToString(code: ArrayLike<number>): string {

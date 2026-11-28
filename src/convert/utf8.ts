@@ -1,6 +1,6 @@
 import type { BytesInput, EncodeOptions, Fallback } from '../types';
-import { pushByte, toBytes, unitsToString, type ByteSink } from '../internal/bytes';
-import type { RawFallback } from '../internal/fallback';
+import { pushByte, toBytes, unitsToString, type ByteSink } from '../_internal/bytes';
+import type { RawFallback } from '../_internal/fallback';
 import { encodeUtf8 } from '../codecs/utf8';
 import { decodeSjis, sjisEncode } from '../codecs/sjis';
 import { decodeEucjp, eucjpEncode } from '../codecs/eucjp';

@@ -1,5 +1,5 @@
 // tables モード: TextDecoder が utf-8 / utf-16le 以外に対応しない環境を再現し、同梱表を登録する
-import { installTables } from '../src/tables/install';
+import { installTables } from '../src/tables';
 
 const RealTextDecoder = globalThis.TextDecoder;
 

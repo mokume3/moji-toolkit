@@ -1,8 +1,8 @@
 import type { BytesInput, EncodeOptions, Fallback } from '../types';
-import { assertString, toBytes, bmpUnitsToString, type ByteSink } from '../internal/bytes';
-import { writeFallback, type RawFallback } from '../internal/fallback';
-import { eucjp0212DecodeTable, eucjpEncodeTable } from '../tables/views-0212';
-import { eucjpDecodeTable } from '../tables/views';
+import { assertString, toBytes, bmpUnitsToString, type ByteSink } from '../_internal/bytes';
+import { writeFallback, type RawFallback } from '../_internal/fallback';
+import { eucjp0212DecodeTable, eucjpEncodeTable } from '../_internal/tables/views-0212';
+import { eucjpDecodeTable } from '../_internal/tables/views';
 
 export function encodeEucjp(str: string, options?: EncodeOptions): Uint8Array {
   assertString(str);

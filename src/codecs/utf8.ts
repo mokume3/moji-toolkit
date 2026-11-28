@@ -1,5 +1,5 @@
 import type { BytesInput } from '../types';
-import { assertString, toBytes, unitsToString } from '../internal/bytes';
+import { assertString, toBytes, unitsToString } from '../_internal/bytes';
 
 /** コードポイントの UTF-8 バイト列（`fallback: 'error'` のメッセージ用） */
 export function utf8BytesOf(cp: number): number[] {

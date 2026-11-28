@@ -1,5 +1,5 @@
 import type { BytesInput, Utf16EncodeOptions } from '../types';
-import { assertString, toBytes, unitsToString } from '../internal/bytes';
+import { assertString, toBytes, unitsToString } from '../_internal/bytes';
 
 function encodeUnits(str: string, le: boolean, bom: boolean): Uint8Array {
   assertString(str);

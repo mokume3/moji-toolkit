@@ -1,4 +1,4 @@
-import { assertString, toBytes } from '../internal/bytes';
+import { assertString, toBytes } from '../_internal/bytes';
 import type { BytesInput } from '../types';
 
 const HEX = '0123456789ABCDEF';

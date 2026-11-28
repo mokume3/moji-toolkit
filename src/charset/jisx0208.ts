@@ -1,8 +1,8 @@
-import { assertString } from '../internal/bytes';
-import { jisDecodeTable } from '../tables/views';
+import { assertString } from '../_internal/bytes';
+import { jisDecodeTable } from '../_internal/tables/views';
 import type { JisCharsetOptions } from '../types';
-import { addToBitset, createBmpBitset, matchesAll } from './bitset';
-import { JISX0208_EXTRA } from './generated/jis-charsets';
+import { addToBitset, createBmpBitset, matchesAll } from '../_internal/charset/bitset';
+import { JISX0208_EXTRA } from '../_internal/charset/generated/jis-charsets';
 
 let cache: Uint8Array | undefined;
 

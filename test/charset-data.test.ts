@@ -4,8 +4,8 @@ import {
   JISX0212_EXTRA,
   JISX0213_ONLY,
   JISX0213_SEQUENCES,
-} from '../src/charset/generated/jis-charsets';
-import { packCodePoints, unpackCodePoints } from '../src/charset/pack';
+} from '../src/_internal/charset/generated/jis-charsets';
+import { packCodePoints, unpackCodePoints } from '../src/_internal/charset/pack';
 
 test('packCodePoints / unpackCodePoints round-trip', () => {
   const cps = [0x20, 0x7e, 0x3000, 0x4e00, 0xfa11, 0x20b9f, 0x2a6b2];

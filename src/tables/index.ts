@@ -1,5 +1,5 @@
-import { setInstalledTables, getInstalledTables } from './registry';
-import { JIS0208_BASE_DATA, JIS0212_BASE_DATA } from './generated/base-data';
+import { setInstalledTables, getInstalledTables } from '../_internal/tables/registry';
+import { JIS0208_BASE_DATA, JIS0212_BASE_DATA } from '../_internal/tables/generated/base-data';
 
 /** 同梱データ（scripts/gen-tables.ts が出力する差分トークン列）を基底表に展開する */
 function decodeBase(data: string, size: number): Uint16Array {

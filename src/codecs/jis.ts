@@ -1,9 +1,9 @@
 import type { BytesInput, EncodeOptions, Fallback } from '../types';
-import { assertString, toBytes, bmpUnitsToString, type ByteSink } from '../internal/bytes';
-import { writeFallback, type RawFallback } from '../internal/fallback';
+import { assertString, toBytes, bmpUnitsToString, type ByteSink } from '../_internal/bytes';
+import { writeFallback, type RawFallback } from '../_internal/fallback';
 import { decodeUtf8 } from './utf8';
-import { jisDecodeTable } from '../tables/views';
-import { jis0212DecodeTable, jisEncodeTable } from '../tables/views-0212';
+import { jisDecodeTable } from '../_internal/tables/views';
+import { jis0212DecodeTable, jisEncodeTable } from '../_internal/tables/views-0212';
 
 export function encodeJis(str: string, options?: EncodeOptions): Uint8Array {
   assertString(str);

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { eucjpDecodeTable, sjisDecodeTable } from '../src/tables/views';
-import { eucjp0212DecodeTable, jis0212DecodeTable } from '../src/tables/views-0212';
+import { eucjpDecodeTable, sjisDecodeTable } from '../src/_internal/tables/views';
+import { eucjp0212DecodeTable, jis0212DecodeTable } from '../src/_internal/tables/views-0212';
 import { allBmpString, oracleDecode, oracleEncode } from './helpers/oracle';
 
 // bmpUnitsToString（UTF-16LE の TextDecoder）は復号結果にサロゲートと U+FEFF が無いことを前提にしている
@@ -40,7 +40,7 @@ describe('TextDecoder が使えなくても長い入力を復号できる', () =
         const expected = oracleDecode(bytes, code);
 
         vi.resetModules();
-        const { installTables } = await import('../src/tables/install');
+        const { installTables } = await import('../src/tables');
         installTables();
         vi.stubGlobal(
           'TextDecoder',

@@ -1,4 +1,4 @@
-import { toBytes } from '../internal/bytes';
+import { toBytes } from '../_internal/bytes';
 import type { BytesInput, DetectedEncoding } from '../types';
 import {
   isAscii,

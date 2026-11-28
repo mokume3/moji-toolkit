@@ -6,8 +6,13 @@ import {
   type EncodeView,
 } from '../scripts/oracle-views';
 import { TableUnavailableError } from '../src/index';
-import { checksum } from '../src/tables/checksum';
-import { eucPointer, pointerToEuc, pointerToSjis, sjisPointer } from '../src/tables/pointer';
+import { checksum } from '../src/_internal/tables/checksum';
+import {
+  eucPointer,
+  pointerToEuc,
+  pointerToSjis,
+  sjisPointer,
+} from '../src/_internal/tables/pointer';
 
 afterEach(() => {
   delete (globalThis as any)[Symbol.for('moji-toolkit.tables.v1')];
@@ -39,8 +44,8 @@ function expectSameTable(actual: Uint16Array, expected: Uint16Array): void {
 
 async function getter(name: string): Promise<() => Uint16Array> {
   const views: Record<string, unknown> = {
-    ...(await import('../src/tables/views')),
-    ...(await import('../src/tables/views-0212')),
+    ...(await import('../src/_internal/tables/views')),
+    ...(await import('../src/_internal/tables/views-0212')),
   };
   return views[name] as () => Uint16Array;
 }
@@ -77,7 +82,7 @@ test.skipIf(typeof window !== 'undefined')(
   'TextDecoder が日本語に対応していないと unsupported エラー',
   async () => {
     stubUnsupportedTextDecoder();
-    const { sjisDecodeTable } = await import('../src/tables/views');
+    const { sjisDecodeTable } = await import('../src/_internal/tables/views');
     expect(() => sjisDecodeTable()).toThrow(
       expect.objectContaining({
         name: 'TableUnavailableError',
@@ -85,7 +90,7 @@ test.skipIf(typeof window !== 'undefined')(
         view: 'sjisDecode',
       }),
     );
-    const { eucjp0212DecodeTable } = await import('../src/tables/views-0212');
+    const { eucjp0212DecodeTable } = await import('../src/_internal/tables/views-0212');
     expect(() => eucjp0212DecodeTable()).toThrow(
       expect.objectContaining({
         name: 'TableUnavailableError',
@@ -122,7 +127,7 @@ test.skipIf(typeof window !== 'undefined')(
         }
       },
     );
-    const { sjisDecodeTable } = await import('../src/tables/views');
+    const { sjisDecodeTable } = await import('../src/_internal/tables/views');
     expect(() => sjisDecodeTable()).toThrow(
       expect.objectContaining({
         name: 'TableUnavailableError',
@@ -134,8 +139,8 @@ test.skipIf(typeof window !== 'undefined')(
 );
 
 test('一括デコードの区切りが揃わないエンジンでは 1 つずつデコードし直して同じ基底表を作る', async () => {
-  const { buildJis0208BaseFromTextDecoder } = await import('../src/tables/base');
-  const { buildJis0212BaseFromTextDecoder } = await import('../src/tables/base-0212');
+  const { buildJis0208BaseFromTextDecoder } = await import('../src/_internal/tables/base');
+  const { buildJis0212BaseFromTextDecoder } = await import('../src/_internal/tables/base-0212');
   const expected0208 = buildJis0208BaseFromTextDecoder()!;
   const expected0212 = buildJis0212BaseFromTextDecoder()!;
   let single = 0;
@@ -159,17 +164,17 @@ test('一括デコードの区切りが揃わないエンジンでは 1 つず�
 test.skipIf(typeof window !== 'undefined')(
   '失敗はキャッシュされず、後から登録した表で成功する',
   async () => {
-    const { buildJis0208BaseFromTextDecoder } = await import('../src/tables/base');
-    const { buildJis0212BaseFromTextDecoder } = await import('../src/tables/base-0212');
+    const { buildJis0208BaseFromTextDecoder } = await import('../src/_internal/tables/base');
+    const { buildJis0212BaseFromTextDecoder } = await import('../src/_internal/tables/base-0212');
     const jis0208 = buildJis0208BaseFromTextDecoder()!;
     const jis0212 = buildJis0212BaseFromTextDecoder()!;
     stubUnsupportedTextDecoder();
-    const { sjisDecodeTable } = await import('../src/tables/views');
-    const { eucjpEncodeTable } = await import('../src/tables/views-0212');
+    const { sjisDecodeTable } = await import('../src/_internal/tables/views');
+    const { eucjpEncodeTable } = await import('../src/_internal/tables/views-0212');
     expect(() => sjisDecodeTable()).toThrow(expect.objectContaining({ reason: 'unsupported' }));
     expect(() => eucjpEncodeTable()).toThrow(expect.objectContaining({ reason: 'unsupported' }));
 
-    const { setInstalledTables } = await import('../src/tables/registry');
+    const { setInstalledTables } = await import('../src/_internal/tables/registry');
     setInstalledTables({ jis0208, jis0212 });
     expectSameTable(sjisDecodeTable(), oracle('sjisDecode'));
     expectSameTable(eucjpEncodeTable(), oracle('eucjpEncode'));
@@ -206,12 +211,13 @@ test('2 回目以降は同じインスタンスを返す', async () => {
 test('登録先は globalThis の Symbol.for("moji-toolkit.tables.v1") で、登録済みの基底表が優先される', async () => {
   const jis0208 = new Uint16Array(11280);
   const jis0212 = new Uint16Array(8836);
-  const { setInstalledTables, getInstalledTables } = await import('../src/tables/registry');
+  const { setInstalledTables, getInstalledTables } =
+    await import('../src/_internal/tables/registry');
   expect(getInstalledTables()).toBeUndefined();
   setInstalledTables({ jis0208, jis0212 });
   expect((globalThis as any)[Symbol.for('moji-toolkit.tables.v1')]).toEqual({ jis0208, jis0212 });
-  const { getJis0208Base } = await import('../src/tables/base');
-  const { getJis0212Base } = await import('../src/tables/base-0212');
+  const { getJis0208Base } = await import('../src/_internal/tables/base');
+  const { getJis0212Base } = await import('../src/_internal/tables/base-0212');
   expect(getJis0208Base()).toBe(jis0208);
   expect(getJis0212Base()).toBe(jis0212);
 });
@@ -246,7 +252,7 @@ test('ポインタの計算は SJIS / EUC-JP の全 2 バイトで往復する',
 });
 
 test('deriveEncode は小さいポインタを優先し、既存の値を上書きしない', async () => {
-  const { deriveEncode } = await import('../src/tables/base');
+  const { deriveEncode } = await import('../src/_internal/tables/base');
   const into = new Uint16Array(65536);
   into[0x3000] = 7;
   deriveEncode(Uint16Array.from([0, 0x4e00, 0x4e01, 0x4e00, 0x3000]), 0x4000, into);
@@ -254,7 +260,7 @@ test('deriveEncode は小さいポインタを優先し、既存の値を上書�
 });
 
 test('deriveEncode は pointerOffset を足した絶対ポインタを入れる', async () => {
-  const { deriveEncode } = await import('../src/tables/base');
+  const { deriveEncode } = await import('../src/_internal/tables/base');
   const into = new Uint16Array(65536);
   const decode = Uint16Array.from([0x4e00, 0, 0x4e01]);
   deriveEncode(decode.subarray(2), 0, into, 2);
@@ -264,7 +270,7 @@ test('deriveEncode は pointerOffset を足した絶対ポインタを入れる'
 });
 
 test('EUC-JP のエンコード導出は 0208 の 1〜88 区 → 0212 → 0208 の 89〜94 区の順', async () => {
-  const { deriveEucjpEncode } = await import('../src/tables/base-0212');
+  const { deriveEucjpEncode } = await import('../src/_internal/tables/base-0212');
   const d0208 = new Uint16Array(8836);
   const d0212 = new Uint16Array(8836);
   d0208[8271] = 0x4e00; // 88 区の最後

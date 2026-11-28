@@ -284,7 +284,7 @@ describe('表の遅延生成', () => {
     '0212 のデコード表は 0x8F / ESC $ ( D に出会うまで取得しない',
     async () => {
       vi.resetModules();
-      const views0212 = await import('../src/tables/views-0212');
+      const views0212 = await import('../src/_internal/tables/views-0212');
       const spy = vi.spyOn(views0212, 'eucjp0212DecodeTable');
       const spyJis = vi.spyOn(views0212, 'jis0212DecodeTable');
       const euc = await import('../src/codecs/eucjp');

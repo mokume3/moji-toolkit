@@ -1,4 +1,4 @@
-import { assertString } from '../internal/bytes';
+import { assertString } from '../_internal/bytes';
 
 /** JIS X 0201 のローマ字（U+0020〜U+007E と ¥・‾）と片仮名（U+FF61〜U+FF9F）だけか */
 export function isJisx0201(str: string): boolean {

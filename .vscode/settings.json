@@ -32,7 +32,7 @@
   "search.exclude": {
     "**/dist": true,
     "**/pnpm-lock.yaml": true,
-    "src/tables/generated/**": true
+    "src/_internal/tables/generated/**": true
   },
   "npm.packageManager": "pnpm",
   "workbench.colorCustomizations": {

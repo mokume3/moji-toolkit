@@ -1,9 +1,9 @@
-import { assertString } from '../internal/bytes';
+import { assertString } from '../_internal/bytes';
 import type { JisCharsetOptions } from '../types';
-import { addToBitset, matchesAll } from './bitset';
-import { JISX0213_ONLY, JISX0213_SEQUENCES } from './generated/jis-charsets';
+import { addToBitset, matchesAll } from '../_internal/charset/bitset';
+import { JISX0213_ONLY, JISX0213_SEQUENCES } from '../_internal/charset/generated/jis-charsets';
 import { jisx0208Bitset } from './jisx0208';
-import { unpackCodePoints } from './pack';
+import { unpackCodePoints } from '../_internal/charset/pack';
 
 interface Jisx0213Sets {
   bits: Uint8Array;

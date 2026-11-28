@@ -1,5 +1,5 @@
 import type { BytesInput } from '../types';
-import { toBytes } from '../internal/bytes';
+import { toBytes } from '../_internal/bytes';
 
 const FALLBACK_CHARACTER = 63; // '?'
 

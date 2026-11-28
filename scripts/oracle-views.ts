@@ -3,7 +3,12 @@
  * 生成スクリプトとテストで共用する。
  */
 import E from 'encoding-japanese';
-import { eucPointer, pointerToEuc, pointerToSjis, sjisPointer } from '../src/tables/pointer';
+import {
+  eucPointer,
+  pointerToEuc,
+  pointerToSjis,
+  sjisPointer,
+} from '../src/_internal/tables/pointer';
 
 export type DecodeView =
   | 'sjisDecode'

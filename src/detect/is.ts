@@ -1,4 +1,4 @@
-import { toBytes } from '../internal/bytes';
+import { toBytes } from '../_internal/bytes';
 import type { BytesInput } from '../types';
 
 // encoding.js の encoding-detect.js の移植。入力は常にバイト列なので 0xFF 超の判定は不要。

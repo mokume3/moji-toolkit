@@ -27,7 +27,7 @@ describe('ツリーシェイキング', () => {
     async (name) => {
       const { inputs } = await bundle(name);
       expect(inputs.some((f) => f.includes('0212'))).toBe(false);
-      expect(inputs).not.toContain('src/tables/generated/base-data.ts');
+      expect(inputs).not.toContain('src/_internal/tables/generated/base-data.ts');
     },
   );
 
@@ -35,7 +35,7 @@ describe('ツリーシェイキング', () => {
     '%s は変換表を一切含まない',
     async (name) => {
       const { inputs } = await bundle(name);
-      expect(inputs.some((f) => f.startsWith('src/tables/'))).toBe(false);
+      expect(inputs.some((f) => f.startsWith('src/_internal/tables/'))).toBe(false);
     },
   );
 
@@ -60,15 +60,15 @@ describe('ツリーシェイキング', () => {
 
   test('isJisx0201 だけを使うと変換表も判定用のデータも入らない', async () => {
     const { inputs } = await bundle('isJisx0201');
-    expect(inputs.some((f) => f.startsWith('src/tables/'))).toBe(false);
-    expect(inputs).not.toContain('src/charset/generated/jis-charsets.ts');
+    expect(inputs.some((f) => f.startsWith('src/_internal/tables/'))).toBe(false);
+    expect(inputs).not.toContain('src/_internal/charset/generated/jis-charsets.ts');
     expect(inputs).not.toContain('src/charset/jisx0208.ts');
   });
 
   test('isJisx0208 だけを使うと 0213 のデータと変換関数の本体は入らない', async () => {
     const { inputs, text } = await bundle('isJisx0208', false);
     expect(inputs).not.toContain('src/charset/jisx0213.ts');
-    expect(inputs).not.toContain('src/charset/pack.ts');
+    expect(inputs).not.toContain('src/_internal/charset/pack.ts');
     expect(inputs.some((f) => f.includes('0212'))).toBe(false);
     expect(text).not.toMatch(/JISX0213_ONLY|unpackCodePoints/);
     expect(text).not.toMatch(/function (encodeSjis|decodeSjis|encodeEucjp|decodeEucjp)\(/);

@@ -33,7 +33,7 @@ export default defineConfig({
         test: {
           name: 'node',
           environment: 'node',
-          include: ['test/**/*.test.ts'],
+          include: ['test/**/*.test.ts', 'src/**/*.spec.ts'],
           exclude: ['test/tables-mode.test.ts'],
           // ベンチマークはビルド成果物（dist）を測る。Vite のモジュールランナーを通すとエクスポート参照の
           // オーバーヘッドで実利用より遅く出るため、dist は外部モジュールとして直接 import させる
@@ -44,7 +44,7 @@ export default defineConfig({
         test: {
           name: 'tables',
           environment: 'node',
-          include: ['test/**/*.test.ts'],
+          include: ['test/**/*.test.ts', 'src/**/*.spec.ts'],
           exclude: ['test/tables.test.ts', 'test/install.test.ts'],
           setupFiles: ['test/setup-tables-mode.ts'],
         },
@@ -52,7 +52,7 @@ export default defineConfig({
       {
         test: {
           name: 'browser',
-          include: ['test/**/*.test.ts'],
+          include: ['test/**/*.test.ts', 'src/**/*.spec.ts'],
           exclude: nodeOnly,
           testTimeout: 120_000,
           hookTimeout: 120_000,

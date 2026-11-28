@@ -65,8 +65,8 @@ export {
   utf16beToUtf16,
   utf16leToUtf16,
 } from './convert/utf16';
-export { TableUnavailableError } from './tables/errors';
-export type { TableUnavailableReason } from './tables/errors';
+export { TableUnavailableError } from './_internal/tables/errors';
+export type { TableUnavailableReason } from './_internal/tables/errors';
 export { encodeSjis, decodeSjis } from './codecs/sjis';
 export { encodeEucjp, decodeEucjp } from './codecs/eucjp';
 export { encodeJis, decodeJis } from './codecs/jis';

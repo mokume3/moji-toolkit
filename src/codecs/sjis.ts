@@ -1,8 +1,14 @@
 import type { BytesInput, EncodeOptions, Fallback } from '../types';
-import { assertString, createSink, finishSink, toBytes, bmpUnitsToString } from '../internal/bytes';
-import { writeFallback, type RawFallback } from '../internal/fallback';
-import { pointerToSjis } from '../tables/pointer';
-import { sjisDecodeTable, sjisEncodeTable } from '../tables/views';
+import {
+  assertString,
+  createSink,
+  finishSink,
+  toBytes,
+  bmpUnitsToString,
+} from '../_internal/bytes';
+import { writeFallback, type RawFallback } from '../_internal/fallback';
+import { pointerToSjis } from '../_internal/tables/pointer';
+import { sjisDecodeTable, sjisEncodeTable } from '../_internal/tables/views';
 
 export function encodeSjis(str: string, options?: EncodeOptions): Uint8Array {
   assertString(str);
