@@ -8,6 +8,7 @@ export type {
 } from './types';
 export * from './text/index';
 export * from './kana/index';
+export * from './charset/index';
 export { encodeUtf8, decodeUtf8 } from './codecs/utf8';
 export {
   encodeUtf16,
@@ -59,7 +60,3 @@ export type { TableUnavailableReason } from './_internal/tables/errors';
 export { encodeSjis, decodeSjis } from './codecs/sjis';
 export { encodeEucjp, decodeEucjp } from './codecs/eucjp';
 export { encodeJis, decodeJis } from './codecs/jis';
-export { isJisx0201 } from './charset/jisx0201';
-export { isJisx0208 } from './charset/jisx0208';
-export { isJisx0212 } from './charset/jisx0212';
-export { isJisx0213 } from './charset/jisx0213';

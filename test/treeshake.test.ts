@@ -62,12 +62,13 @@ describe('ツリーシェイキング', () => {
     const { inputs } = await bundle('isJisx0201');
     expect(inputs.some((f) => /^src\/(_internal\/)?tables\//.test(f))).toBe(false);
     expect(inputs).not.toContain('src/_internal/charset/generated/jis-charsets.ts');
-    expect(inputs).not.toContain('src/charset/jisx0208.ts');
+    expect(inputs).not.toContain('src/charset/isJisx0208.ts');
+    expect(inputs).not.toContain('src/_internal/charset/jisx0208.ts');
   });
 
   test('isJisx0208 だけを使うと 0213 のデータと変換関数の本体は入らない', async () => {
     const { inputs, text } = await bundle('isJisx0208', false);
-    expect(inputs).not.toContain('src/charset/jisx0213.ts');
+    expect(inputs).not.toContain('src/charset/isJisx0213.ts');
     expect(inputs).not.toContain('src/_internal/charset/pack.ts');
     expect(inputs.some((f) => f.includes('0212'))).toBe(false);
     expect(text).not.toMatch(/JISX0213_ONLY|unpackCodePoints/);

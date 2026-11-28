@@ -5,6 +5,7 @@ import {
   JISX0213_ONLY,
   JISX0213_SEQUENCES,
 } from '../src/_internal/charset/generated/jis-charsets';
+import { addToBitset, createBmpBitset, matchesAll } from '../src/_internal/charset/bitset';
 import { packCodePoints, unpackCodePoints } from '../src/_internal/charset/pack';
 
 test('packCodePoints / unpackCodePoints round-trip', () => {
@@ -34,4 +35,34 @@ test('0208 / 0212 extra forms', () => {
   ]);
   expect(JISX0208_EXTRA.filter((c) => c < 0x80)).toHaveLength(90);
   expect(JISX0212_EXTRA).toEqual([0xff5e]);
+});
+
+test('matchesAll with extra (astral and sequences)', () => {
+  const bits = createBmpBitset();
+  addToBitset(bits, 0x3042);
+  addToBitset(bits, 0x3099);
+  const extra = { astral: new Set([0x20b9f]), sequences: new Set(['か゚']) };
+  expect(matchesAll('あ𠮟', bits, false, extra)).toBe(true);
+  expect(matchesAll('あ𠮟', bits, false)).toBe(false);
+  expect(matchesAll('か゚あ', bits, false, extra)).toBe(true);
+  expect(matchesAll('か', bits, false, extra)).toBe(false);
+  expect(matchesAll('\uD842', bits, false, extra)).toBe(false);
+  expect(matchesAll('\uD842あ', bits, false, extra)).toBe(false);
+});
+
+test('sequence lookup only for the five combining second units', () => {
+  const bits = createBmpBitset();
+  for (const c of [0x3042, 0x304b, 0x309a, 0x300, 0x301, 0x2e5, 0x2e9, 0x61]) addToBitset(bits, c);
+  const sequences = new Set(['か゚', 'a\u0300', '\u02e5\u02e9']);
+  // 2 単位目が 5 種類のどれかで、並びに入っているもの
+  expect(matchesAll('か゚a\u0300\u02e5\u02e9', bits, true, { sequences })).toBe(true);
+  // 2 単位目は 5 種類のひとつだが、並びに入っていない（ビットも立っていなければ false）
+  const bare = createBmpBitset();
+  addToBitset(bare, 0x3042);
+  expect(matchesAll('あ\u309a', bare, false, { sequences })).toBe(false);
+  // 2 単位目が 5 種類以外の組は並びとして扱わず、1 単位ずつ調べる
+  // （並びとして調べていれば true になる組を使い、調べていないことを確かめる）
+  const onlyKa = createBmpBitset();
+  addToBitset(onlyKa, 0x304b);
+  expect(matchesAll('かあ', onlyKa, false, { sequences: new Set(['かあ']) })).toBe(false);
 });
