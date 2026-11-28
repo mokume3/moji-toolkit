@@ -104,7 +104,8 @@ describe.each([
     }
   });
 
-  test('2・3 バイトの列のすべてと 4 バイトの列の代表で一致', () => {
+  // CI では 2.3〜4.7 秒かかり、既定の 5 秒の制限に近いので、長めに取る
+  test('2・3 バイトの列のすべてと 4 バイトの列の代表で一致', { timeout: 30_000 }, () => {
     for (const b of [allTwoByteSequences(), allThreeByteSequences(), sampledFourByteSequences()]) {
       for (const fallback of [undefined, 'html-entity', 'html-entity-hex', 'ignore'] as const) {
         expectSameBytes(f(b, { fallback }), oracle(b, 'UTF8', to, { fallback }));
