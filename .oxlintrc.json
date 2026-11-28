@@ -26,6 +26,7 @@
             "assertFunctionNames": [
               "expect",
               "expectSameBytes",
+              "expectSameEncode",
               "expectSameResult",
               "expectSameTable"
             ]

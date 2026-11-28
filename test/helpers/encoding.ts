@@ -1,5 +1,13 @@
-import { vi } from 'vitest';
-import { E, allBmpString, randomByteArrays, type OracleTo } from './oracle';
+import { describe, expect, test, vi } from 'vitest';
+import type { EncodeOptions } from '../../src/types';
+import {
+  E,
+  allBmpString,
+  bytesMismatch,
+  oracleEncode,
+  randomByteArrays,
+  type OracleTo,
+} from './oracle';
 
 export const fallbacks = [undefined, 'html-entity', 'html-entity-hex', 'ignore'] as const;
 
@@ -71,4 +79,77 @@ export function stubTextDecoderToThrow(): void {
       }
     },
   );
+}
+
+/**
+ * EUC-JP と JIS の encode に共通の、encoding.js との一致の検査を登録する。
+ * 2 つは対応する文字（JIS X 0208・0212・半角カナ）が同じで、違うのはバイト列の形だけなので、同じ入力で確かめる
+ */
+export function describeJisFamilyEncode(
+  to: 'EUCJP' | 'JIS',
+  encode: (str: string, options?: EncodeOptions) => Uint8Array,
+  decode: (bytes: Uint8Array) => string,
+): void {
+  const expectSameEncode = (s: string, fallback?: EncodeOptions['fallback']) =>
+    expect(bytesMismatch(encode(s, { fallback }), oracleEncode(s, to, { fallback }))).toBeNull();
+
+  describe(`${to} encode（encoding.js との一致）`, () => {
+    test.each(fallbacks)('全 BMP + 絵文字 + 単独サロゲートで一致（fallback: %s）', (fb) => {
+      expectSameEncode(allBmpString() + '🍣a🍺🀀x\uD800', fb);
+    });
+
+    test('1 文字ずつ（エスケープの出入りを含む）一致', () => {
+      // 文字ごとに独立して変換することで、モード切替の前後関係に依存しない差異も検出する
+      for (let c = 0; c <= 0xffff; c++) {
+        if (c >= 0xd800 && c <= 0xdfff) continue;
+        const s = 'a' + String.fromCharCode(c) + 'b';
+        expect(bytesMismatch(encode(s), oracleEncode(s, to))).toBeNull();
+      }
+    });
+
+    test('単独サロゲート（下位・末尾の上位）も一致', () => {
+      for (const s of ['\uDC00', 'a\uD83C', '\uD83Cb', '\uDC00\uD800', '\uD83C🍣', 'あ\uD800あ'])
+        for (const fb of fallbacks) expectSameEncode(s, fb);
+    });
+
+    test('モードが異なる文字の混在（0208・0212・半角カナ・ASCII・未対応）', () => {
+      for (const fb of fallbacks) expectSameEncode('あｱ丂ｲa漢字ﾝé🍣Āｱ', fb);
+    });
+
+    test('fallback: error は encoding.js と同じメッセージで投げる', () => {
+      for (const s of ['a🍣', 'a\uD800', '\u0378', 'あ\u0378']) {
+        expect(() => encode(s, { fallback: 'error' })).toThrow(oracleErrorMessage(s, to));
+      }
+    });
+
+    test('1MB 級の入力でも正しく往復する', () => {
+      const s = 'あいう漢字ｶﾅ丂ABC'.repeat(70_000);
+      const bytes = encode(s);
+      expect(bytesMismatch(bytes, oracleEncode(s, to))).toBeNull();
+      expect(decode(bytes)).toBe(s);
+    });
+
+    test('空文字列', () => {
+      expect(encode('').length).toBe(0);
+    });
+
+    test('html-entity で 10 万件の未対応文字を正しく変換する', () => {
+      const s = '🍣Ā'.repeat(50_000);
+      for (const fb of ['html-entity', 'html-entity-hex'] as const) expectSameEncode(s, fb);
+    });
+
+    test.skipIf(typeof window !== 'undefined')(
+      '処理時間が入力に対して線形（4 倍の入力で 10 倍未満、最小値で比較）',
+      () => {
+        const small = '🍣Ā'.repeat(10_000);
+        const large = '🍣Ā'.repeat(40_000);
+        const t1 = Math.max(
+          bestTime(() => encode(small, { fallback: 'html-entity' })),
+          0.05,
+        );
+        const t2 = bestTime(() => encode(large, { fallback: 'html-entity' }));
+        expect(t2).toBeLessThan(t1 * 10);
+      },
+    );
+  });
 }
