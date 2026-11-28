@@ -29,6 +29,15 @@ describe.each(Object.entries(unavailable))('TextDecoder が%s', (_, stub) => {
     expect(decodeUtf8(bytes)).toBe(oracleDecode(bytes, 'UTF8'));
   });
 
+  test('detect', async () => {
+    vi.stubGlobal('TextDecoder', stub);
+    const { detect } = await import('../src/detect/detect');
+    const withEsc = Uint8Array.from([...bytes, 0x1b, ...bytes]);
+    expect(detect(bytes)).toBe('UTF8');
+    expect(detect(bytes, ['UTF8'])).toBe('UTF8');
+    expect(detect(withEsc, ['UTF8'])).toBe(false);
+  });
+
   test('utf8ToSjis（変換表は同梱表から作る）', async () => {
     const { installTables } = await import('../src/tables');
     installTables();

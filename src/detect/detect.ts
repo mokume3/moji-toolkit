@@ -1,7 +1,9 @@
 import { toBytes } from '../_internal/bytes';
 import {
+  CLASS_BINARY,
+  CLASS_ESC,
   scanAscii,
-  scanBinary,
+  scanClasses,
   scanEucjp,
   scanJis,
   scanSjis,
@@ -11,6 +13,7 @@ import {
   scanUtf32,
   scanUtf8,
 } from '../_internal/detect';
+import { decodeValidUtf8 } from '../_internal/utf8-native';
 import type { BytesInput, DetectedEncoding } from '../types';
 
 const DEFAULT_ORDER: readonly DetectedEncoding[] = [
@@ -24,25 +27,43 @@ const DEFAULT_ORDER: readonly DetectedEncoding[] = [
   'SJIS',
 ];
 
-// 空入力は呼び出し元で除いてあるので、走査関数を直接呼ぶ
-function test(name: DetectedEncoding, d: Uint8Array): boolean {
+/**
+ * 1 回の detect の中で、走査の結果を使い回すための入れ物。classes は scanClasses の結果（未計算なら -1）
+ */
+interface DetectState {
+  d: Uint8Array;
+  classes: number;
+}
+
+function classesOf(s: DetectState): number {
+  if (s.classes < 0) s.classes = scanClasses(s.d);
+  return s.classes;
+}
+
+// 空入力は呼び出し元で除いてあるので、走査関数を直接呼ぶ。
+// UTF32・UTF16・BINARY は全体の走査を scanClasses の 1 回にまとめる（0x00 がなければ UTF16・UTF32 は BOM だけ見ればよい）
+function test(name: DetectedEncoding, s: DetectState): boolean {
+  const d = s.d;
   switch (name) {
     case 'UTF32':
-      return scanUtf32(d);
+      return scanUtf32(d, (classesOf(s) & CLASS_BINARY) !== 0);
     case 'UTF16':
-      return scanUtf16(d);
+      return scanUtf16(d, (classesOf(s) & CLASS_BINARY) !== 0);
     case 'UTF16BE':
-      return scanUtf16be(d);
+      return scanUtf16be(d, (classesOf(s) & CLASS_BINARY) !== 0);
     case 'UTF16LE':
-      return scanUtf16le(d);
+      return scanUtf16le(d, (classesOf(s) & CLASS_BINARY) !== 0);
     case 'BINARY':
-      return scanBinary(d);
+      return (classesOf(s) & CLASS_BINARY) !== 0;
     case 'ASCII':
       return scanAscii(d);
     case 'JIS':
       return scanJis(d);
     case 'UTF8':
-      return scanUtf8(d);
+      // scanUtf8 は、正しい UTF-8 で ESC（0x1b）を含まないときに真になる。組み込みの TextDecoder で読めれば、
+      // 残りは ESC の有無だけ。読めなければ（不正な列・短い入力・TextDecoder が使えない）自前の走査で決める。
+      // SJIS などの入力では、どちらも最初の不正なバイトで止まるので遅くならない
+      return decodeValidUtf8(d) === null ? scanUtf8(d) : (classesOf(s) & CLASS_ESC) === 0;
     case 'EUCJP':
       return scanEucjp(d);
     case 'SJIS':
@@ -84,8 +105,9 @@ export function detect(
   }
   const data = toBytes(bytes);
   if (data.length === 0) return false;
+  const state: DetectState = { d: data, classes: -1 };
   for (let i = 0; i < candidates.length; i++) {
-    if (test(candidates[i], data)) return candidates[i];
+    if (test(candidates[i], state)) return candidates[i];
   }
   return false;
 }

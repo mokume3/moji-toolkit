@@ -2,6 +2,32 @@
 // 空入力の扱いは呼び出し側（isXxx / detect）で行う。ここの走査関数は 1 バイト以上の入力を前提にする。
 // isXxx と detect の両方が使うので _internal に置く（ツリーシェイキングのため関数宣言のままにする）。
 
+/** scanClasses の結果で、BINARY のバイト（0x00〜0x07・0xff）があることを表すビット。0x00 もこれに含まれる */
+export const CLASS_BINARY = 1;
+/** scanClasses の結果で、ESC（0x1b）があることを表すビット */
+export const CLASS_ESC = 2;
+
+let classTable: Uint8Array | undefined;
+
+/**
+ * 全体を 1 回だけ走査し、BINARY のバイトと ESC の有無をビットで返す。detect が UTF32・UTF16・BINARY・UTF8 の
+ * 判定で使い回す。0x00 は BINARY のバイトなので、CLASS_BINARY が立たなければ 0x00 もない（UTF16・UTF32 は BOM だけ見ればよい）。
+ * 分岐を重ねるより、表を引いて OR を取るほうが速い
+ */
+export function scanClasses(d: Uint8Array): number {
+  if (classTable === undefined) {
+    const t = new Uint8Array(256);
+    for (let b = 0; b <= 0x07; b++) t[b] = CLASS_BINARY;
+    t[0xff] = CLASS_BINARY;
+    t[0x1b] = CLASS_ESC;
+    classTable = t;
+  }
+  const t = classTable;
+  let f = 0;
+  for (let i = 0; i < d.length; i++) f |= t[d[i]];
+  return f;
+}
+
 export function scanBinary(d: Uint8Array): boolean {
   for (let i = 0; i < d.length; i++) {
     const c = d[i];
@@ -114,11 +140,14 @@ function firstZero(d: Uint8Array): number {
   return -1;
 }
 
-export function scanUtf16(d: Uint8Array): boolean {
+// 以下の UTF16 / UTF32 の走査は、mayHaveZero が偽なら BOM だけを見る（detect が scanClasses の結果から 0x00 がないとわかったとき）
+
+export function scanUtf16(d: Uint8Array, mayHaveZero = true): boolean {
   if (d.length < 2) return false;
   const b1 = d[0];
   const b2 = d[1];
   if ((b1 === 0xff && b2 === 0xfe) || (b1 === 0xfe && b2 === 0xff)) return true;
+  if (!mayHaveZero) return false;
   const pos = firstZero(d);
   if (pos < 0) return false;
   const next = d[pos + 1]; // BE
@@ -127,21 +156,23 @@ export function scanUtf16(d: Uint8Array): boolean {
   return prev !== undefined && prev > 0 && prev < 0x80;
 }
 
-export function scanUtf16be(d: Uint8Array): boolean {
+export function scanUtf16be(d: Uint8Array, mayHaveZero = true): boolean {
   if (d.length < 2) return false;
   if (d[0] === 0xfe && d[1] === 0xff) return true;
+  if (!mayHaveZero) return false;
   const pos = firstZero(d);
   return pos >= 0 && pos % 2 === 0;
 }
 
-export function scanUtf16le(d: Uint8Array): boolean {
+export function scanUtf16le(d: Uint8Array, mayHaveZero = true): boolean {
   if (d.length < 2) return false;
   if (d[0] === 0xff && d[1] === 0xfe) return true;
+  if (!mayHaveZero) return false;
   const pos = firstZero(d);
   return pos >= 0 && pos % 2 !== 0;
 }
 
-export function scanUtf32(d: Uint8Array): boolean {
+export function scanUtf32(d: Uint8Array, mayHaveZero = true): boolean {
   const len = d.length;
   if (len < 4) return false;
   const b1 = d[0];
@@ -150,6 +181,7 @@ export function scanUtf32(d: Uint8Array): boolean {
   const b4 = d[3];
   if (b1 === 0 && b2 === 0 && b3 === 0xfe && b4 === 0xff) return true;
   if (b1 === 0xff && b2 === 0xfe && b3 === 0 && b4 === 0) return true;
+  if (!mayHaveZero) return false;
   let pos = -1;
   for (let i = 0; i < len; i++) {
     if (d[i] === 0 && d[i + 1] === 0 && d[i + 2] === 0) {
