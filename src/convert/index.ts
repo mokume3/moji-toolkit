@@ -16,4 +16,4 @@ export { utf16beToUtf16le } from './utf16beToUtf16le';
 export { utf16leToUtf16be } from './utf16leToUtf16be';
 export { utf16beToUtf16 } from './utf16beToUtf16';
 export { utf16leToUtf16 } from './utf16leToUtf16';
-export type { BytesInput, EncodeOptions, Utf16EncodeOptions } from '../types';
+export type { BytesInput, EncodeOptions, Fallback, Utf16EncodeOptions } from '../types';

@@ -2,7 +2,7 @@
  * JIS 文字集合の判定データを生成する（pnpm gen:charsets）。
  *
  * 入力: scripts/data/ の JIS0208.TXT / JIS0212.TXT / jisx0213-2004-std.txt、
- *       既存の変換表（src/tables）、python3 の euc_jis_2004 コーデック
+ *       既存の変換表（src/_internal/tables）、python3 の euc_jis_2004 コーデック
  * 出力: src/_internal/charset/generated/jis-charsets.ts
  */
 import { spawnSync } from 'node:child_process';
@@ -180,7 +180,7 @@ function renderNumbers(name: string, doc: string, nums: number[]): string {
 const header = `// 生成物・手で編集しない（scripts/gen-charsets.ts を pnpm gen:charsets で実行して再生成する）
 //
 // 出どころ: x0213.org の jisx0213-2004-std.txt を正とし、python の euc_jis_2004 の形も合わせた。
-// あわせて Unicode の JIS0208.TXT / JIS0212.TXT と、既存の変換表（src/tables）を使っている。
+// あわせて Unicode の JIS0208.TXT / JIS0212.TXT と、既存の変換表（src/_internal/tables）を使っている。
 // 入力の対応表は scripts/data/ にある（利用条件はそれぞれのファイルのヘッダーを参照）。
 `;
 const body = [

@@ -9,7 +9,7 @@ import { jisEncode } from '../_internal/jis';
  * 丸ごと 1 つの「表せない文字」として `fallback` に従って扱う。
  *
  * @param bytes - UTF-8 のバイト列（`Uint8Array`・`number[]`・`ArrayBuffer`）
- * @param options - `fallback`: JIS（ISO-2022-JP） に表せない文字の扱い（`'html-entity'`・`'html-entity-hex'`・`'ignore'`・`'error'`）
+ * @param options - `fallback`: JIS（ISO-2022-JP）に表せない文字の扱い（`'html-entity'`・`'html-entity-hex'`・`'ignore'`・`'error'`）
  * @returns JIS（ISO-2022-JP）のバイト列（新しい `Uint8Array`）
  * @throws {TypeError} `bytes` がバイト列として扱えないとき
  * @throws {Error} `fallback: 'error'` で表にない文字があったとき

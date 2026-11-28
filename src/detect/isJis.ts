@@ -9,6 +9,7 @@ import type { BytesInput } from '../types';
  *
  * @param bytes - 調べるバイト列（Uint8Array・ArrayBuffer・数値配列）
  * @returns 当てはまれば true
+ * @throws {TypeError} `bytes` がバイト列として扱えないとき
  *
  * @example
  * isJis(new Uint8Array([0x1b, 0x24, 0x42, 0x24, 0x22, 0x1b, 0x28, 0x42])); // true

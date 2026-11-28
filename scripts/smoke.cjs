@@ -4,15 +4,19 @@ const { spawnSync } = require('node:child_process');
 const E = require('encoding-japanese');
 const all = require('moji-toolkit');
 const { isJisx0208 } = require('moji-toolkit/charset');
+const { isJisx0208: isJisx0208Direct } = require('moji-toolkit/charset/isJisx0208');
 const { sjisToUtf8 } = require('moji-toolkit/convert');
+const { sjisToUtf8: sjisToUtf8Direct } = require('moji-toolkit/convert/sjisToUtf8');
 const { isSjis } = require('moji-toolkit/detect');
 const { detect } = require('moji-toolkit/detect/detect');
 const { decodeJis, encodeEucjp } = require('moji-toolkit/encoding');
 const { decodeSjis } = require('moji-toolkit/encoding/decodeSjis');
 const { encodeSjis } = require('moji-toolkit/encoding/encodeSjis');
 const { toHiraganaCase } = require('moji-toolkit/kana');
+const { toHiraganaCase: toHiraganaCaseDirect } = require('moji-toolkit/kana/toHiraganaCase');
 const { installTables } = require('moji-toolkit/tables');
 const { base64Encode } = require('moji-toolkit/text');
+const { base64Encode: base64EncodeDirect } = require('moji-toolkit/text/base64Encode');
 
 const sample = 'Abc 漢字かなカナｶﾅ丂123';
 const fail = (m) => {
@@ -64,6 +68,14 @@ if (process.argv[2] === '--without-decoder') {
 } else {
   // 全部入りと関数ごとの入口は、同じ 1 つのファイルを指す
   if (all.encodeSjis !== encodeSjis) fail('encodeSjis is not the same function');
+  // 関数ごとの入口は、分類の入口と同じ関数を指す
+  for (const [name, direct, viaCategory] of [
+    ['sjisToUtf8', sjisToUtf8Direct, sjisToUtf8],
+    ['isJisx0208', isJisx0208Direct, isJisx0208],
+    ['toHiraganaCase', toHiraganaCaseDirect, toHiraganaCase],
+    ['base64Encode', base64EncodeDirect, base64Encode],
+  ])
+    if (direct !== viaCategory) fail(`${name} per-function entry is not the same function`);
   check('before installTables');
   installTables();
   check('after installTables');

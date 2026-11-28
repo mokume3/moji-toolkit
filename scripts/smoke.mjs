@@ -5,15 +5,19 @@ import { fileURLToPath } from 'node:url';
 import E from 'encoding-japanese';
 import * as all from 'moji-toolkit';
 import { isJisx0208 } from 'moji-toolkit/charset';
+import { isJisx0208 as isJisx0208Direct } from 'moji-toolkit/charset/isJisx0208';
 import { sjisToUtf8 } from 'moji-toolkit/convert';
+import { sjisToUtf8 as sjisToUtf8Direct } from 'moji-toolkit/convert/sjisToUtf8';
 import { isSjis } from 'moji-toolkit/detect';
 import { detect } from 'moji-toolkit/detect/detect';
 import { decodeJis, encodeEucjp } from 'moji-toolkit/encoding';
 import { decodeSjis } from 'moji-toolkit/encoding/decodeSjis';
 import { encodeSjis } from 'moji-toolkit/encoding/encodeSjis';
 import { toHiraganaCase } from 'moji-toolkit/kana';
+import { toHiraganaCase as toHiraganaCaseDirect } from 'moji-toolkit/kana/toHiraganaCase';
 import { installTables } from 'moji-toolkit/tables';
 import { base64Encode } from 'moji-toolkit/text';
+import { base64Encode as base64EncodeDirect } from 'moji-toolkit/text/base64Encode';
 
 const sample = 'Abc 漢字かなカナｶﾅ丂123';
 const fail = (m) => {
@@ -65,6 +69,14 @@ if (process.argv[2] === '--without-decoder') {
 } else {
   // 全部入りと関数ごとの入口は、同じ 1 つのファイルを指す
   if (all.encodeSjis !== encodeSjis) fail('encodeSjis is not the same function');
+  // 関数ごとの入口は、分類の入口と同じ関数を指す
+  for (const [name, direct, viaCategory] of [
+    ['sjisToUtf8', sjisToUtf8Direct, sjisToUtf8],
+    ['isJisx0208', isJisx0208Direct, isJisx0208],
+    ['toHiraganaCase', toHiraganaCaseDirect, toHiraganaCase],
+    ['base64Encode', base64EncodeDirect, base64Encode],
+  ])
+    if (direct !== viaCategory) fail(`${name} per-function entry is not the same function`);
   check('before installTables');
   installTables();
   check('after installTables');

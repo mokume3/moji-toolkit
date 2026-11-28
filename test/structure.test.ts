@@ -19,7 +19,7 @@ function functionExports(mod: Record<string, unknown>): string[] {
 }
 
 test.each(categories)('%s の各ファイルは index.ts から同じ名前で公開される', async (c) => {
-  const mod = await import(`../src/${c}/index`);
+  const mod = await import(/* @vite-ignore */ `../src/${c}/index`);
   // 順序は問わないので集合で比べる
   expect(new Set(functionExports(mod))).toEqual(new Set(functionFiles(c)));
 });
@@ -27,9 +27,12 @@ test.each(categories)('%s の各ファイルは index.ts から同じ名前で�
 test.each(categories)(
   '%s の各ファイルはファイル名と同じ名前の関数を 1 つだけ公開する',
   async (c) => {
+    const indexMod = await import(/* @vite-ignore */ `../src/${c}/index`);
     for (const name of functionFiles(c)) {
-      const mod = await import(`../src/${c}/${name}`);
+      const mod = await import(/* @vite-ignore */ `../src/${c}/${name}`);
       expect(functionExports(mod), `src/${c}/${name}`).toEqual([name]);
+      // index.ts の公開名は、ファイルの関数そのもの（別実装にすり替わっていない）
+      expect(indexMod[name], `src/${c}/index の ${name}`).toBe(mod[name]);
     }
   },
 );
@@ -37,7 +40,7 @@ test.each(categories)(
 test('全部入りと package.json の exports が 6 つの分類をすべて含む', async () => {
   const all = functionExports(await import('../src/index'));
   for (const c of categories) {
-    const names = functionExports(await import(`../src/${c}/index`));
+    const names = functionExports(await import(/* @vite-ignore */ `../src/${c}/index`));
     expect(all).toEqual(expect.arrayContaining(names));
   }
   const pkg = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'));

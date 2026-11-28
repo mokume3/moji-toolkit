@@ -1,7 +1,7 @@
 // 生成物・手で編集しない（scripts/gen-charsets.ts を pnpm gen:charsets で実行して再生成する）
 //
 // 出どころ: x0213.org の jisx0213-2004-std.txt を正とし、python の euc_jis_2004 の形も合わせた。
-// あわせて Unicode の JIS0208.TXT / JIS0212.TXT と、既存の変換表（src/tables）を使っている。
+// あわせて Unicode の JIS0208.TXT / JIS0212.TXT と、既存の変換表（src/_internal/tables）を使っている。
 // 入力の対応表は scripts/data/ にある（利用条件はそれぞれのファイルのヘッダーを参照）。
 
 /** JIS X 0208 の位置にあって、変換表の値と異なる追加の形（昇順。ASCII の範囲を含む）。99 件 */

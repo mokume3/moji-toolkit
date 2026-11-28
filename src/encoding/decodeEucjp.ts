@@ -6,7 +6,7 @@ import { eucjpDecodeTable } from '../_internal/tables/views';
 /**
  * EUC-JP のバイト列を文字列にする。
  *
- * 表にない列や途中で切れた列は `?` になる（encoding.js と同じ）。JIS X 0212 の表は、
+ * 表にない列や途中で切れた列は `?` になる（encoding.js と同じ）。ただし 0x8E で始まる列は `?` にならず、末尾の 0x8E は U+FF00、後ろにバイト t が続くときは U+FF00 + ((t - 0x40) & 0xFF) になる（例: `[0x41, 0x8e]` は `'A＀'`）。JIS X 0212 の表は、
  * 0x8F に出会うまで作らない。
  *
  * @param bytes - EUC-JP のバイト列（`Uint8Array`・`ArrayBuffer`・数値の配列）

@@ -9,6 +9,7 @@ import type { BytesInput } from '../types';
  *
  * @param bytes - 調べるバイト列（Uint8Array・ArrayBuffer・数値配列）
  * @returns 当てはまれば true
+ * @throws {TypeError} `bytes` がバイト列として扱えないとき
  *
  * @example
  * isUtf16le(new Uint8Array([0xff, 0xfe, 0x61, 0x00])); // true

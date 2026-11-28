@@ -62,6 +62,7 @@ function test(name: DetectedEncoding, d: Uint8Array): boolean {
  * @param bytes - 調べるバイト列（Uint8Array・ArrayBuffer・数値配列）
  * @param candidates - 試す文字コード名を優先順に並べた配列。省略時は UTF32, UTF16, BINARY, ASCII, JIS, UTF8, EUCJP, SJIS の順
  * @returns 最初に当てはまった文字コード名。なければ false
+ * @throws {TypeError} `bytes` がバイト列として扱えないとき（null / undefined は除く）
  * @throws {TypeError} candidates が配列でないとき
  * @throws {Error} candidates に未知の文字コード名があり、そこまで試したとき
  *
