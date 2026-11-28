@@ -48,5 +48,40 @@
     "import": "{ encodeSjis }",
     "limit": "3 KB",
     "gzip": true
+  },
+  {
+    "name": "sjisToUtf8 (deep import)",
+    "path": "dist/convert/sjisToUtf8.mjs",
+    "import": "{ sjisToUtf8 }",
+    "limit": "3 KB",
+    "gzip": true
+  },
+  {
+    "name": "detect (deep import)",
+    "path": "dist/detect/detect.mjs",
+    "import": "{ detect }",
+    "limit": "2 KB",
+    "gzip": true
+  },
+  {
+    "name": "isJisx0208 (deep import)",
+    "path": "dist/charset/isJisx0208.mjs",
+    "import": "{ isJisx0208 }",
+    "limit": "2 KB",
+    "gzip": true
+  },
+  {
+    "name": "toHankanaCase (deep import)",
+    "path": "dist/kana/toHankanaCase.mjs",
+    "import": "{ toHankanaCase }",
+    "limit": "1 KB",
+    "gzip": true
+  },
+  {
+    "name": "base64Encode (deep import)",
+    "path": "dist/text/base64Encode.mjs",
+    "import": "{ base64Encode }",
+    "limit": "1 KB",
+    "gzip": true
   }
 ]
