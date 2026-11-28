@@ -1,6 +1,6 @@
 import { applyOverrides, deriveEncode, getJis0208Base } from './base';
 import { checksum } from './checksum';
-import { MojikitTableUnavailableError } from './errors';
+import { TableUnavailableError } from './errors';
 import {
   EUCJP_DECODE_CHECKSUM,
   EUCJP_DECODE_OVERRIDES,
@@ -15,7 +15,7 @@ const EUC_SIZE = 8836;
 
 /** 基底表（の先頭 length 要素）をコピーする。基底がなければ unsupported */
 export function copyBase(view: string, base: Uint16Array | null, length?: number): Uint16Array {
-  if (base === null) throw new MojikitTableUnavailableError(view, 'unsupported');
+  if (base === null) throw new TableUnavailableError(view, 'unsupported');
   return base.slice(0, length);
 }
 
@@ -27,8 +27,7 @@ export function finishView(
   expected: number,
 ): Uint16Array {
   applyOverrides(table, overrides);
-  if (checksum(table) !== expected)
-    throw new MojikitTableUnavailableError(view, 'checksum-mismatch');
+  if (checksum(table) !== expected) throw new TableUnavailableError(view, 'checksum-mismatch');
   return table;
 }
 

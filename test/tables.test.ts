@@ -5,12 +5,12 @@ import {
   type DecodeView,
   type EncodeView,
 } from '../scripts/oracle-views';
-import { MojikitTableUnavailableError } from '../src/index';
+import { TableUnavailableError } from '../src/index';
 import { checksum } from '../src/tables/checksum';
 import { eucPointer, pointerToEuc, pointerToSjis, sjisPointer } from '../src/tables/pointer';
 
 afterEach(() => {
-  delete (globalThis as any)[Symbol.for('mojikit.tables.v1')];
+  delete (globalThis as any)[Symbol.for('moji-toolkit.tables.v1')];
   vi.unstubAllGlobals();
   vi.resetModules();
 });
@@ -80,7 +80,7 @@ test.skipIf(typeof window !== 'undefined')(
     const { sjisDecodeTable } = await import('../src/tables/views');
     expect(() => sjisDecodeTable()).toThrow(
       expect.objectContaining({
-        name: 'MojikitTableUnavailableError',
+        name: 'TableUnavailableError',
         reason: 'unsupported',
         view: 'sjisDecode',
       }),
@@ -88,7 +88,7 @@ test.skipIf(typeof window !== 'undefined')(
     const { eucjp0212DecodeTable } = await import('../src/tables/views-0212');
     expect(() => eucjp0212DecodeTable()).toThrow(
       expect.objectContaining({
-        name: 'MojikitTableUnavailableError',
+        name: 'TableUnavailableError',
         reason: 'unsupported',
         view: 'eucjp0212Decode',
       }),
@@ -102,7 +102,7 @@ test.skipIf(typeof window !== 'undefined')(
     stubUnsupportedTextDecoder();
     const { isJisx0201, isJisx0208 } = await import('../src/index');
     expect(() => isJisx0208('あ')).toThrow(
-      expect.objectContaining({ name: 'MojikitTableUnavailableError', reason: 'unsupported' }),
+      expect.objectContaining({ name: 'TableUnavailableError', reason: 'unsupported' }),
     );
     expect(isJisx0201('abc')).toBe(true);
   },
@@ -125,7 +125,7 @@ test.skipIf(typeof window !== 'undefined')(
     const { sjisDecodeTable } = await import('../src/tables/views');
     expect(() => sjisDecodeTable()).toThrow(
       expect.objectContaining({
-        name: 'MojikitTableUnavailableError',
+        name: 'TableUnavailableError',
         reason: 'checksum-mismatch',
         view: 'sjisDecode',
       }),
@@ -203,13 +203,13 @@ test('2 回目以降は同じインスタンスを返す', async () => {
   }
 });
 
-test('登録先は globalThis の Symbol.for("mojikit.tables.v1") で、登録済みの基底表が優先される', async () => {
+test('登録先は globalThis の Symbol.for("moji-toolkit.tables.v1") で、登録済みの基底表が優先される', async () => {
   const jis0208 = new Uint16Array(11280);
   const jis0212 = new Uint16Array(8836);
   const { setInstalledTables, getInstalledTables } = await import('../src/tables/registry');
   expect(getInstalledTables()).toBeUndefined();
   setInstalledTables({ jis0208, jis0212 });
-  expect((globalThis as any)[Symbol.for('mojikit.tables.v1')]).toEqual({ jis0208, jis0212 });
+  expect((globalThis as any)[Symbol.for('moji-toolkit.tables.v1')]).toEqual({ jis0208, jis0212 });
   const { getJis0208Base } = await import('../src/tables/base');
   const { getJis0212Base } = await import('../src/tables/base-0212');
   expect(getJis0208Base()).toBe(jis0208);
@@ -286,11 +286,11 @@ test('checksum は FNV-1a（下位・上位バイトの順）', () => {
   expect(checksum(Uint16Array.of(0x0061))).not.toBe(checksum(Uint16Array.of(0x6100)));
 });
 
-test('MojikitTableUnavailableError は公開され、移行先を案内するメッセージを持つ', () => {
-  const e = new MojikitTableUnavailableError('sjisDecode', 'unsupported');
+test('TableUnavailableError は公開され、移行先を案内するメッセージを持つ', () => {
+  const e = new TableUnavailableError('sjisDecode', 'unsupported');
   expect(e).toBeInstanceOf(Error);
-  expect(e.name).toBe('MojikitTableUnavailableError');
+  expect(e.name).toBe('TableUnavailableError');
   expect(e.message).toBe(
-    'mojikit: conversion table "sjisDecode" is unavailable (unsupported). Call installTables() from "mojikit/tables" once before converting.',
+    'moji-toolkit: conversion table "sjisDecode" is unavailable (unsupported). Call installTables() from "moji-toolkit/tables" once before converting.',
   );
 });

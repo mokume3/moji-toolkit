@@ -62,16 +62,16 @@ export const TEXT_1MB = japaneseText(540_000);
 
 type Fn = () => unknown;
 
-/** mojikit と encoding.js を同じ入力で並べて測る。戻り値は捨てる */
+/** moji-toolkit と encoding.js を同じ入力で並べて測る。戻り値は捨てる */
 export function compare(
   test: (name: string, fn: (ctx: { bench: any }) => Promise<void>) => void,
   name: string,
-  mojikit: Fn,
+  mojiToolkit: Fn,
   oracle: Fn,
 ): void {
   test(name, async ({ bench }) => {
     await bench.compare(
-      bench('mojikit', () => void mojikit()),
+      bench('moji-toolkit', () => void mojiToolkit()),
       bench('encoding.js', () => void oracle()),
     );
   });

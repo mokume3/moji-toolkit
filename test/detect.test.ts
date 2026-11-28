@@ -16,7 +16,7 @@ const inputs = [
 
 test('detect（既定順）が一致', () => {
   // 既知の差分: encoding.js は既定順の末尾に UNICODE を持ち、どれにも当たらない入力で 'UNICODE' を返す。
-  // mojikit は UNICODE を提供しないので、その場合は false になる（設計書 8 章）
+  // moji-toolkit は UNICODE を提供しないので、その場合は false になる（設計書 8 章）
   for (const b of inputs) {
     const expected = E.detect(Array.from(b));
     expect(detect(b)).toBe(expected === 'UNICODE' ? false : expected);

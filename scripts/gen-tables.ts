@@ -154,7 +154,7 @@ function writeGenerated(file: string, views: GeneratedView[]): void {
 writeGenerated('overrides-0208.ts', ['sjisDecode', 'eucjpDecode', 'sjisEncode']);
 writeGenerated('overrides-0212.ts', ['eucjp0212Decode', 'eucjpEncode']);
 
-// ---- 基底表の同梱データ（mojikit/tables 用）----
+// ---- 基底表の同梱データ（moji-toolkit/tables 用）----
 //
 // 値の列をトークン列にして文字列化する。トークンは (n << 2) | kind の整数を可変長で並べたもの。
 //   kind 0: 直前の値からの差（ジグザグ）を n とする 1 件

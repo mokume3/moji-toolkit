@@ -1,4 +1,4 @@
-# mojikit
+# moji-toolkit
 
 JavaScript で日本語を扱うためのユーティリティ関数集です。文字コードの変換・判定、かな・全角半角の変換などを、[encoding.js](https://github.com/polygonplanet/encoding.js)（`encoding-japanese` 2.5.0）と同じ出力で、ツリーシェイク可能な関数として提供します。
 
@@ -10,7 +10,7 @@ JavaScript で日本語を扱うためのユーティリティ関数集です。
 ## インストール
 
 ```sh
-npm install mojikit
+npm install moji-toolkit
 ```
 
 Node.js 20 以上。
@@ -20,7 +20,7 @@ Node.js 20 以上。
 ### SJIS の CSV を生成する
 
 ```ts
-import { encodeSjis } from 'mojikit';
+import { encodeSjis } from 'moji-toolkit';
 
 const csv = '名前,住所\n山田太郎,東京都千代田区\n';
 const bytes = encodeSjis(csv); // Uint8Array
@@ -32,7 +32,7 @@ SJIS に存在しない文字は既定で `?` になります。`{ fallback: 'ht
 ### SJIS のファイルを読み込む
 
 ```ts
-import { decodeSjis } from 'mojikit';
+import { decodeSjis } from 'moji-toolkit';
 
 const buffer = await file.arrayBuffer(); // File / Blob
 const text = decodeSjis(buffer);
@@ -41,7 +41,7 @@ const text = decodeSjis(buffer);
 ### 文字コードを判定する
 
 ```ts
-import { detect, decodeSjis, decodeUtf8 } from 'mojikit';
+import { detect, decodeSjis, decodeUtf8 } from 'moji-toolkit';
 
 const enc = detect(bytes); // 'UTF8' | 'SJIS' | 'EUCJP' | 'JIS' | ... | false
 const text = enc === 'SJIS' ? decodeSjis(bytes) : decodeUtf8(bytes);
@@ -108,7 +108,7 @@ UTF-16 どうしの変換には、`utf16ToUtf16be`、`utf16ToUtf16le`、`utf16be
 - JIS X 0208 は、NEC 特殊文字（13 区）、NEC 選定 IBM 拡張文字（89〜92 区）、IBM 拡張文字を含みません。IBM 拡張漢字は JIS X 0208 に含まれません。`﨑` のように JIS X 0213 に含まれるものもありますが（CP932 の IBM 拡張の漢字 360 字のうち、JIS X 0213 に 276 字、JIS X 0212 に 279 字）、`髙` のようにどの集合にも含まれないものもあります（34 字）。
 - `isJisx0213` は、`か゚`（U+304B U+309A）のような 2 つのコードポイントの並び 25 字も、1 文字として判定します（表の字数には含みません）。補助面の文字（`𠀋` など）も判定できます。JIS X 0208 の文字は、すべて JIS X 0213 に含まれます。
 - 孤立したサロゲートや、改行・タブなどの制御文字は、どの集合にも含まれません。
-- `isJisx0201` 以外は、変換関数と同じく、`TextDecoder` が日本語に対応しているか、`mojikit/tables` の `installTables()` を先に呼ぶ必要があります。表を作れないときは `MojikitTableUnavailableError` を投げます。
+- `isJisx0201` 以外は、変換関数と同じく、`TextDecoder` が日本語に対応しているか、`moji-toolkit/tables` の `installTables()` を先に呼ぶ必要があります。表を作れないときは `TableUnavailableError` を投げます。
 
 ```ts
 isJisx0208('漢字ひらがな'); // true
@@ -160,7 +160,7 @@ ASCII の範囲の外の形（`¥` `‾` `¢` `£` `¬` など）は、`asciiFor
 
 `asciiForms: true` でも、JIS X 0208 では `"` `'` `-` `~` と空白は `false` のままです（`isJisx0208('03-1234', { asciiForms: true })` は `false`）。JIS X 0213 で `false` のままなのは空白だけです。
 
-オプションの型は `JisCharsetOptions` です（`import type { JisCharsetOptions } from 'mojikit'`）。
+オプションの型は `JisCharsetOptions` です（`import type { JisCharsetOptions } from 'moji-toolkit'`）。
 
 ### かな・全角半角の変換（文字列 → 文字列）
 
@@ -183,30 +183,30 @@ ASCII の範囲の外の形（`¥` `‾` `¢` `£` `¬` など）は、`asciiFor
 | `base64Encode(bytes)` / `base64Decode(str)` | バイト列と Base64 文字列の変換             | `base64Encode(encodeUtf8('あ'))` → `'44GC'`        |
 | `stringToCode(str)` / `codeToString(codes)` | 文字列と UTF-16 コード単位の配列の変換     | `stringToCode('あa')` → `[12354, 97]`              |
 
-`TextDecoder` が日本語に対応していない環境向けに、`mojikit/tables` の `installTables()` と、変換表を作れなかったときに投げる `MojikitTableUnavailableError` もあります（下記参照）。
+`TextDecoder` が日本語に対応していない環境向けに、`moji-toolkit/tables` の `installTables()` と、変換表を作れなかったときに投げる `TableUnavailableError` もあります（下記参照）。
 
 ## サイズ
 
 その関数だけを import してバンドル・minify・gzip した後の値です（`pnpm size`、size-limit）。
 
-| 用途                              |   サイズ |  上限 |
-| --------------------------------- | -------: | ----: |
-| `encodeSjis` だけ                 |  1.58 KB |  3 KB |
-| `decodeSjis` だけ                 |  1.39 KB |  2 KB |
-| `detect` だけ                     |  1.35 KB |  2 KB |
-| `isJisx0208` だけ                 |  1.47 KB |  2 KB |
-| `isJisx0213` だけ                 |  4.72 KB |  6 KB |
-| 全関数（`mojikit/tables` を除く） | 12.73 KB | 13 KB |
-| `mojikit/tables`                  | 15.53 KB | 29 KB |
+| 用途                                   |   サイズ |  上限 |
+| -------------------------------------- | -------: | ----: |
+| `encodeSjis` だけ                      |  1.58 KB |  3 KB |
+| `decodeSjis` だけ                      |  1.39 KB |  2 KB |
+| `detect` だけ                          |  1.35 KB |  2 KB |
+| `isJisx0208` だけ                      |  1.47 KB |  2 KB |
+| `isJisx0213` だけ                      |  4.72 KB |  6 KB |
+| 全関数（`moji-toolkit/tables` を除く） | 12.73 KB | 13 KB |
+| `moji-toolkit/tables`                  | 15.53 KB | 29 KB |
 
 変換表は `TextDecoder` から実行時に作るため、表のデータはバンドルに入りません。
 
 ## `TextDecoder` が日本語に対応していない環境
 
-`mojikit/tables` を一度登録します。
+`moji-toolkit/tables` を一度登録します。
 
 ```ts
-import { installTables } from 'mojikit/tables';
+import { installTables } from 'moji-toolkit/tables';
 installTables();
 ```
 

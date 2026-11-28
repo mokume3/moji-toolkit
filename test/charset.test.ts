@@ -84,7 +84,7 @@ test('control and space', () => {
 test('empty string and type check', () => {
   expect(isJisx0208('')).toBe(true);
   expect(isJisx0201('')).toBe(true);
-  expect(() => isJisx0208(123 as any)).toThrow(/mojikit: expected a string but got number\./);
+  expect(() => isJisx0208(123 as any)).toThrow(/moji-toolkit: expected a string but got number\./);
 });
 
 test('matchesAll with extra (astral and sequences)', () => {

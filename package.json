@@ -1,5 +1,5 @@
 {
-  "name": "mojikit",
+  "name": "moji-toolkit",
   "version": "0.0.0",
   "description": "JavaScript で日本語を扱うためのユーティリティ関数集。文字コード変換・判定、かな・全角半角変換を encoding.js と同じ出力で、ツリーシェイク可能な関数として提供",
   "keywords": [
@@ -20,14 +20,14 @@
     "utf-8",
     "zenkaku"
   ],
-  "homepage": "https://github.com/mokume3/mojikit#readme",
+  "homepage": "https://github.com/mokume3/moji-toolkit#readme",
   "bugs": {
-    "url": "https://github.com/mokume3/mojikit/issues"
+    "url": "https://github.com/mokume3/moji-toolkit/issues"
   },
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/mokume3/mojikit.git"
+    "url": "git+https://github.com/mokume3/moji-toolkit.git"
   },
   "files": [
     "dist"

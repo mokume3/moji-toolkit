@@ -127,7 +127,7 @@ describe('バイト列入力の検査', () => {
 describe('文字列入力の検査', () => {
   for (const [name, fn] of stringFns) {
     it(`${name} は文字列以外で TypeError`, () => {
-      expect(() => fn(123)).toThrow(/mojikit: expected a string but got number\./);
+      expect(() => fn(123)).toThrow(/moji-toolkit: expected a string but got number\./);
       expect(() => fn(null)).toThrow(/but got null/);
       expect(() => fn(undefined)).toThrow(/but got undefined/);
       expect(() => fn(new Uint8Array(1))).toThrow(TypeError);
