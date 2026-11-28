@@ -1,6 +1,6 @@
-import type { EncodeOptions } from '../types';
 import { assertString } from '../_internal/bytes';
 import { eucjpEncode } from '../_internal/eucjp';
+import type { EncodeOptions } from '../types';
 
 /**
  * 文字列を EUC-JP のバイト列にする。JIS X 0208 と JIS X 0212（0x8F）、半角カナ（0x8E）を扱う。

@@ -1,6 +1,6 @@
-import type { BytesInput } from '../types';
 import { toBytes } from '../_internal/bytes';
 import { decodeUnits, skipBom } from '../_internal/utf16';
+import type { BytesInput } from '../types';
 
 /**
  * UTF-16LE のバイト列を文字列にする。先頭に BOM（FE FF / FF FE）があれば、向きにかかわらず読み飛ばす。

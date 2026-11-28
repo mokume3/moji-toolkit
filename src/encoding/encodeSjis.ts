@@ -1,6 +1,6 @@
-import type { EncodeOptions } from '../types';
 import { assertString } from '../_internal/bytes';
 import { sjisEncode } from '../_internal/sjis';
+import type { EncodeOptions } from '../types';
 
 /**
  * 文字列を Shift_JIS（Windows-31J 相当）のバイト列にする。

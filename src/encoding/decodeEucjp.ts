@@ -1,7 +1,7 @@
-import type { BytesInput } from '../types';
 import { toBytes, bmpUnitsToString } from '../_internal/bytes';
-import { eucjp0212DecodeTable } from '../_internal/tables/views-0212';
 import { eucjpDecodeTable } from '../_internal/tables/views';
+import { eucjp0212DecodeTable } from '../_internal/tables/views-0212';
+import type { BytesInput } from '../types';
 
 /**
  * EUC-JP のバイト列を文字列にする。

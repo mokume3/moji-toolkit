@@ -1,6 +1,6 @@
-import type { BytesInput, EncodeOptions } from '../types';
-import { fromUtf8 } from '../_internal/from-utf8';
 import { eucjpEncode } from '../_internal/eucjp';
+import { fromUtf8 } from '../_internal/from-utf8';
+import type { BytesInput, EncodeOptions } from '../types';
 
 /**
  * UTF-8 のバイト列を EUC-JP のバイト列に変換する。

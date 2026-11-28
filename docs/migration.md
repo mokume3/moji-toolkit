@@ -201,8 +201,8 @@ Node.js、主要なブラウザ、Bun、Deno など、日本語に対応した `
 `TextDecoder` が日本語に対応していない環境（ICU を含めずにビルドした Node.js、一部の組み込み実行環境など）では、`moji-toolkit/tables` を一度読み込んで登録します。
 
 ```ts
-import { installTables } from 'moji-toolkit/tables';
 import { encodeSjis } from 'moji-toolkit';
+import { installTables } from 'moji-toolkit/tables';
 
 installTables(); // 変換関数を呼ぶ前に 1 回。2 回目以降は何もしない
 const bytes = encodeSjis('日本語');

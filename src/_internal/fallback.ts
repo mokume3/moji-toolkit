@@ -1,6 +1,6 @@
 import type { Fallback } from '../types';
-import { utf8BytesOf } from './utf8';
 import { pushByte, type ByteSink } from './bytes';
+import { utf8BytesOf } from './utf8';
 
 /**
  * 不正な UTF-8 の列の代わりに文字列へ置いた目印（孤立した下位サロゲート）を書き出す関数。

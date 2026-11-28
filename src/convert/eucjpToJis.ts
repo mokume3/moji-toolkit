@@ -1,6 +1,6 @@
-import type { BytesInput } from '../types';
 import { toBytes } from '../_internal/bytes';
 import { at } from '../_internal/japanese-convert';
+import type { BytesInput } from '../types';
 
 /**
  * EUC-JP のバイト列を ISO-2022-JP（JIS）のバイト列に変換する。

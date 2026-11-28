@@ -1,7 +1,7 @@
-import type { BytesInput } from '../types';
 import { toBytes } from '../_internal/bytes';
-import { FALLBACK_CHARACTER, at } from '../_internal/japanese-convert';
 import { hasDuplicate, remapDuplicate } from '../_internal/cp932-duplicate';
+import { FALLBACK_CHARACTER, at } from '../_internal/japanese-convert';
+import type { BytesInput } from '../types';
 
 /**
  * Shift_JIS のバイト列を EUC-JP のバイト列に変換する。

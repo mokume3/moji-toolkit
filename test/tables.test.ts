@@ -5,7 +5,6 @@ import {
   type DecodeView,
   type EncodeView,
 } from '../scripts/oracle-views';
-import { TableUnavailableError } from '../src/index';
 import { checksum } from '../src/_internal/tables/checksum';
 import {
   eucPointer,
@@ -13,6 +12,7 @@ import {
   pointerToSjis,
   sjisPointer,
 } from '../src/_internal/tables/pointer';
+import { TableUnavailableError } from '../src/index';
 
 afterEach(() => {
   delete (globalThis as any)[Symbol.for('moji-toolkit.tables.v1')];

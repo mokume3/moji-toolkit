@@ -1,6 +1,6 @@
-import type { BytesInput } from '../types';
 import { toBytes } from '../_internal/bytes';
 import { decodeUnits } from '../_internal/utf16';
+import type { BytesInput } from '../types';
 
 /**
  * UTF-16 のバイト列を文字列にする。

@@ -1,11 +1,11 @@
 import { expect, test } from 'vitest';
+import { addToBitset, createBmpBitset, matchesAll } from '../src/_internal/charset/bitset';
 import {
   JISX0208_EXTRA,
   JISX0212_EXTRA,
   JISX0213_ONLY,
   JISX0213_SEQUENCES,
 } from '../src/_internal/charset/generated/jis-charsets';
-import { addToBitset, createBmpBitset, matchesAll } from '../src/_internal/charset/bitset';
 import { packCodePoints, unpackCodePoints } from '../src/_internal/charset/pack';
 
 test('packCodePoints / unpackCodePoints round-trip', () => {

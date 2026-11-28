@@ -1,5 +1,5 @@
-import { getInstalledTables } from './registry';
 import { pointerToSjisCode } from './pointer';
+import { getInstalledTables } from './registry';
 
 /** 0208 ポインタの数（SJIS の 0x81〜0xFC 行） */
 const JIS0208_SIZE = 11280;

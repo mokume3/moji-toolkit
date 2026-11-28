@@ -1,6 +1,6 @@
-import type { BytesInput } from '../types';
 import { toBytes } from '../_internal/bytes';
 import { jisUtf8Bytes } from '../_internal/jis';
+import type { BytesInput } from '../types';
 
 /**
  * ISO-2022-JP（JIS）のバイト列を UTF-8 のバイト列に変換する。

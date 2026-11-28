@@ -1,7 +1,6 @@
 import { applyOverrides, deriveEncode, getJis0208Base } from './base';
 import { checksum } from './checksum';
 import { TableUnavailableError } from './errors';
-import { pointerToSjisCode } from './pointer';
 import {
   EUCJP_DECODE_CHECKSUM,
   EUCJP_DECODE_OVERRIDES,
@@ -10,6 +9,7 @@ import {
   SJIS_ENCODE_CHECKSUM,
   SJIS_ENCODE_OVERRIDES,
 } from './generated/overrides-0208';
+import { pointerToSjisCode } from './pointer';
 
 /** EUC-JP / JIS で表せる 0208 ポインタの数（区点 1〜94） */
 const EUC_SIZE = 8836;

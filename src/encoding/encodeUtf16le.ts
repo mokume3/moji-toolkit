@@ -1,5 +1,5 @@
-import type { Utf16EncodeOptions } from '../types';
 import { encodeUnits } from '../_internal/utf16';
+import type { Utf16EncodeOptions } from '../types';
 
 /**
  * 文字列を BOM なしの UTF-16LE のバイト列にする。

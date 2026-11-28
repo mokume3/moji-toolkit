@@ -1,6 +1,6 @@
-import type { BytesInput, EncodeOptions } from '../types';
 import { fromUtf8 } from '../_internal/from-utf8';
 import { sjisEncode } from '../_internal/sjis';
+import type { BytesInput, EncodeOptions } from '../types';
 
 /**
  * UTF-8 のバイト列を Shift_JIS のバイト列に変換する。

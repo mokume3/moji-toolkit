@@ -1,6 +1,6 @@
-import type { BytesInput } from '../types';
 import { toBytes, bmpUnitsToString } from '../_internal/bytes';
 import { sjisDecodeTable } from '../_internal/tables/views';
+import type { BytesInput } from '../types';
 
 /**
  * 先頭バイト 0x80〜0xFF × 末尾バイト 0x00〜0xFF の 256 列に広げた復号表（64KB）。

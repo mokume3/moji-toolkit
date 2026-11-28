@@ -1,5 +1,5 @@
-import { scanBinary } from '../_internal/detect';
 import { toBytes } from '../_internal/bytes';
+import { scanBinary } from '../_internal/detect';
 import type { BytesInput } from '../types';
 
 /**

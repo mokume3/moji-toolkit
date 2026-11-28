@@ -1,8 +1,8 @@
-import type { BytesInput } from '../types';
 import { toBytes, bmpUnitsToString } from '../_internal/bytes';
+import { jisUtf8Bytes } from '../_internal/jis';
 import { jisDecodeTable } from '../_internal/tables/views';
 import { jis0212DecodeTable } from '../_internal/tables/views-0212';
-import { jisUtf8Bytes } from '../_internal/jis';
+import type { BytesInput } from '../types';
 import { decodeUtf8 } from './decodeUtf8';
 
 /**

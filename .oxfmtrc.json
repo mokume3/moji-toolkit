@@ -10,5 +10,8 @@
     "docs/superpowers/**",
     "pnpm-lock.yaml",
     "CHANGELOG.md"
-  ]
+  ],
+  "sortImports": {
+    "newlinesBetween": false
+  }
 }

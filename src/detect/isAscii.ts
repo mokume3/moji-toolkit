@@ -1,5 +1,5 @@
-import { scanAscii } from '../_internal/detect';
 import { toBytes } from '../_internal/bytes';
+import { scanAscii } from '../_internal/detect';
 import type { BytesInput } from '../types';
 
 /**

@@ -1,5 +1,5 @@
-import type { BytesInput } from '../types';
 import { swapUtf16 } from '../_internal/utf16-convert';
+import type { BytesInput } from '../types';
 
 /**
  * UTF-16LE のバイト列を UTF-16BE のバイト列に変換する。

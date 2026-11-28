@@ -1,6 +1,6 @@
-import type { EncodeOptions } from '../types';
 import { assertString } from '../_internal/bytes';
 import { jisEncode } from '../_internal/jis';
+import type { EncodeOptions } from '../types';
 
 /**
  * 文字列を ISO-2022-JP 系の JIS（エスケープ付き 7 ビット）のバイト列にする。
