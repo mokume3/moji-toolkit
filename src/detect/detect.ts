@@ -1,17 +1,17 @@
 import { toBytes } from '../_internal/bytes';
-import type { BytesInput, DetectedEncoding } from '../types';
 import {
-  isAscii,
-  isBinary,
-  isEucjp,
-  isJis,
-  isSjis,
-  isUtf16,
-  isUtf16be,
-  isUtf16le,
-  isUtf32,
-  isUtf8,
-} from './is';
+  scanAscii,
+  scanBinary,
+  scanEucjp,
+  scanJis,
+  scanSjis,
+  scanUtf16,
+  scanUtf16be,
+  scanUtf16le,
+  scanUtf32,
+  scanUtf8,
+} from '../_internal/detect';
+import type { BytesInput, DetectedEncoding } from '../types';
 
 const DEFAULT_ORDER: readonly DetectedEncoding[] = [
   'UTF32',
@@ -24,34 +24,52 @@ const DEFAULT_ORDER: readonly DetectedEncoding[] = [
   'SJIS',
 ];
 
-function test(name: DetectedEncoding, bytes: Uint8Array): boolean {
+// 空入力は呼び出し元で除いてあるので、走査関数を直接呼ぶ
+function test(name: DetectedEncoding, d: Uint8Array): boolean {
   switch (name) {
     case 'UTF32':
-      return isUtf32(bytes);
+      return scanUtf32(d);
     case 'UTF16':
-      return isUtf16(bytes);
+      return scanUtf16(d);
     case 'UTF16BE':
-      return isUtf16be(bytes);
+      return scanUtf16be(d);
     case 'UTF16LE':
-      return isUtf16le(bytes);
+      return scanUtf16le(d);
     case 'BINARY':
-      return isBinary(bytes);
+      return scanBinary(d);
     case 'ASCII':
-      return isAscii(bytes);
+      return scanAscii(d);
     case 'JIS':
-      return isJis(bytes);
+      return scanJis(d);
     case 'UTF8':
-      return isUtf8(bytes);
+      return scanUtf8(d);
     case 'EUCJP':
-      return isEucjp(bytes);
+      return scanEucjp(d);
     case 'SJIS':
-      return isSjis(bytes);
+      return scanSjis(d);
     default:
       throw new Error('Undefined encoding: ' + name);
   }
 }
 
-/** 候補を順に試し、最初に当てはまった文字コード名を返す。空入力・該当なしは false */
+/**
+ * 候補を順に試し、最初に当てはまった文字コード名を返す。
+ *
+ * 空入力・該当なしは false を返す。null / undefined も encoding.js と同じく false（空入力扱い）。
+ * encoding.js は既定順の末尾に UNICODE を持ち、どれにも当たらない入力で 'UNICODE' を返すが、
+ * moji-toolkit は UNICODE を提供しないので、その場合は false になる。
+ *
+ * @param bytes - 調べるバイト列（Uint8Array・ArrayBuffer・数値配列）
+ * @param candidates - 試す文字コード名を優先順に並べた配列。省略時は UTF32, UTF16, BINARY, ASCII, JIS, UTF8, EUCJP, SJIS の順
+ * @returns 最初に当てはまった文字コード名。なければ false
+ * @throws {TypeError} candidates が配列でないとき
+ * @throws {Error} candidates に未知の文字コード名があり、そこまで試したとき
+ *
+ * @example
+ * detect(new Uint8Array([0x82, 0xa0])); // 'SJIS'
+ * detect(new Uint8Array([0xe3, 0x81, 0x82]), ['SJIS', 'UTF8']); // 'UTF8'
+ * detect(new Uint8Array()); // false
+ */
 export function detect(
   bytes: BytesInput,
   candidates: readonly DetectedEncoding[] = DEFAULT_ORDER,

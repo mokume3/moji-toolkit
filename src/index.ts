@@ -18,19 +18,7 @@ export {
   decodeUtf16be,
   decodeUtf16le,
 } from './codecs/utf16';
-export {
-  isUtf32,
-  isUtf16,
-  isUtf16be,
-  isUtf16le,
-  isBinary,
-  isAscii,
-  isJis,
-  isUtf8,
-  isEucjp,
-  isSjis,
-} from './detect/is';
-export { detect } from './detect/detect';
+export * from './detect/index';
 export {
   sjisToEucjp,
   sjisToJis,

@@ -1,0 +1,12 @@
+export { detect } from './detect';
+export { isUtf32 } from './isUtf32';
+export { isUtf16 } from './isUtf16';
+export { isUtf16be } from './isUtf16be';
+export { isUtf16le } from './isUtf16le';
+export { isBinary } from './isBinary';
+export { isAscii } from './isAscii';
+export { isJis } from './isJis';
+export { isUtf8 } from './isUtf8';
+export { isEucjp } from './isEucjp';
+export { isSjis } from './isSjis';
+export type { BytesInput, DetectedEncoding } from '../types';
