@@ -33,5 +33,5 @@ export function isJisx0212(str: string, options?: JisCharsetOptions): boolean {
     for (const cp of JISX0212_EXTRA) addToBitset(bits, cp);
     cache = bits;
   }
-  return matchesAll(str, cache, !!(options && options.asciiForms));
+  return matchesAll(str, cache, !!options?.asciiForms);
 }

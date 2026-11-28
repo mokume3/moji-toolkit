@@ -7,7 +7,10 @@ import { expect, test } from 'vitest';
 const root = resolve(import.meta.dirname, '..');
 const categories = ['encoding', 'convert', 'detect', 'charset', 'kana', 'text'];
 
-type Example = { call: string; expected: string };
+interface Example {
+  call: string;
+  expected: string;
+}
 
 /** src/<分類>/ の公開関数のファイル名（index.ts と .spec.ts を除く .ts）を拡張子なしで返す */
 function functionFiles(category: string): string[] {

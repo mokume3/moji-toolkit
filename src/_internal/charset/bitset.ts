@@ -21,8 +21,8 @@ export function matchesAll(
   asciiForms: boolean,
   extra?: { astral?: ReadonlySet<number>; sequences?: ReadonlySet<string> },
 ): boolean {
-  const sequences = extra && extra.sequences;
-  const astral = extra && extra.astral;
+  const sequences = extra?.sequences;
+  const astral = extra?.astral;
   const n = str.length;
   for (let i = 0; i < n; i++) {
     const c = str.charCodeAt(i);

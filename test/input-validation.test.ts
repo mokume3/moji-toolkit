@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import {
   base64Decode,
   base64Encode,
@@ -36,7 +36,7 @@ import {
   urlEncode,
 } from '../src/index';
 
-const bytesFns: Array<[string, (x: any) => unknown]> = [
+const bytesFns: [string, (x: any) => unknown][] = [
   ['urlEncode', urlEncode],
   ['base64Encode', base64Encode],
   ['decodeSjis', decodeSjis],
@@ -50,7 +50,7 @@ const bytesFns: Array<[string, (x: any) => unknown]> = [
   ['isUtf8', isUtf8],
 ];
 
-const stringFns: Array<[string, (x: any) => unknown]> = [
+const stringFns: [string, (x: any) => unknown][] = [
   ['encodeSjis', encodeSjis],
   ['encodeEucjp', encodeEucjp],
   ['encodeJis', encodeJis],
@@ -77,7 +77,7 @@ const stringFns: Array<[string, (x: any) => unknown]> = [
 
 describe('バイト列入力の検査', () => {
   for (const [name, fn] of bytesFns) {
-    it(`${name} は文字列・null・undefined・数値で TypeError`, () => {
+    test(`${name} は文字列・null・undefined・数値で TypeError`, () => {
       expect(() => fn('abc')).toThrow(TypeError);
       expect(() => fn('abc')).toThrow(
         /expected bytes .* but got string\. To convert a string, use encodeUtf8\(str\) or stringToCode\(str\)\./,
@@ -88,18 +88,18 @@ describe('バイト列入力の検査', () => {
     });
   }
 
-  it('detect(null / undefined) は false、文字列は TypeError', () => {
+  test('detect(null / undefined) は false、文字列は TypeError', () => {
     expect(detect(null as any)).toBe(false);
     expect(detect(undefined as any)).toBe(false);
     expect(() => detect('abc' as any)).toThrow(TypeError);
   });
 
-  it('detect の candidates が配列でなければ TypeError', () => {
+  test('detect の candidates が配列でなければ TypeError', () => {
     expect(() => detect([0x61], 'SJIS' as any)).toThrow(/detect candidates must be an array/);
     expect(detect([0x61], ['ASCII'])).toBe('ASCII');
   });
 
-  it('DataView はオフセット付きでもそのバイト範囲として読む', () => {
+  test('DataView はオフセット付きでもそのバイト範囲として読む', () => {
     const buf = new Uint8Array([0, 0, 0x93, 0xfa, 0x96, 0x7b, 0]).buffer;
     const view = new DataView(buf, 2, 4);
     expect(decodeSjis(view as any)).toBe('日本');
@@ -107,7 +107,7 @@ describe('バイト列入力の検査', () => {
   });
 
   // ブラウザでは cross-origin isolation がないと SharedArrayBuffer が存在しない
-  it.runIf(typeof SharedArrayBuffer !== 'undefined')(
+  test.runIf(typeof SharedArrayBuffer !== 'undefined')(
     'SharedArrayBuffer をバイト列として読む',
     () => {
       const sab = new SharedArrayBuffer(3);
@@ -117,7 +117,7 @@ describe('バイト列入力の検査', () => {
     },
   );
 
-  it('Uint8Array と配列は従来どおり、他の TypedArray は要素ごと', () => {
+  test('Uint8Array と配列は従来どおり、他の TypedArray は要素ごと', () => {
     expect(decodeUtf8(new Uint8Array([0x61]))).toBe('a');
     expect(decodeUtf8(new Uint16Array([0x61, 0x62]))).toBe('ab');
     expect(decodeUtf8([0x61, 0x62])).toBe('ab');
@@ -126,7 +126,7 @@ describe('バイト列入力の検査', () => {
 
 describe('文字列入力の検査', () => {
   for (const [name, fn] of stringFns) {
-    it(`${name} は文字列以外で TypeError`, () => {
+    test(`${name} は文字列以外で TypeError`, () => {
       expect(() => fn(123)).toThrow(/moji-toolkit: expected a string but got number\./);
       expect(() => fn(null)).toThrow(/but got null/);
       expect(() => fn(undefined)).toThrow(/but got undefined/);

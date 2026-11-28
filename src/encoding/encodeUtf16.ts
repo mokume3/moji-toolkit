@@ -17,7 +17,7 @@ import type { Utf16EncodeOptions } from '../types';
  * encodeUtf16('A', { bom: 'LE' }); // Uint8Array [0xff, 0xfe, 0x41, 0x00]
  */
 export function encodeUtf16(str: string, options?: Utf16EncodeOptions): Uint8Array {
-  const bom = options && options.bom;
+  const bom = options?.bom;
   if (!bom) return encodeUnits(str, false, false);
   const kind = typeof bom === 'string' ? bom : 'BE';
   return encodeUnits(str, kind.charAt(0).toUpperCase() !== 'B', true);

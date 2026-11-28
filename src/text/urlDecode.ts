@@ -21,7 +21,7 @@ export function urlDecode(str: string): Uint8Array {
   while (i < len) {
     const c = str.charCodeAt(i++);
     if (c === 0x25) {
-      out[n++] = parseInt(str.charAt(i++) + str.charAt(i++), 16);
+      out[n++] = Number.parseInt(str.charAt(i++) + str.charAt(i++), 16);
     } else {
       out[n++] = c;
     }

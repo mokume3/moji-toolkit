@@ -60,8 +60,8 @@ for (const cols of dataLines(read('jisx0213-2004-std.txt'))) {
   const cps = cols[1]
     .split('+')
     .slice(1)
-    .map((h) => parseInt(h, 16));
-  x0213.set(Number(plane) * 0x10000 + parseInt(code, 16), cps);
+    .map((h) => Number.parseInt(h, 16));
+  x0213.set(Number(plane) * 0x10000 + Number.parseInt(code, 16), cps);
 }
 expectCount('JIS0208.TXT positions', txt0208.size, 6879);
 expectCount('JIS0212.TXT positions', txt0212.size, 6067);

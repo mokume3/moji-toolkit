@@ -46,5 +46,5 @@ function jisx0213Sets(): Jisx0213Sets {
 export function isJisx0213(str: string, options?: JisCharsetOptions): boolean {
   assertString(str);
   const { bits, astral, sequences } = jisx0213Sets();
-  return matchesAll(str, bits, !!(options && options.asciiForms), { astral, sequences });
+  return matchesAll(str, bits, !!options?.asciiForms, { astral, sequences });
 }

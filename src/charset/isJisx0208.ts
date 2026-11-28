@@ -21,5 +21,5 @@ import type { JisCharsetOptions } from '../types';
  */
 export function isJisx0208(str: string, options?: JisCharsetOptions): boolean {
   assertString(str);
-  return matchesAll(str, jisx0208Bitset(), !!(options && options.asciiForms));
+  return matchesAll(str, jisx0208Bitset(), !!options?.asciiForms);
 }

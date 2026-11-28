@@ -7,7 +7,7 @@ test.skipIf(typeof Buffer === 'undefined')('toBytes はオフセット付きビ�
   expect(toBytes(new Uint8Array(buf, 2, 3))).toEqual(new Uint8Array([3, 4, 5]));
   expect(Array.from(toBytes(Buffer.from([9, 8])))).toEqual([9, 8]);
   expect(toBytes(buf)).toEqual(new Uint8Array([1, 2, 3, 4, 5, 6]));
-  expect(toBytes([256, 257, NaN, -1])).toEqual(new Uint8Array([0, 1, 0, 255]));
+  expect(toBytes([256, 257, Number.NaN, -1])).toEqual(new Uint8Array([0, 1, 0, 255]));
 });
 
 test('toBytes は Uint8Array をコピーしない', () => {

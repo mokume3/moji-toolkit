@@ -66,7 +66,7 @@ export function toUtf16(
   options: Utf16EncodeOptions | undefined,
 ): Uint8Array {
   const data = toBytes(bytes);
-  const bom = options && options.bom;
+  const bom = options?.bom;
   const out = new Uint8Array(data.length + 2);
   let off = 0;
   let le = false;

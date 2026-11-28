@@ -19,12 +19,34 @@
     "scripts/data/**"
   ],
   "rules": {
-    "typescript/no-unsafe-type-assertion": "off"
+    "typescript/no-unsafe-type-assertion": "off",
+    "eslint/eqeqeq": ["error", "always", { "null": "ignore" }],
+    "eslint/no-var": "error",
+    "eslint/prefer-const": "error",
+    "import/no-cycle": "error",
+    "import/no-duplicates": "error",
+    "import/no-self-import": "error",
+    "typescript/array-type": "error",
+    "typescript/consistent-type-definitions": "error",
+    "typescript/prefer-optional-chain": "error",
+    "unicorn/prefer-node-protocol": "error",
+    "unicorn/prefer-number-properties": "error",
+    "vitest/consistent-test-it": ["error", { "fn": "test", "withinDescribe": "test" }]
   },
   "overrides": [
     {
+      "files": ["src/**"],
+      "rules": {
+        "eslint/no-console": "error",
+        "import/no-default-export": "error",
+        "import/no-nodejs-modules": "error"
+      }
+    },
+    {
       "files": ["test/**", "bench/**", "src/**/*.spec.ts"],
       "rules": {
+        "eslint/no-console": "off",
+        "import/no-nodejs-modules": "off",
         "vitest/expect-expect": [
           "error",
           {
