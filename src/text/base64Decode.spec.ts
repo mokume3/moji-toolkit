@@ -10,7 +10,18 @@ test('base64Decode は正解と一致', () => {
 });
 
 test('base64Decode は不正な文字・パディング・空白入りでも一致', () => {
-  for (const s of ['QQ==', 'QUI=', 'QU\nJD', '!!QQ==', 'Q', 'QUJD====', '=', 'あQQ==']) {
+  for (const s of [
+    'QQ==',
+    'QUI=',
+    'QU\nJD',
+    '!!QQ==',
+    'Q',
+    'QUJD====',
+    '=',
+    'あQQ==',
+    'QU!',
+    'QUJ!',
+  ]) {
     expect(base64Decode(s)).toEqual(Uint8Array.from(E.base64Decode(s)));
   }
 });

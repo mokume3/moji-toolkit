@@ -14,3 +14,14 @@ test('ArrayBuffer と配列の入力も同じ結果', () => {
   expect(isJis(Array.from(a))).toBe(isJis(a));
   expect(isJis(new Uint8Array())).toBe(false);
 });
+
+test('ESC & @（JIS X 0208-1990 の前置き）とその崩れも一致', () => {
+  for (const b of [
+    [0x1b, 0x26, 0x40],
+    [0x1b, 0x26, 0x41],
+    [0x1b, 0x26],
+  ]) {
+    const bytes = Uint8Array.from(b);
+    expect(isJis(bytes)).toBe(oracleIs(bytes, 'JIS'));
+  }
+});

@@ -30,6 +30,21 @@ const nodeOnly = [
 
 export default defineConfig({
   test: {
+    // pnpm coverage で測る。対象はライブラリ本体だけ（テスト・生成した表は除く）
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.ts'],
+      exclude: [
+        'src/**/*.spec.ts',
+        'src/_internal/tables/generated/**',
+        'src/_internal/charset/generated/**',
+      ],
+      // 表示は未到達のある行だけにする（全行 100% のファイルは並べない）
+      reporter: [['text', { skipFull: true }], 'text-summary', 'html'],
+      reportsDirectory: '.vitest/coverage',
+      // 下回ったら失敗させる。分岐の残りは、バイト順や TextDecoder の実装差で分かれる環境依存のもの
+      thresholds: { statements: 99, branches: 99, functions: 100, lines: 100 },
+    },
     projects: [
       {
         test: {

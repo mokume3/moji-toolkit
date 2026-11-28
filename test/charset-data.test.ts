@@ -14,6 +14,10 @@ test('packCodePoints / unpackCodePoints round-trip', () => {
   expect(unpackCodePoints(packCodePoints([]))).toEqual([]);
 });
 
+test('packCodePoints は昇順でない並びを RangeError で断る', () => {
+  expect(() => packCodePoints([0x3042, 0x3041])).toThrow(RangeError);
+});
+
 test('generated 0213 data has the spec counts', () => {
   const only = unpackCodePoints(JISX0213_ONLY);
   expect(only).toHaveLength(4332);

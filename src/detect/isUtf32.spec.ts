@@ -14,3 +14,13 @@ test('ArrayBuffer と配列の入力も同じ結果', () => {
   expect(isUtf32(Array.from(a))).toBe(isUtf32(a));
   expect(isUtf32(new Uint8Array())).toBe(false);
 });
+
+test('BOM だけで判定する（BE と LE の両方）', () => {
+  for (const b of [
+    [0x00, 0x00, 0xfe, 0xff],
+    [0xff, 0xfe, 0x00, 0x00],
+  ]) {
+    const bytes = Uint8Array.from(b);
+    expect(isUtf32(bytes)).toBe(oracleIs(bytes, 'UTF32'));
+  }
+});

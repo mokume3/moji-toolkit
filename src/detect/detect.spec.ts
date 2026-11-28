@@ -26,3 +26,12 @@ test('ArrayBuffer と配列の入力も同じ結果', () => {
   );
   expect(detect(Array.from(b))).toBe('EUCJP');
 });
+
+test('候補の未知の名前は、そこまで試したときだけ Undefined encoding を投げる', () => {
+  // encoding.js と違い、未知の名前は黙って無視しない（docs/migration.md）
+  const unknown = ['FOO'] as unknown as readonly ['ASCII'];
+  expect(() => detect(new Uint8Array([0x41]), unknown)).toThrow('Undefined encoding: FOO');
+  // 手前の候補に当たれば、未知の名前までは進まない
+  const later = ['ASCII', 'FOO'] as unknown as readonly ['ASCII'];
+  expect(detect(new Uint8Array([0x41]), later)).toBe('ASCII');
+});

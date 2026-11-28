@@ -247,6 +247,7 @@ Node.js と pnpm の版は [proto](https://moonrepo.dev/proto) で固定して�
 proto use      # .prototools の Node.js と pnpm を入れる
 pnpm install   # 依存を入れ、lefthook の Git フックを登録する
 pnpm test      # Node.js でテスト（ブラウザは pnpm test:browser）
+pnpm coverage  # テストを実行し、通っていない行・分岐を表示（下回ってはいけない割合は vitest.config.ts）
 pnpm lint      # oxlint
 pnpm format    # oxfmt で整形（確認だけなら pnpm format:check）
 pnpm spell     # cspell で綴りを検査（単語は cspell.json に足す）
