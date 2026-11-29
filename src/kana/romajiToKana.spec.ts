@@ -1,0 +1,194 @@
+// cspell:disable -- ローマ字の例は辞書にない綴りばかりなので、このファイルは綴りを検査しない
+import { expect, test } from 'vitest';
+import { kanaToRomaji } from './kanaToRomaji';
+import { romajiToKana } from './romajiToKana';
+
+test.each([
+  ['konnichiha', 'こんにちは'],
+  ['shimbun', 'しんぶん'],
+  ['huzisan', 'ふじさん'],
+])('romajiToKana は %s を %s にする', (input, expected) => {
+  expect(romajiToKana(input)).toBe(expected);
+});
+
+test.each([
+  ['shi', 'し'],
+  ['si', 'し'],
+  ['chi', 'ち'],
+  ['ti', 'ち'],
+  ['tsu', 'つ'],
+  ['tu', 'つ'],
+  ['fu', 'ふ'],
+  ['hu', 'ふ'],
+  ['ji', 'じ'],
+  ['zi', 'じ'],
+  ['sha', 'しゃ'],
+  ['sya', 'しゃ'],
+  ['cha', 'ちゃ'],
+  ['tya', 'ちゃ'],
+  ['ja', 'じゃ'],
+  ['zya', 'じゃ'],
+  ['jya', 'じゃ'],
+  ['di', 'ぢ'],
+  ['du', 'づ'],
+  ['dya', 'ぢゃ'],
+  ['wo', 'を'],
+  ['tyu', 'ちゅ'],
+])('romajiToKana は書き方を問わず %s を %s と読む', (input, expected) => {
+  expect(romajiToKana(input)).toBe(expected);
+});
+
+test.each([
+  ['fa', 'ふぁ'],
+  ['vu', 'ゔ'],
+  ['thi', 'てぃ'],
+  ['dhi', 'でぃ'],
+  ['twu', 'とぅ'],
+  ['she', 'しぇ'],
+  ['je', 'じぇ'],
+  ['che', 'ちぇ'],
+  ['tsa', 'つぁ'],
+  ['ye', 'いぇ'],
+  ['wi', 'うぃ'],
+])('romajiToKana は外来語の音 %s を %s と読む', (input, expected) => {
+  expect(romajiToKana(input)).toBe(expected);
+});
+
+test.each([
+  ['xa', 'ぁ'],
+  ['la', 'ぁ'],
+  ['xya', 'ゃ'],
+  ['lyo', 'ょ'],
+  ['xwa', 'ゎ'],
+  ['xtu', 'っ'],
+  ['xtsu', 'っ'],
+  ['ltu', 'っ'],
+])('romajiToKana は小さいかな %s を %s と読む', (input, expected) => {
+  expect(romajiToKana(input)).toBe(expected);
+});
+
+test.each([
+  ['kan', 'かん'],
+  ["kin'en", 'きんえん'],
+  ['kinen', 'きねん'],
+  ['konna', 'こんな'],
+  ['konnnichiha', 'こんにちは'],
+  ["n'n", 'んん'],
+  ['nn', 'ん'],
+  ['shinbun', 'しんぶん'],
+  ['homma', 'ほんま'],
+  ['sanpo', 'さんぽ'],
+  ['sampo', 'さんぽ'],
+  ['n', 'ん'],
+  ['nya', 'にゃ'],
+])('romajiToKana は n・m の %s を %s と読む', (input, expected) => {
+  expect(romajiToKana(input)).toBe(expected);
+});
+
+test.each([
+  ['kitte', 'きって'],
+  ['matcha', 'まっちゃ'],
+  ['mittsu', 'みっつ'],
+  ['zasshi', 'ざっし'],
+  ['mattya', 'まっちゃ'],
+  ['ra-men', 'らーめん'],
+])('romajiToKana は促音と長音の %s を %s と読む', (input, expected) => {
+  expect(romajiToKana(input)).toBe(expected);
+});
+
+test.each([
+  ['KONNICHIHA', 'こんにちは'],
+  ['Shimbun', 'しんぶん'],
+  ['Q', 'Q'],
+  ['kQ', 'kQ'],
+])('romajiToKana は大文字の %s を %s と読む', (input, expected) => {
+  expect(romajiToKana(input)).toBe(expected);
+});
+
+test.each([
+  ['q', 'q'],
+  ['東京 tokyo 2024', '東京 ときょ 2024'],
+  ['ｋａ', 'ｋａ'],
+  ['🍣ka', '🍣か'],
+  ['\ud800ka', '\ud800か'],
+  ['', ''],
+])('romajiToKana は読めない %j をそのまま残して %j にする', (input, expected) => {
+  expect(romajiToKana(input)).toBe(expected);
+});
+
+test('romajiToKana は文字列でない引数に TypeError を投げる', () => {
+  expect(() => romajiToKana(1 as never)).toThrow(TypeError);
+  expect(() => romajiToKana(null as never)).toThrow(TypeError);
+});
+
+test('romajiToKana は 20 万文字の入力を速く変える', () => {
+  const start = performance.now();
+  const result = romajiToKana('konnnichiha-'.repeat(20000));
+  expect(performance.now() - start).toBeLessThan(2000);
+  expect(result.length).toBe(6 * 20000);
+  expect(result.startsWith('こんにちはー')).toBe(true);
+});
+
+const S = 'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわ'
+  .split('')
+  .concat('がぎぐげござじずぜぞだでどばびぶべぼぱぴぷぺぽゔん'.split(''))
+  .concat([
+    'きゃ',
+    'きゅ',
+    'きょ',
+    'ぎゃ',
+    'ぎゅ',
+    'ぎょ',
+    'しゃ',
+    'しゅ',
+    'しょ',
+    'じゃ',
+    'じゅ',
+    'じょ',
+  ])
+  .concat([
+    'ちゃ',
+    'ちゅ',
+    'ちょ',
+    'にゃ',
+    'にゅ',
+    'にょ',
+    'ひゃ',
+    'ひゅ',
+    'ひょ',
+    'びゃ',
+    'びゅ',
+    'びょ',
+  ])
+  .concat(['ぴゃ', 'ぴゅ', 'ぴょ', 'みゃ', 'みゅ', 'みょ', 'りゃ', 'りゅ', 'りょ', 'っ']);
+const T = ['ん', 'っ', 'あ', 'な', 'にゃ', 'や', 'ち', 'つ', 'し'];
+
+test('romajiToKana は mma を設計書どおり「んま」と読む', () => {
+  expect(romajiToKana(kanaToRomaji('っま'))).toBe('んま');
+});
+
+test('romajiToKana は kanaToRomaji の出力を読み戻せる', () => {
+  const inputs: string[] = [];
+  for (const a of S) {
+    for (const b of S) {
+      // 「っ」+ ま行は mma と書かれ、設計書 4 章の「m に m が続けば ん」で「んま」と読むので、往復に入れない
+      if (a === 'っ' && 'まみむめも'.includes(b.charAt(0))) continue;
+      inputs.push(a + b);
+    }
+  }
+  for (const a of T) {
+    for (const b of T) {
+      for (const c of T) inputs.push(a + b + c);
+    }
+  }
+  const wrong: { s: string; system: string; romaji: string; back: string }[] = [];
+  for (const system of ['hepburn', 'kunrei'] as const) {
+    for (const s of inputs) {
+      const romaji = kanaToRomaji(s, { system });
+      const back = romajiToKana(romaji);
+      if (back !== s) wrong.push({ s, system, romaji, back });
+    }
+  }
+  expect(inputs.length).toBe(S.length ** 2 - 8 + T.length ** 3);
+  expect(wrong).toEqual([]);
+});

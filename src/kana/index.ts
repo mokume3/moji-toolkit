@@ -7,3 +7,4 @@ export { toZenkanaCase } from './toZenkanaCase';
 export { toHankakuSpace } from './toHankakuSpace';
 export { toZenkakuSpace } from './toZenkakuSpace';
 export { kanaToRomaji } from './kanaToRomaji';
+export { romajiToKana } from './romajiToKana';
