@@ -1,30 +1,5 @@
+import { formatKanjiNumber } from '../_internal/kanji-number';
 import type { NumberToKanjiOptions } from '../types';
-
-const NUMERALS = '〇一二三四五六七八九';
-const DAIJI_NUMERALS = '零壱弐参肆伍陸漆捌玖';
-
-/** 小さい単位（十・百・千）。添字は桁（1: 十、2: 百、3: 千） */
-const UNITS = ['', '十', '百', '千'];
-const DAIJI_UNITS = ['', '拾', '佰', '阡'];
-
-/** 大きい単位。添字は 1 万を単位にした桁（1: 万、2: 億、3: 兆） */
-const BIG_UNITS = ['', '万', '億', '兆'];
-const DAIJI_BIG_UNITS = ['', '萬', '億', '兆'];
-
-/**
- * 1 万未満の節（1〜9999）を単位で書く。
- * `omitOne` が真なら、十・百・千の前の 1 を書かない。
- */
-function sectionToKanji(sec: number, numerals: string, units: string[], omitOne: boolean): string {
-  let out = '';
-  for (let pos = 3; pos >= 0; pos--) {
-    const d = Math.floor(sec / 10 ** pos) % 10;
-    if (d === 0) continue;
-    if (pos > 0 && d === 1 && omitOne) out += units[pos];
-    else out += numerals.charAt(d) + units[pos];
-  }
-  return out;
-}
 
 /**
  * 数値（0 以上の整数）を漢数字にする。
@@ -60,24 +35,5 @@ export function numberToKanji(n: number, options?: NumberToKanjiOptions): string
         '.',
     );
   }
-
-  if (style === 'positional') {
-    const digits = String(n);
-    let out = '';
-    for (let i = 0; i < digits.length; i++) out += NUMERALS.charAt(digits.charCodeAt(i) - 0x30);
-    return out;
-  }
-
-  const daiji = style === 'daiji';
-  if (n === 0) return daiji ? '零' : '〇';
-  const numerals = daiji ? DAIJI_NUMERALS : NUMERALS;
-  const units = daiji ? DAIJI_UNITS : UNITS;
-  const bigUnits = daiji ? DAIJI_BIG_UNITS : BIG_UNITS;
-  let out = '';
-  for (let big = 3; big >= 0; big--) {
-    const sec = Math.floor(n / 10000 ** big) % 10000;
-    if (sec === 0) continue;
-    out += sectionToKanji(sec, numerals, units, !daiji) + bigUnits[big];
-  }
-  return out;
+  return formatKanjiNumber(n, style);
 }
