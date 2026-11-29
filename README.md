@@ -202,20 +202,33 @@ isHankana('ｶﾞｯｺｳ'); // true
 
 オプションの型は `KanaCharsetOptions` です。
 
-### kana: かな・全角半角の変換（文字列 → 文字列）
+### kana: かな・ローマ字・全角半角の変換（文字列 → 文字列）
 
 `moji-toolkit/kana`（例: `moji-toolkit/kana/toHiraganaCase`）
 
-| 関数             | 変換                        | 例                               |
-| ---------------- | --------------------------- | -------------------------------- |
-| `toHankakuCase`  | 全角英数字・記号 → 半角     | `'ＡＢＣ１２３！'` → `'ABC123!'` |
-| `toZenkakuCase`  | 半角英数字・記号 → 全角     | `'ABC123!'` → `'ＡＢＣ１２３！'` |
-| `toHiraganaCase` | カタカナ → ひらがな         | `'カタカナ'` → `'かたかな'`      |
-| `toKatakanaCase` | ひらがな → カタカナ         | `'ひらがな'` → `'ヒラガナ'`      |
-| `toHankanaCase`  | 全角カタカナ → 半角カタカナ | `'ガッコウ'` → `'ｶﾞｯｺｳ'`          |
-| `toZenkanaCase`  | 半角カタカナ → 全角カタカナ | `'ｶﾞｯｺｳ'` → `'ガッコウ'`          |
-| `toHankakuSpace` | 全角スペース → 半角スペース | `'a　b'` → `'a b'`               |
-| `toZenkakuSpace` | 半角スペース → 全角スペース | `'a b'` → `'a　b'`               |
+| 関数             | 変換                          | 例                               |
+| ---------------- | ----------------------------- | -------------------------------- |
+| `toHankakuCase`  | 全角英数字・記号 → 半角       | `'ＡＢＣ１２３！'` → `'ABC123!'` |
+| `toZenkakuCase`  | 半角英数字・記号 → 全角       | `'ABC123!'` → `'ＡＢＣ１２３！'` |
+| `toHiraganaCase` | カタカナ → ひらがな           | `'カタカナ'` → `'かたかな'`      |
+| `toKatakanaCase` | ひらがな → カタカナ           | `'ひらがな'` → `'ヒラガナ'`      |
+| `toHankanaCase`  | 全角カタカナ → 半角カタカナ   | `'ガッコウ'` → `'ｶﾞｯｺｳ'`          |
+| `toZenkanaCase`  | 半角カタカナ → 全角カタカナ   | `'ｶﾞｯｺｳ'` → `'ガッコウ'`          |
+| `toHankakuSpace` | 全角スペース → 半角スペース   | `'a　b'` → `'a b'`               |
+| `toZenkakuSpace` | 半角スペース → 全角スペース   | `'a b'` → `'a　b'`               |
+| `kanaToRomaji`   | ひらがな・カタカナ → ローマ字 | `'しんぶん'` → `'shinbun'`       |
+| `romajiToKana`   | ローマ字 → ひらがな           | `'konnichiha'` → `'こんにちは'`  |
+
+`kanaToRomaji(str, options?)` は、ひらがなとカタカナを小文字のローマ字にします。`system` で書き方を選びます（既定は `'hepburn'`、訓令式は `'kunrei'`）。ヘボン式は「し」を `shi`、「ふ」を `fu` と書き、訓令式は `si`、`hu` と書きます。「ん」は `n` と書き、母音・`y`・もう 1 つの「ん」の前では `n'` と書きます（`'きんえん'` → `"kin'en"`）。「っ」は次の子音を重ねます（`'マッチャ'` → `'matcha'`。ヘボン式の `ch` の前は `t` を足します）。重ねられないとき（母音・n・m・x の前、末尾、かな以外の前）は `xtsu`（訓令式は `xtu`）と書きます。「ー」は直前の母音を繰り返し（`'ラーメン'` → `'raamen'`）、繰り返せないときは `-` と書きます。かな以外の文字はそのままです。長音の記号（ā など）、パスポート式、半角カタカナは扱いません。
+
+`romajiToKana(str)` は、ヘボン式・訓令式・IME の書き方（`nn`、`xtu`、`la` など）を、大文字小文字を区別せずに読み、ひらがなにします。`b`・`m`・`p` の前の `m` は「ん」になります（`'shimbun'` → `'しんぶん'`）。カタカナにするには `toKatakanaCase` を続けて呼びます。読めない英字とその他の文字はそのままです。
+
+```ts
+import { kanaToRomaji, romajiToKana } from 'moji-toolkit/kana';
+
+kanaToRomaji('ふじさん', { system: 'kunrei' }); // 'huzisan'
+romajiToKana('huzisan'); // 'ふじさん'
+```
 
 ### number: 漢数字と数値の変換
 
@@ -311,10 +324,11 @@ toWareki({ year: 2024, month: 11, day: 29 }, { numerals: 'kanji' }); // '令和�
 | `sjisToUtf8`（関数ごとの入口から）     |  1.68 KB |  3 KB |
 | `isKatakana`（関数ごとの入口から）     |  0.44 KB |  1 KB |
 | `toHankanaCase`（関数ごとの入口から）  |  0.89 KB |  1 KB |
+| `kanaToRomaji`（関数ごとの入口から）   |  1.65 KB |  2 KB |
 | `kanjiToNumber`（関数ごとの入口から）  |  0.63 KB |  1 KB |
 | `parseWareki`（関数ごとの入口から）    |  1.41 KB |  2 KB |
 | `base64Encode`（関数ごとの入口から）   |  0.49 KB |  1 KB |
-| 全関数（`moji-toolkit/tables` を除く） | 15.79 KB | 16 KB |
+| 全関数（`moji-toolkit/tables` を除く） | 18.08 KB | 19 KB |
 | `moji-toolkit/tables`                  | 15.53 KB | 29 KB |
 
 変換表は `TextDecoder` から実行時に作るため、表のデータはバンドルに入りません。

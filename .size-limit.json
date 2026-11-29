@@ -34,7 +34,7 @@
     "limit": "6 KB",
     "gzip": true
   },
-  { "name": "all", "path": "dist/index.mjs", "import": "*", "limit": "16 KB", "gzip": true },
+  { "name": "all", "path": "dist/index.mjs", "import": "*", "limit": "19 KB", "gzip": true },
   {
     "name": "moji-toolkit/tables",
     "path": "dist/tables/index.mjs",
@@ -89,6 +89,13 @@
     "path": "dist/text/base64Encode.mjs",
     "import": "{ base64Encode }",
     "limit": "1 KB",
+    "gzip": true
+  },
+  {
+    "name": "kanaToRomaji (deep import)",
+    "path": "dist/kana/kanaToRomaji.mjs",
+    "import": "{ kanaToRomaji }",
+    "limit": "2 KB",
     "gzip": true
   },
   {
