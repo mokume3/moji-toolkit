@@ -62,6 +62,28 @@ test.each([
 });
 
 test.each([
+  ['っっか', 'xtsukka'],
+  ['っっ', 'xtsuxtsu'],
+  ['っぁ', 'xtsuxa'],
+  ['aー', 'a-'],
+  ['あaー', 'aa-'],
+  ['かー', 'kaa'],
+  ['東ー', '東-'],
+])('kanaToRomaji は %j を %j にする（促音と長音の境目）', (input, expected) => {
+  expect(kanaToRomaji(input)).toBe(expected);
+});
+
+test('kanaToRomaji は訓令式でも「っっ」を単独の形で書く', () => {
+  expect(kanaToRomaji('っっか', { system: 'kunrei' })).toBe('xtukka');
+});
+
+test('kanaToRomaji は「ー」の多い長い入力を速く変える', () => {
+  const out = kanaToRomaji('あかーきゃ'.repeat(40000));
+  expect(out.length).toBe(40000 * 'akaakya'.length);
+  expect(out.slice(0, 7)).toBe('akaakya');
+}, 2000);
+
+test.each([
   ['ふじさん', 'huzisan'],
   ['しゃしゅしょ', 'syasyusyo'],
   ['ちゃちゅちょ', 'tyatyutyo'],

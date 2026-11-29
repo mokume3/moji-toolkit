@@ -77,29 +77,34 @@ export function kanaToRomaji(str: string, options?: KanaToRomajiOptions): string
   const cur = [''];
   const next = [''];
   let out = '';
+  // 直前に変換して書いたローマ字の最後の文字。かなでない文字を写した後は ''。
+  // 「ー」のたびに out を読み戻すと連結の中身を平らにし直すので、手元に持つ
+  let last = '';
   let i = 0;
   while (i < len) {
     const c = str.charCodeAt(i);
     const h = fold(c);
     const n = readUnit(str, i, kunrei, cur);
     if (n > 0) {
-      let r = cur[0];
+      const r = cur[0];
       if (h === 0x3063) {
         // 「っ」: 次の組が子音で始まるなら重ねる。母音・n・かな以外が続くときは単独の形
         const m = readUnit(str, i + 1, kunrei, next);
         if (m > 0) {
+          const head = next[0].charAt(0);
           const first = next[0].charCodeAt(0);
-          // a i u e o n 以外の小文字（x を含む）が子音
-          if ('aiueon'.indexOf(next[0].charAt(0)) < 0 && first >= 0x61 && first <= 0x7a) {
+          // a i u e o n 以外の小文字が子音。x は「っ」や小さいかなで、重ねると読み戻せないので除く
+          if ('aiueonx'.indexOf(head) < 0 && first >= 0x61 && first <= 0x7a) {
             // ヘボン式の ch は t を重ねる（matcha）
-            r = kunrei === 0 && next[0].startsWith('ch') ? 't' : next[0].charAt(0);
+            last = kunrei === 0 && next[0].startsWith('ch') ? 't' : head;
+            out += last;
             i += 1;
-            out += r;
             continue;
           }
         }
       }
       out += r;
+      last = r.charAt(r.length - 1);
       i += n;
       continue;
     }
@@ -114,17 +119,23 @@ export function kanaToRomaji(str: string, options?: KanaToRomajiOptions): string
         }
       }
       out += apostrophe ? "n'" : 'n';
+      last = apostrophe ? "'" : 'n';
       i += 1;
       continue;
     }
     if (c === 0x30fc) {
-      // 「ー」: 直前が母音なら重ねる
-      const last = out.length > 0 ? out.charAt(out.length - 1) : '';
-      out += last !== '' && 'aiueo'.indexOf(last) >= 0 ? last : '-';
+      // 「ー」: 直前に変換して書いたローマ字が母音で終わるなら重ねる
+      if (last !== '' && 'aiueo'.indexOf(last) >= 0) {
+        out += last;
+      } else {
+        out += '-';
+        last = '-';
+      }
       i += 1;
       continue;
     }
     out += str.charAt(i);
+    last = '';
     i += 1;
   }
   return out;
