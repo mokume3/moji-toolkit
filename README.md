@@ -25,7 +25,7 @@ import { encodeSjis } from 'moji-toolkit/encoding'; // 分類ごとの入口
 import { encodeSjis } from 'moji-toolkit/encoding/encodeSjis'; // 関数ごとの入口
 ```
 
-分類は `encoding`・`convert`・`detect`・`charset`・`kana`・`number`・`text` の 7 つです（[関数一覧](#関数一覧)）。
+分類は `encoding`・`convert`・`detect`・`charset`・`kana`・`number`・`date`・`text` の 8 つです（[関数一覧](#関数一覧)）。
 
 ### SJIS の CSV を生成する
 
@@ -243,6 +243,47 @@ numberToKanji(12000, { style: 'daiji' }); // '壱萬弐阡'
 
 `numberToKanji` の `style` は 3 つです。`'unit'` は単位を使う書き方（既定）、`'positional'` は数字を並べる書き方、`'daiji'` は大字です。変えられるのは 0 以上 `Number.MAX_SAFE_INTEGER` 以下の整数で、範囲外の数は `RangeError` を投げます。戻り値は `kanjiToNumber` で同じ数に戻ります。オプションの型は `NumberToKanjiOptions` です。
 
+### date: 和暦と西暦の変換
+
+`moji-toolkit/date`（例: `moji-toolkit/date/parseWareki`）
+
+| 関数                       | 内容                | 例                                                                      |
+| -------------------------- | ------------------- | ----------------------------------------------------------------------- |
+| `parseWareki(str)`         | 和暦 → 西暦の年月日 | `parseWareki('令和6年11月29日')` → `{ year: 2024, month: 11, day: 29 }` |
+| `toWareki(date, options?)` | 西暦の年月日 → 和暦 | `toWareki({ year: 2024, month: 11, day: 29 })` → `'令和6年11月29日'`    |
+
+`parseWareki` は、年月日の書き方（「令和6年11月29日」）と、区切りを使う書き方（「R6.11.29」）を読みます。区切りは `.`・`/`・`-` とその全角です。月と日は省けます（年だけの書き方は年月日の形だけ）。元号は漢字（令和）・1 文字（㋿）・略字（`R`。半角・全角、大文字・小文字）のどれでも書けます。数は算用数字・全角数字・漢数字のどれでもよく、年は「元年」と「1年」のどちらも 1 年です。部分の間には空白を入れられます。戻り値は `{ year, month, day }` で、書かれていない月・日は `undefined` です。読めない書き方は `null` を返し、文字列でない値は `TypeError` を投げます。
+
+```ts
+import { parseWareki, toWareki } from 'moji-toolkit/date';
+
+parseWareki('令和6年11月29日'); // { year: 2024, month: 11, day: 29 }
+parseWareki('R6.11.29'); // { year: 2024, month: 11, day: 29 }
+parseWareki('平成元年'); // { year: 1989, month: undefined, day: undefined }
+parseWareki('令和六年十一月'); // { year: 2024, month: 11, day: undefined }
+parseWareki('平成元年1月7日'); // null
+
+toWareki({ year: 2024, month: 11, day: 29 }); // '令和6年11月29日'
+toWareki({ year: 2019 }); // '令和元年'
+toWareki({ year: 2024, month: 11, day: 29 }, { numerals: 'kanji' }); // '令和六年十一月二十九日'
+```
+
+元号の境目の扱いは次のとおりです。
+
+- 元号が始まる前の日付は読めず、`null` を返します（「平成元年1月7日」は昭和 64 年 1 月 7 日なので `null`）。
+- 元号が終わった後の年は、延ばして読みます（「平成32年」は 2020 年）。
+- 明治 5 年（1872 年）以前は旧暦なので、月日のある書き方（「明治5年12月2日」）は読めず、`null` を返します。`toWareki` も、1873 年より前の月日には `RangeError` を投げます。
+- 西暦にして 9999 年を超える日付は `null` です。
+
+`toWareki` は、元号が変わる日は新しい元号で書きます。月日がないときは、その年（月）の終わりの日の元号で書きます（2019 年は令和元年、2019 年 4 月は平成 31 年 4 月）。`year` は 1868 以上 9999 以下で、戻り値は `parseWareki` で同じ年月日に戻ります。`options` は次の 2 つです。
+
+| オプション | 値                            | 内容                                                              |
+| ---------- | ----------------------------- | ----------------------------------------------------------------- |
+| `numerals` | `'arabic'`（既定）・`'kanji'` | 数を算用数字で書くか、漢数字で書くか                              |
+| `gannen`   | `true`（既定）・`false`       | `true` なら年が 1 のとき「元年」と書く。`false` なら「1年」と書く |
+
+`date` が範囲の外やない日付のときは `RangeError`、型が違うときは `TypeError` を投げます。`options` がオブジェクトでない値や `null` のときは、既定の値で書きます。型は `WarekiDate` と `ToWarekiOptions` です。
+
 ### text: URL・Base64 とその他
 
 `moji-toolkit/text`（例: `moji-toolkit/text/urlEncode`）
@@ -271,8 +312,9 @@ numberToKanji(12000, { style: 'daiji' }); // '壱萬弐阡'
 | `isKatakana`（関数ごとの入口から）     |  0.44 KB |  1 KB |
 | `toHankanaCase`（関数ごとの入口から）  |  0.89 KB |  1 KB |
 | `kanjiToNumber`（関数ごとの入口から）  |  0.63 KB |  1 KB |
+| `parseWareki`（関数ごとの入口から）    |  1.41 KB |  2 KB |
 | `base64Encode`（関数ごとの入口から）   |  0.49 KB |  1 KB |
-| 全関数（`moji-toolkit/tables` を除く） | 14.54 KB | 15 KB |
+| 全関数（`moji-toolkit/tables` を除く） | 15.79 KB | 16 KB |
 | `moji-toolkit/tables`                  | 15.53 KB | 29 KB |
 
 変換表は `TextDecoder` から実行時に作るため、表のデータはバンドルに入りません。

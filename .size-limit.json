@@ -34,7 +34,7 @@
     "limit": "6 KB",
     "gzip": true
   },
-  { "name": "all", "path": "dist/index.mjs", "import": "*", "limit": "15 KB", "gzip": true },
+  { "name": "all", "path": "dist/index.mjs", "import": "*", "limit": "16 KB", "gzip": true },
   {
     "name": "moji-toolkit/tables",
     "path": "dist/tables/index.mjs",
@@ -96,6 +96,13 @@
     "path": "dist/number/kanjiToNumber.mjs",
     "import": "{ kanjiToNumber }",
     "limit": "1 KB",
+    "gzip": true
+  },
+  {
+    "name": "parseWareki (deep import)",
+    "path": "dist/date/parseWareki.mjs",
+    "import": "{ parseWareki }",
+    "limit": "2 KB",
     "gzip": true
   }
 ]
