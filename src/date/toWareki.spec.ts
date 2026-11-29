@@ -75,8 +75,17 @@ test.each([
   [{ year: 2024, day: 1 }],
   [{ year: 1872, month: 12, day: 31 }],
   [{ year: 1872, month: 12 }],
+  [{ year: 2024, month: 1, day: 0 }],
+  [{ year: 2024, month: 1, day: 32 }],
+  [{ year: 2024, month: 1, day: Number.NaN }],
+  [{ year: 2024, month: 1.5 }],
 ])('toWareki は範囲の外の %j のとき RangeError を投げる', (date) => {
   expect(() => toWareki(date)).toThrow(RangeError);
+});
+
+test('toWareki は numerals と gannen が null のとき省いたときと同じ書き方にする', () => {
+  const date = { year: 2019, month: 5, day: 1 };
+  expect(toWareki(date, { numerals: null, gannen: null } as never)).toBe(toWareki(date));
 });
 
 /** 往復で同じ年月日に戻らなかったものを集める */

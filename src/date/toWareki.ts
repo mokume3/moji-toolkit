@@ -26,8 +26,8 @@ function assertNumber(value: unknown, name: string): void {
  * @param options.numerals - 数の書き方。`'arabic'`（算用数字。既定）・`'kanji'`（漢数字）
  * @param options.gannen - `true`（既定）なら年が 1 のとき「元年」と書く。`false` なら「1年」と書く
  * @returns 和暦の文字列
- * @throws {TypeError} `date` がオブジェクトでないとき、`year`・`month`・`day` が数値でないとき、`options.numerals` が上の 2 つ以外のとき、`options.gannen` が真偽値でないとき
- * @throws {RangeError} 年月日が範囲の外のとき、整数でないとき、ない日付のとき、`month` がなく `day` だけあるとき
+ * @throws {TypeError} `date` がオブジェクトでないとき、`year`・`month`・`day` が数値でないとき、`options.numerals` が `'arabic'`・`'kanji'` 以外のとき、`options.gannen` が真偽値でないとき（`options.numerals`・`options.gannen` の `undefined` と `null` は省いたものとして既定になる）
+ * @throws {RangeError} 年月日が範囲の外のとき、整数でないとき、ない日付のとき、`month` がなく `day` だけあるとき、月を含む日付が 1873 年 1 月 1 日より前のとき
  *
  * @example
  * toWareki({ year: 2024, month: 11, day: 29 }); // '令和6年11月29日'
