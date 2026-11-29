@@ -4,6 +4,7 @@ export type {
   EncodeOptions,
   Fallback,
   JisCharsetOptions,
+  KanaToRomajiOptions,
   NumberToKanjiOptions,
   ToWarekiOptions,
   Utf16EncodeOptions,

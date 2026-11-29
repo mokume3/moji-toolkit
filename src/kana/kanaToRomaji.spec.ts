@@ -1,0 +1,91 @@
+// cspell:disable -- ローマ字の例は辞書にない綴りばかりなので、このファイルは綴りを検査しない
+import { expect, test } from 'vitest';
+import { kanaToRomaji } from './kanaToRomaji';
+
+test.each([
+  ['しんぶん', 'shinbun'],
+  ['マッチャ', 'matcha'],
+  ['きんえん', "kin'en"],
+  ['ラーメン', 'raamen'],
+  ['とうきょう', 'toukyou'],
+  ['しゃしゅしょ', 'shashusho'],
+  ['ちゃちゅちょ', 'chachucho'],
+  ['つ', 'tsu'],
+  ['ふ', 'fu'],
+  ['じゃじゅじょ', 'jajujo'],
+  ['ぢ', 'ji'],
+  ['づ', 'zu'],
+  ['を', 'o'],
+  ['きゃぎゃぴょ', 'kyagyapyo'],
+  ['ゔ', 'vu'],
+  ['ヴ', 'vu'],
+  ['ヷヸヹヺ', 'vavivevo'],
+  ['ゐゑ', 'ie'],
+  ['ヵヶ', 'kake'],
+  ['ファフィフェフォ', 'fafifefo'],
+  ['ティディ', 'tidi'],
+  ['トゥドゥ', 'tudu'],
+  ['ウィウェウォ', 'wiwewo'],
+  ['シェジェチェ', 'shejeche'],
+  ['ツァ', 'tsa'],
+  ['イェ', 'ye'],
+  ['デュ', 'dyu'],
+  ['ぁ', 'xa'],
+  ['ゃ', 'xya'],
+  ['ゎ', 'xwa'],
+  ['ほんや', "hon'ya"],
+  ['こんな', 'konna'],
+  ['んん', "n'n"],
+  ['かん', 'kan'],
+  ['ぐんま', 'gunma'],
+  ['きって', 'kitte'],
+  ['みっつ', 'mittsu'],
+  ['ざっし', 'zasshi'],
+  ['っ', 'xtsu'],
+  ['あっ', 'axtsu'],
+  ['っあ', 'xtsua'],
+  ['っな', 'xtsuna'],
+  ['っA', 'xtsuA'],
+  ['いっぱい', 'ippai'],
+  ['ー', '-'],
+  ['ンー', 'n-'],
+  ['コーヒー', 'koohii'],
+  ['東京タワー', '東京tawaa'],
+  ['ABC あ 123', 'ABC a 123'],
+  ['ｶﾅ', 'ｶﾅ'],
+  ['🍣か', '🍣ka'],
+  ['\ud800か', '\ud800ka'],
+  ['カタカナ', 'katakana'],
+  ['かたかな', 'katakana'],
+])('kanaToRomaji は %j を %j にする', (input, expected) => {
+  expect(kanaToRomaji(input)).toBe(expected);
+});
+
+test.each([
+  ['ふじさん', 'huzisan'],
+  ['しゃしゅしょ', 'syasyusyo'],
+  ['ちゃちゅちょ', 'tyatyutyo'],
+  ['つ', 'tu'],
+  ['じゃ', 'zya'],
+  ['ぢ', 'zi'],
+  ['まっちゃ', 'mattya'],
+  ['みっつ', 'mittu'],
+  ['っ', 'xtu'],
+  ['ファ', 'fa'],
+])('kanaToRomaji は訓令式で %j を %j にする', (input, expected) => {
+  expect(kanaToRomaji(input, { system: 'kunrei' })).toBe(expected);
+});
+
+test('kanaToRomaji はオプションの system が空なら省略時と同じ', () => {
+  expect(kanaToRomaji('ふ', {})).toBe('fu');
+  expect(kanaToRomaji('ふ', { system: undefined })).toBe('fu');
+  expect(kanaToRomaji('ふ', { system: null as never })).toBe('fu');
+  expect(kanaToRomaji('ふ', { system: 'hepburn' })).toBe('fu');
+});
+
+test('kanaToRomaji は不正な入力で TypeError', () => {
+  expect(() => kanaToRomaji(1 as never)).toThrow(TypeError);
+  expect(() => kanaToRomaji(null as never)).toThrow(TypeError);
+  expect(() => kanaToRomaji('あ', { system: 'passport' as never })).toThrow(TypeError);
+  expect(() => kanaToRomaji('あ', { system: 'passport' as never })).toThrow(/^moji-toolkit: /);
+});

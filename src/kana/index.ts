@@ -6,3 +6,4 @@ export { toHankanaCase } from './toHankanaCase';
 export { toZenkanaCase } from './toZenkanaCase';
 export { toHankakuSpace } from './toHankakuSpace';
 export { toZenkakuSpace } from './toZenkakuSpace';
+export { kanaToRomaji } from './kanaToRomaji';

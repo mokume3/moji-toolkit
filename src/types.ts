@@ -55,6 +55,12 @@ export interface NumberToKanjiOptions {
   style?: 'unit' | 'positional' | 'daiji' | undefined;
 }
 
+/** `kanaToRomaji` のオプション */
+export interface KanaToRomajiOptions {
+  /** 書き方。`'hepburn'` はヘボン式、`'kunrei'` は訓令式。既定は `'hepburn'` */
+  system?: 'hepburn' | 'kunrei' | undefined;
+}
+
 /** 和暦の読み書きで使う西暦の年月日。`month`・`day` は書かれていないとき `undefined` */
 export interface WarekiDate {
   /** 西暦の年 */
