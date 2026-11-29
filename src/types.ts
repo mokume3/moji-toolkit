@@ -45,3 +45,12 @@ export interface KanaCharsetOptions {
    */
   allow?: string | undefined;
 }
+
+/** `numberToKanji` のオプション */
+export interface NumberToKanjiOptions {
+  /**
+   * 書き方。`'unit'` は単位を使う（千二百三十四）、`'positional'` は数字を並べる（一二三四）、
+   * `'daiji'` は大字で単位を使う（壱阡弐佰参拾肆）。既定は `'unit'`
+   */
+  style?: 'unit' | 'positional' | 'daiji' | undefined;
+}

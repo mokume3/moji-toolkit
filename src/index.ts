@@ -4,6 +4,7 @@ export type {
   EncodeOptions,
   Fallback,
   JisCharsetOptions,
+  NumberToKanjiOptions,
   Utf16EncodeOptions,
 } from './types';
 export * from './text/index';

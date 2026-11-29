@@ -21,6 +21,7 @@ import {
   isJisx0212,
   isJisx0213,
   kanjiToNumber,
+  numberToKanji,
   isUtf8,
   jisToSjis,
   sjisToJis,
@@ -135,4 +136,14 @@ describe('文字列入力の検査', () => {
       expect(() => fn(new Uint8Array(1))).toThrow(TypeError);
     });
   }
+});
+
+describe('数値入力の検査', () => {
+  test('numberToKanji は数値以外で TypeError', () => {
+    expect(() => numberToKanji('1' as any)).toThrow(
+      /moji-toolkit: expected a number but got string\./,
+    );
+    expect(() => numberToKanji(null as any)).toThrow(/but got null/);
+    expect(() => numberToKanji(1n as any)).toThrow(TypeError);
+  });
 });
