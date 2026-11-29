@@ -244,7 +244,7 @@
     "lint:fix": "oxlint --fix",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "lint:package": "pnpm run build && publint && attw --pack . --include-entrypoints ./encoding/encodeSjis ./convert/sjisToUtf8 ./detect/isSjis ./charset/isJisx0208 ./kana/toHiraganaCase ./number/kanjiToNumber ./date/parseWareki ./text/base64Encode",
+    "lint:package": "pnpm run build && publint && attw --pack . --include-entrypoints ./encoding/encodeSjis ./convert/sjisToUtf8 ./detect/isSjis ./charset/isJisx0208 ./kana/toHiraganaCase ./number/kanjiToNumber ./date/parseWareki ./date/toWareki ./text/base64Encode",
     "spell": "cspell --no-progress --gitignore --dot .",
     "changeset": "changeset",
     "version-packages": "changeset version",

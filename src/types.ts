@@ -64,3 +64,11 @@ export interface WarekiDate {
   /** 日 */
   day?: number | undefined;
 }
+
+/** `toWareki` のオプション */
+export interface ToWarekiOptions {
+  /** 数の書き方。`'arabic'` は算用数字（令和6年）、`'kanji'` は漢数字（令和六年）。既定は `'arabic'` */
+  numerals?: 'arabic' | 'kanji' | undefined;
+  /** `true` なら年が 1 のとき「元年」と書く。`false` なら「1年」と書く。既定は `true` */
+  gannen?: boolean | undefined;
+}

@@ -5,6 +5,7 @@ export type {
   Fallback,
   JisCharsetOptions,
   NumberToKanjiOptions,
+  ToWarekiOptions,
   Utf16EncodeOptions,
   WarekiDate,
 } from './types';

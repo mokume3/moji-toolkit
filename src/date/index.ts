@@ -1,2 +1,3 @@
 export { parseWareki } from './parseWareki';
-export type { WarekiDate } from '../types';
+export { toWareki } from './toWareki';
+export type { ToWarekiOptions, WarekiDate } from '../types';
