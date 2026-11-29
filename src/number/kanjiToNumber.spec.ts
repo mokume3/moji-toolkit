@@ -28,6 +28,8 @@ test.each([
   ['玖萬', 90000],
   ['壹貳參肆伍陸柒捌玖', 123456789],
   ['壱万二千', 12000],
+  ['一万二千', 12000],
+  ['百〇', 100],
 ])('kanjiToNumber は %s を %d と読む', (s, n) => {
   expect(kanjiToNumber(s)).toBe(n);
 });
@@ -69,6 +71,7 @@ test.each([
   'abc',
   '京',
   '一京',
+  '一万12345',
   '😀',
 ])('kanjiToNumber は読めない %j を NaN にする', (s) => {
   expect(kanjiToNumber(s)).toBeNaN();

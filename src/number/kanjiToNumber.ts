@@ -134,8 +134,6 @@ export function kanjiToNumber(str: string): number {
       value = runValue;
     }
     if (final) {
-      // 大きい単位のない文字列は節が空であってはいけない
-      if (!sawBig && !sawSmall && runCount === 0) return Number.NaN;
       total += value;
     } else {
       // 大きい単位は大きい順で、前の節は省略できず 0 でもいけない
