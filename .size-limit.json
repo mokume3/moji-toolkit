@@ -34,7 +34,7 @@
     "limit": "6 KB",
     "gzip": true
   },
-  { "name": "all", "path": "dist/index.mjs", "import": "*", "limit": "14 KB", "gzip": true },
+  { "name": "all", "path": "dist/index.mjs", "import": "*", "limit": "15 KB", "gzip": true },
   {
     "name": "moji-toolkit/tables",
     "path": "dist/tables/index.mjs",
@@ -88,6 +88,13 @@
     "name": "base64Encode (deep import)",
     "path": "dist/text/base64Encode.mjs",
     "import": "{ base64Encode }",
+    "limit": "1 KB",
+    "gzip": true
+  },
+  {
+    "name": "kanjiToNumber (deep import)",
+    "path": "dist/number/kanjiToNumber.mjs",
+    "import": "{ kanjiToNumber }",
     "limit": "1 KB",
     "gzip": true
   }

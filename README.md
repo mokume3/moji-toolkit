@@ -25,7 +25,7 @@ import { encodeSjis } from 'moji-toolkit/encoding'; // 分類ごとの入口
 import { encodeSjis } from 'moji-toolkit/encoding/encodeSjis'; // 関数ごとの入口
 ```
 
-分類は `encoding`・`convert`・`detect`・`charset`・`kana`・`text` の 6 つです（[関数一覧](#関数一覧)）。
+分類は `encoding`・`convert`・`detect`・`charset`・`kana`・`number`・`text` の 7 つです（[関数一覧](#関数一覧)）。
 
 ### SJIS の CSV を生成する
 
@@ -217,6 +217,32 @@ isHankana('ｶﾞｯｺｳ'); // true
 | `toHankakuSpace` | 全角スペース → 半角スペース | `'a　b'` → `'a b'`               |
 | `toZenkakuSpace` | 半角スペース → 全角スペース | `'a b'` → `'a　b'`               |
 
+### number: 漢数字と数値の変換
+
+`moji-toolkit/number`（例: `moji-toolkit/number/kanjiToNumber`）
+
+| 関数                         | 内容          | 例                                       |
+| ---------------------------- | ------------- | ---------------------------------------- |
+| `kanjiToNumber(str)`         | 漢数字 → 数値 | `kanjiToNumber('千二百三十四')` → `1234` |
+| `numberToKanji(n, options?)` | 数値 → 漢数字 | `numberToKanji(1234)` → `'千二百三十四'` |
+
+`kanjiToNumber` は、単位を使う書き方（「千二百三十四」）と数字を並べる書き方（「二〇二四」）のどちらも読めます。算用数字・全角数字との混ぜ書き（「1万2千」）と大字（「壱萬弐阡」）も読めます。読めない書き方、空文字列、`Number.MAX_SAFE_INTEGER` を超える値は `NaN` を返します。
+
+```ts
+import { kanjiToNumber, numberToKanji } from 'moji-toolkit/number';
+
+kanjiToNumber('二〇二四'); // 2024
+kanjiToNumber('1万2千'); // 12000
+kanjiToNumber('壱萬弐阡'); // 12000
+kanjiToNumber('十百'); // NaN
+
+numberToKanji(1234); // '千二百三十四'
+numberToKanji(2024, { style: 'positional' }); // '二〇二四'
+numberToKanji(12000, { style: 'daiji' }); // '壱萬弐阡'
+```
+
+`numberToKanji` の `style` は 3 つです。`'unit'` は単位を使う書き方（既定）、`'positional'` は数字を並べる書き方、`'daiji'` は大字です。変えられるのは 0 以上 `Number.MAX_SAFE_INTEGER` 以下の整数で、範囲外の数は `RangeError` を投げます。戻り値は `kanjiToNumber` で同じ数に戻ります。オプションの型は `NumberToKanjiOptions` です。
+
 ### text: URL・Base64 とその他
 
 `moji-toolkit/text`（例: `moji-toolkit/text/urlEncode`）
@@ -244,8 +270,9 @@ isHankana('ｶﾞｯｺｳ'); // true
 | `sjisToUtf8`（関数ごとの入口から）     |  1.68 KB |  3 KB |
 | `isKatakana`（関数ごとの入口から）     |  0.44 KB |  1 KB |
 | `toHankanaCase`（関数ごとの入口から）  |  0.89 KB |  1 KB |
+| `kanjiToNumber`（関数ごとの入口から）  |  0.63 KB |  1 KB |
 | `base64Encode`（関数ごとの入口から）   |  0.49 KB |  1 KB |
-| 全関数（`moji-toolkit/tables` を除く） | 13.53 KB | 14 KB |
+| 全関数（`moji-toolkit/tables` を除く） | 14.54 KB | 15 KB |
 | `moji-toolkit/tables`                  | 15.53 KB | 29 KB |
 
 変換表は `TextDecoder` から実行時に作るため、表のデータはバンドルに入りません。
