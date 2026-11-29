@@ -4,7 +4,7 @@ import { expect, test } from 'vitest';
 
 // 分類の index.ts は手で書くため、ファイルとのずれをここで検出する（設計書 3.5）
 const root = resolve(import.meta.dirname, '..');
-const categories = ['encoding', 'convert', 'detect', 'charset', 'kana', 'text'];
+const categories = ['encoding', 'convert', 'detect', 'charset', 'kana', 'number', 'text'];
 
 /** src/<分類>/ の公開関数のファイル名（index.ts と .spec.ts を除く .ts）を拡張子なしで返す */
 function functionFiles(category: string): string[] {
@@ -37,7 +37,7 @@ test.each(categories)(
   },
 );
 
-test('全部入りと package.json の exports が 6 つの分類をすべて含む', async () => {
+test('全部入りと package.json の exports が 7 つの分類をすべて含む', async () => {
   const all = functionExports(await import('../src/index'));
   for (const c of categories) {
     const names = functionExports(await import(/* @vite-ignore */ `../src/${c}/index`));

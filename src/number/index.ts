@@ -1,0 +1,1 @@
+export { kanjiToNumber } from './kanjiToNumber';

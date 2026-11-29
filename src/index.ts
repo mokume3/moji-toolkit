@@ -8,6 +8,7 @@ export type {
 } from './types';
 export * from './text/index';
 export * from './kana/index';
+export * from './number/index';
 export * from './charset/index';
 export * from './encoding/index';
 export * from './detect/index';

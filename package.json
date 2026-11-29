@@ -167,6 +167,26 @@
         "default": "./dist/kana/*.cjs"
       }
     },
+    "./number": {
+      "import": {
+        "types": "./dist/number/index.d.mts",
+        "default": "./dist/number/index.mjs"
+      },
+      "require": {
+        "types": "./dist/number/index.d.cts",
+        "default": "./dist/number/index.cjs"
+      }
+    },
+    "./number/*": {
+      "import": {
+        "types": "./dist/number/*.d.mts",
+        "default": "./dist/number/*.mjs"
+      },
+      "require": {
+        "types": "./dist/number/*.d.cts",
+        "default": "./dist/number/*.cjs"
+      }
+    },
     "./text": {
       "import": {
         "types": "./dist/text/index.d.mts",
@@ -204,7 +224,7 @@
     "lint:fix": "oxlint --fix",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "lint:package": "pnpm run build && publint && attw --pack . --include-entrypoints ./encoding/encodeSjis ./convert/sjisToUtf8 ./detect/isSjis ./charset/isJisx0208 ./kana/toHiraganaCase ./text/base64Encode",
+    "lint:package": "pnpm run build && publint && attw --pack . --include-entrypoints ./encoding/encodeSjis ./convert/sjisToUtf8 ./detect/isSjis ./charset/isJisx0208 ./kana/toHiraganaCase ./number/kanjiToNumber ./text/base64Encode",
     "spell": "cspell --no-progress --gitignore --dot .",
     "changeset": "changeset",
     "version-packages": "changeset version",
