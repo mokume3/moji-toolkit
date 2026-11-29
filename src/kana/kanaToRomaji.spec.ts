@@ -63,6 +63,8 @@ test.each([
 
 test.each([
   ['っっか', 'xtsukka'],
+  ['っま', 'xtsuma'],
+  ['っみゃ', 'xtsumya'],
   ['っっ', 'xtsuxtsu'],
   ['っぁ', 'xtsuxa'],
   ['aー', 'a-'],
@@ -75,6 +77,7 @@ test.each([
 
 test('kanaToRomaji は訓令式でも「っっ」を単独の形で書く', () => {
   expect(kanaToRomaji('っっか', { system: 'kunrei' })).toBe('xtukka');
+  expect(kanaToRomaji('っま', { system: 'kunrei' })).toBe('xtuma');
 });
 
 test('kanaToRomaji は「ー」の多い長い入力を速く変える', () => {

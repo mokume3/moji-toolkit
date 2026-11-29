@@ -93,8 +93,8 @@ export function kanaToRomaji(str: string, options?: KanaToRomajiOptions): string
         if (m > 0) {
           const head = next[0].charAt(0);
           const first = next[0].charCodeAt(0);
-          // a i u e o n 以外の小文字が子音。x は「っ」や小さいかなで、重ねると読み戻せないので除く
-          if ('aiueonx'.indexOf(head) < 0 && first >= 0x61 && first <= 0x7a) {
+          // a i u e o n m 以外の小文字が子音。x は「っ」や小さいかなで、m は mm を「ん」+ m と読むので、重ねると読み戻せないため除く
+          if ('aiueonmx'.indexOf(head) < 0 && first >= 0x61 && first <= 0x7a) {
             // ヘボン式の ch は t を重ねる（matcha）
             last = kunrei === 0 && next[0].startsWith('ch') ? 't' : head;
             out += last;

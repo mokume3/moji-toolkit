@@ -163,16 +163,10 @@ const S = 'あいうえおかきくけこさしすせそたちつてとなにぬ
   .concat(['ぴゃ', 'ぴゅ', 'ぴょ', 'みゃ', 'みゅ', 'みょ', 'りゃ', 'りゅ', 'りょ', 'っ']);
 const T = ['ん', 'っ', 'あ', 'な', 'にゃ', 'や', 'ち', 'つ', 'し'];
 
-test('romajiToKana は mma を設計書どおり「んま」と読む', () => {
-  expect(romajiToKana(kanaToRomaji('っま'))).toBe('んま');
-});
-
 test('romajiToKana は kanaToRomaji の出力を読み戻せる', () => {
   const inputs: string[] = [];
   for (const a of S) {
     for (const b of S) {
-      // 「っ」+ ま行は mma と書かれ、設計書 4 章の「m に m が続けば ん」で「んま」と読むので、往復に入れない
-      if (a === 'っ' && 'まみむめも'.includes(b.charAt(0))) continue;
       inputs.push(a + b);
     }
   }
@@ -189,6 +183,6 @@ test('romajiToKana は kanaToRomaji の出力を読み戻せる', () => {
       if (back !== s) wrong.push({ s, system, romaji, back });
     }
   }
-  expect(inputs.length).toBe(S.length ** 2 - 8 + T.length ** 3);
+  expect(inputs.length).toBe(S.length ** 2 + T.length ** 3);
   expect(wrong).toEqual([]);
 });
