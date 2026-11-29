@@ -102,7 +102,7 @@ function isVowel(c: number): boolean {
  *
  * ヘボン式・訓令式・IME の打ち方（`nn`・`xtu`・`la` など）のどれで書いたものも読む。
  * 英字は大文字と小文字を同じに扱う。読めない英字と、英字でない文字はそのまま残す。
- * `-` は「ー」にする。カタカナにしたいときは `toKatakanaCase` を重ねる。
+ * 英字から読んだかなの後の `-` は「ー」にする。数字の間などの `-` はそのまま残す。カタカナにしたいときは `toKatakanaCase` を重ねる。
  *
  * @param str - 変換する文字列
  * @returns ひらがなにした文字列
@@ -112,6 +112,8 @@ function isVowel(c: number): boolean {
  * romajiToKana('konnichiha'); // 'こんにちは'
  * romajiToKana('shimbun'); // 'しんぶん'
  * romajiToKana('huzisan'); // 'ふじさん'
+ * romajiToKana('ra-men'); // 'らーめん'
+ * romajiToKana('2024-11-30'); // '2024-11-30'
  */
 export function romajiToKana(str: string): string {
   assertString(str);
@@ -119,18 +121,23 @@ export function romajiToKana(str: string): string {
   const len = str.length;
   let out = '';
   let i = 0;
+  // 直前の出力が、英字から読んだかなか、そこから続く「ー」か。「-」を「ー」にしてよいかの判定に使う
+  let afterKana = false;
   while (i < len) {
     const raw = str.charCodeAt(i);
     const c = lower(raw);
     if (!isLetter(c)) {
-      if (raw === 0x2d) {
+      if (raw === 0x2d && afterKana) {
         out += 'ー';
       } else {
         out += str.charAt(i);
+        afterKana = false;
       }
       i += 1;
       continue;
     }
+    // これ以降の分岐は、かなを出すか、読めない英字を写すかのどちらか（写すときは下で戻す）
+    afterKana = true;
     const c1 = i + 1 < len ? lower(str.charCodeAt(i + 1)) : 0;
     if (c === 0x6e) {
       // n: 母音・y が続けば次と合わせて読む。当たらなければ「ん」
@@ -208,6 +215,7 @@ export function romajiToKana(str: string): string {
     }
     if (!matched) {
       out += str.charAt(i);
+      afterKana = false;
       i += 1;
     }
   }

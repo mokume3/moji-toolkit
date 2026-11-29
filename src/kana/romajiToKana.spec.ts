@@ -116,6 +116,37 @@ test.each([
   expect(romajiToKana(input)).toBe(expected);
 });
 
+test.each([
+  ['2024-11-30', '2024-11-30'],
+  ['03-1234-5678', '03-1234-5678'],
+  ['-', '-'],
+  ['-a', '-あ'],
+  ['q-', 'q-'],
+  ['ka -', 'か -'],
+  ['n-', 'んー'],
+  ['a--', 'あーー'],
+])('romajiToKana は %j の「-」を読んで %j にする', (input, expected) => {
+  expect(romajiToKana(input)).toBe(expected);
+});
+
+test.each([
+  ['dyu', 'ぢゅ'],
+  ['dyo', 'ぢょ'],
+  ['dwu', 'どぅ'],
+  ['jyu', 'じゅ'],
+  ['jyo', 'じょ'],
+  ['li', 'ぃ'],
+  ['lu', 'ぅ'],
+  ['le', 'ぇ'],
+  ['lo', 'ぉ'],
+  ['lya', 'ゃ'],
+  ['lyu', 'ゅ'],
+  ['lwa', 'ゎ'],
+  ['ltsu', 'っ'],
+])('romajiToKana は IME の打ち方 %s を %s と読む', (input, expected) => {
+  expect(romajiToKana(input)).toBe(expected);
+});
+
 test('romajiToKana は文字列でない引数に TypeError を投げる', () => {
   expect(() => romajiToKana(1 as never)).toThrow(TypeError);
   expect(() => romajiToKana(null as never)).toThrow(TypeError);
