@@ -6,10 +6,12 @@ export type {
   JisCharsetOptions,
   NumberToKanjiOptions,
   Utf16EncodeOptions,
+  WarekiDate,
 } from './types';
 export * from './text/index';
 export * from './kana/index';
 export * from './number/index';
+export * from './date/index';
 export * from './charset/index';
 export * from './encoding/index';
 export * from './detect/index';

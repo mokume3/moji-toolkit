@@ -167,6 +167,26 @@
         "default": "./dist/kana/*.cjs"
       }
     },
+    "./date": {
+      "import": {
+        "types": "./dist/date/index.d.mts",
+        "default": "./dist/date/index.mjs"
+      },
+      "require": {
+        "types": "./dist/date/index.d.cts",
+        "default": "./dist/date/index.cjs"
+      }
+    },
+    "./date/*": {
+      "import": {
+        "types": "./dist/date/*.d.mts",
+        "default": "./dist/date/*.mjs"
+      },
+      "require": {
+        "types": "./dist/date/*.d.cts",
+        "default": "./dist/date/*.cjs"
+      }
+    },
     "./number": {
       "import": {
         "types": "./dist/number/index.d.mts",
@@ -224,7 +244,7 @@
     "lint:fix": "oxlint --fix",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "lint:package": "pnpm run build && publint && attw --pack . --include-entrypoints ./encoding/encodeSjis ./convert/sjisToUtf8 ./detect/isSjis ./charset/isJisx0208 ./kana/toHiraganaCase ./number/kanjiToNumber ./text/base64Encode",
+    "lint:package": "pnpm run build && publint && attw --pack . --include-entrypoints ./encoding/encodeSjis ./convert/sjisToUtf8 ./detect/isSjis ./charset/isJisx0208 ./kana/toHiraganaCase ./number/kanjiToNumber ./date/parseWareki ./text/base64Encode",
     "spell": "cspell --no-progress --gitignore --dot .",
     "changeset": "changeset",
     "version-packages": "changeset version",

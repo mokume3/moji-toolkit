@@ -4,7 +4,7 @@ export default defineConfig({
   entry: [
     'src/index.ts',
     'src/tables/index.ts',
-    ...['encoding', 'convert', 'detect', 'charset', 'kana', 'number', 'text'].map(
+    ...['encoding', 'convert', 'detect', 'charset', 'kana', 'number', 'date', 'text'].map(
       (c) => `src/${c}/index.ts`,
     ),
   ],

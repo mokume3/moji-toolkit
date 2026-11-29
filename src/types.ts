@@ -54,3 +54,13 @@ export interface NumberToKanjiOptions {
    */
   style?: 'unit' | 'positional' | 'daiji' | undefined;
 }
+
+/** 和暦の読み書きで使う西暦の年月日。`month`・`day` は書かれていないとき `undefined` */
+export interface WarekiDate {
+  /** 西暦の年 */
+  year: number;
+  /** 月（1〜12） */
+  month?: number | undefined;
+  /** 日 */
+  day?: number | undefined;
+}

@@ -5,7 +5,7 @@ import { expect, test } from 'vitest';
 // JSDoc の @example が実際の動きとずれていないことを確かめる。
 // 例は 1 行に 1 つ、「呼び出し; // 期待する結果」の形で書く決まりにしている
 const root = resolve(import.meta.dirname, '..');
-const categories = ['encoding', 'convert', 'detect', 'charset', 'kana', 'number', 'text'];
+const categories = ['encoding', 'convert', 'detect', 'charset', 'kana', 'number', 'date', 'text'];
 
 interface Example {
   call: string;

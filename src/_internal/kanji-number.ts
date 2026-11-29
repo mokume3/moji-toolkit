@@ -3,7 +3,7 @@
  * 大きい単位は 10^4・10^8・10^12、ほかの文字は -1 を返す。
  * 数字と単位は値の範囲が重ならないので、1 つの数で区別できる。
  */
-function charValue(c: number): number {
+export function charValue(c: number): number {
   if (c >= 0x30 && c <= 0x39) return c - 0x30; // 0-9
   if (c >= 0xff10 && c <= 0xff19) return c - 0xff10; // ０-９
   switch (c) {
