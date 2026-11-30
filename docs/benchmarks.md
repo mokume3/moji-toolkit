@@ -1,6 +1,6 @@
 # ベンチマーク
 
-moji-toolkit と encoding.js（`encoding-japanese` 2.5.0）の速度比較。
+moji-toolkit と encoding.js（`encoding-japanese` 2.5.0）の速度比較。moji-toolkit の関数ごとの速さは [benchmarks-functions.md](benchmarks-functions.md) にある。
 
 ## 環境
 
