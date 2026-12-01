@@ -91,6 +91,7 @@ describe('encodeUtf8 は孤立サロゲートの有無で経路が変わって�
     ['逆順のペア', pad + '\uDC00\uD800' + pad],
     ['BOM', '﻿' + pad],
   ];
+
   test.each(inputs)('%s', (_, s) => {
     expect(bytesMismatch(encodeUtf8(s), oracleEncode(s, 'UTF8'))).toBeNull();
   });

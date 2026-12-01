@@ -31,7 +31,9 @@
     "typescript/prefer-optional-chain": "error",
     "unicorn/prefer-node-protocol": "error",
     "unicorn/prefer-number-properties": "error",
-    "vitest/consistent-test-it": ["error", { "fn": "test", "withinDescribe": "test" }]
+    "vitest/consistent-test-it": ["error", { "fn": "test", "withinDescribe": "test" }],
+    "vitest/padding-around-describe-blocks": "error",
+    "vitest/padding-around-test-blocks": "error"
   },
   "overrides": [
     {

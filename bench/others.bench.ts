@@ -43,6 +43,7 @@ const pairs: [string, string, (s: string) => unknown, (b: Uint8Array) => unknown
 for (const [code, label, enc, dec, data] of pairs) {
   conv(code, 'UNICODE', str, 'arraybuffer');
   conv('UNICODE', code, data, 'string');
+
   describe(label, () => {
     compare(
       test,
