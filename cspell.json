@@ -69,6 +69,6 @@
     "Zenkaku",
     "ZENKANA"
   ],
-  "ignoreWords": ["KKTT", "QUJD"],
+  "ignoreWords": ["KKTT", "QUJD", "QUJDRA"],
   "import": []
 }
