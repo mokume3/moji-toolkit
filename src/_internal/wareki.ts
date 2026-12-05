@@ -31,12 +31,17 @@ export function daysInMonth(year: number, month: number): number {
   return month === 4 || month === 6 || month === 9 || month === 11 ? 30 : 31;
 }
 
-/** その日を含む元号の `ERAS` の添字。明治の始まりより前は -1 */
+/**
+ * その日を含む元号の `ERAS` の添字。明治の始まり（1868-01-01）より前の日は渡さない
+ * （`toWareki` が先に `RangeError` にする）ので、大正より前はすべて明治（0）とする
+ */
 export function eraAt(year: number, month: number, day: number): number {
   const key = (year * 100 + month) * 100 + day;
-  for (let i = ERAS.length - 1; i >= 0; i--) {
+  let i = ERAS.length - 1;
+  while (i > 0) {
     const e = ERAS[i];
-    if (key >= (e.year * 100 + e.month) * 100 + e.day) return i;
+    if (key >= (e.year * 100 + e.month) * 100 + e.day) break;
+    i--;
   }
-  return -1;
+  return i;
 }

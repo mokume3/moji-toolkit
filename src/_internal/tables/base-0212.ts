@@ -20,7 +20,7 @@ let cached: Uint16Array | null = null;
 export function getJis0212Base(): Uint16Array | null {
   const installed = getInstalledTables();
   if (installed) return installed.jis0212;
-  if (cached === null) cached = buildJis0212BaseFromTextDecoder();
+  cached ??= buildJis0212BaseFromTextDecoder();
   return cached;
 }
 

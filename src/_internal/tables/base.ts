@@ -55,7 +55,7 @@ let cached: Uint16Array | null = null;
 export function getJis0208Base(): Uint16Array | null {
   const installed = getInstalledTables();
   if (installed) return installed.jis0208;
-  if (cached === null) cached = buildJis0208BaseFromTextDecoder();
+  cached ??= buildJis0208BaseFromTextDecoder();
   return cached;
 }
 

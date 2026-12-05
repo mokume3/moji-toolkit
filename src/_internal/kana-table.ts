@@ -25,18 +25,33 @@ const ZENKANA: readonly number[] = [
 ];
 
 export const HANKANA_BASE = 0x3000;
-export const HANKANA_MARKS: readonly number[] = [0xff9e, 0xff9f];
 
-let hankanaTable: Uint16Array | undefined;
+let hankanaTable: Uint32Array | undefined;
 let zenkanaTable: Uint16Array | undefined;
 
-/** index = 全角コードポイント - HANKANA_BASE。対応なしは 0 */
-export function getHankanaTable(): Uint16Array {
+/**
+ * index = 全角コードポイント - HANKANA_BASE。値は半角の 1 単位目を下位 16 ビット、濁点・半濁点（ﾞ・ﾟ）が
+ * 続くときはそれを上位 16 ビットに詰めた数。対応なしは 0。
+ * 文字ごとに濁音・半濁音の範囲を順に調べるより、1 回引くだけで済む
+ */
+export function getHankanaTable(): Uint32Array {
   if (!hankanaTable) {
-    const t = new Uint16Array(0x100);
+    const t = new Uint32Array(0x100);
     for (let i = 0; i < HANKANA_PAIRS.length; i += 2) {
       t[HANKANA_PAIRS[i] - HANKANA_BASE] = HANKANA_PAIRS[i + 1];
     }
+    // 濁音（ガ〜ド・バ〜ボ）は前の清音に ﾞ、半濁音（パ〜ポ）は 2 つ前の清音に ﾟ を続ける。
+    // 表にある清音（ッ も含む）は上で埋まっているので、空いている所だけ埋める
+    for (let c = 0x30ab; c <= 0x30dd; c++) {
+      const at = c - HANKANA_BASE;
+      if (t[at] !== 0 || (c > 0x30c9 && c < 0x30cf)) continue;
+      const handakuten = c >= 0x30cf && c % 3 === 2;
+      t[at] = t[at - (handakuten ? 2 : 1)] | ((handakuten ? 0xff9f : 0xff9e) << 16);
+    }
+    // ヴ・ヷ・ヺ は ｳ・ﾜ・ｦ に ﾞ を続ける
+    t[0x30f4 - HANKANA_BASE] = 0xff73 | (0xff9e << 16);
+    t[0x30f7 - HANKANA_BASE] = 0xff9c | (0xff9e << 16);
+    t[0x30fa - HANKANA_BASE] = 0xff66 | (0xff9e << 16);
     hankanaTable = t;
   }
   return hankanaTable;
@@ -45,9 +60,4 @@ export function getHankanaTable(): Uint16Array {
 /** index = 半角コードポイント - 0xFF61 */
 export function getZenkanaTable(): Uint16Array {
   return (zenkanaTable ??= Uint16Array.from(ZENKANA));
-}
-
-/** 「ヴ」「ワ゛」「ヲ゛」の半角基底 */
-export function hankanaSonant(c: number): number {
-  return c === 0x30f4 ? 0xff73 : c === 0x30f7 ? 0xff9c : 0xff66;
 }

@@ -1,5 +1,6 @@
 // cspell:disable -- ローマ字の例は辞書にない綴りばかりなので、このファイルは綴りを検査しない
 import { expect, test } from 'vitest';
+import { forEachRomaji, IME_KANA, IME_KEYS } from '../_internal/romaji';
 import { kanaToRomaji } from './kanaToRomaji';
 import { romajiToKana } from './romajiToKana';
 
@@ -216,4 +217,31 @@ test('romajiToKana は kanaToRomaji の出力を読み戻せる', () => {
   }
   expect(inputs.length).toBe(S.length ** 2 + T.length ** 3);
   expect(wrong).toEqual([]);
+});
+
+test('romajiToKana は長い入力でも、短く切って変えたものをつないだ結果と一致する', () => {
+  // 区切りの前後で読みが変わらないよう、区切りの前を空白にする
+  const parts = ['kyakkya🍣n\ud800a-ramen ', 'XTSU shimbun ltsu ', "nn\udfffn'a vyu ", 'q tch ~ '];
+  let long = '';
+  let expected = '';
+  for (let k = 0; k < 600; k++) {
+    const part = parts[k % parts.length];
+    long += part;
+    expected += romajiToKana(part);
+  }
+  expect(romajiToKana(long)).toBe(expected);
+});
+
+test('romajiToKana の表は、どの組でもかなの単位数がローマ字の字数を超えない', () => {
+  // 出力を入力と同じ長さの Uint16Array に書く前提。崩れると、範囲外の書き込みが捨てられて末尾が欠ける
+  const longer: string[] = [];
+  forEachRomaji((kana, hepburn, kunrei) => {
+    if (kana.length > hepburn.length) longer.push(kana + hepburn);
+    if (kana.length > kunrei.length) longer.push(kana + kunrei);
+  });
+  for (let i = 0; i < IME_KEYS.length; i++) {
+    if (IME_KANA[i].length > IME_KEYS[i].length) longer.push(IME_KANA[i] + IME_KEYS[i]);
+  }
+  expect(IME_KANA.length).toBe(IME_KEYS.length);
+  expect(longer).toEqual([]);
 });

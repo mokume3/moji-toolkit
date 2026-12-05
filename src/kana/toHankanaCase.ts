@@ -1,10 +1,5 @@
 import { assertString, convertedToString } from '../_internal/bytes';
-import {
-  getHankanaTable,
-  HANKANA_BASE,
-  HANKANA_MARKS,
-  hankanaSonant,
-} from '../_internal/kana-table';
+import { getHankanaTable, HANKANA_BASE } from '../_internal/kana-table';
 
 /**
  * 全角カタカナを半角カタカナにする。
@@ -27,25 +22,15 @@ export function toHankanaCase(str: string): string {
   let n = 0;
   for (let i = 0; i < len; i++) {
     const c = str.charCodeAt(i);
-    if (c >= 0x3001 && c <= 0x30fc) {
-      const t = table[c - HANKANA_BASE];
-      if (t !== 0) {
-        out[n++] = t;
-        continue;
-      }
-    }
-    if (c === 0x30f4 || c === 0x30f7 || c === 0x30fa) {
-      out[n++] = hankanaSonant(c);
-      out[n++] = 0xff9e;
-    } else if (c >= 0x30ab && c <= 0x30c9) {
-      out[n++] = table[c - 1 - HANKANA_BASE];
-      out[n++] = 0xff9e;
-    } else if (c >= 0x30cf && c <= 0x30dd) {
-      const d = c % 3;
-      out[n++] = table[c - d - HANKANA_BASE];
-      out[n++] = HANKANA_MARKS[d - 1];
-    } else {
+    const d = c - HANKANA_BASE;
+    // 表の範囲（U+3000〜U+30FF）の外なら 0 にする。(d | (0xff - d)) >> 31 は範囲外で -1、範囲内で 0。
+    // 漢字・かな・英字が混ざる文では「範囲内か」の分岐の予測が外れやすいので、分岐せずに表を引く
+    const t = (table[d & 0xff] & ~((d | (0xff - d)) >> 31)) >>> 0;
+    if (t === 0) {
       out[n++] = c;
+    } else {
+      out[n++] = t & 0xffff;
+      if (t > 0xffff) out[n++] = t >>> 16;
     }
   }
   return convertedToString(str, out, n);

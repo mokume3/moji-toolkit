@@ -153,3 +153,21 @@ export function describeJisFamilyEncode(
     );
   });
 }
+
+/**
+ * TextDecoder で復号する長さ（256 バイト以上）の UTF-16 の入力。正しい列のほか、孤立サロゲート・
+ * 途中の BOM（U+FEFF・U+FFFE）・奇数長（最後の 1 バイト）を含む、自前の復号に戻るべき列も入れる
+ */
+export function longUtf16Inputs(encode: (str: string) => Uint8Array): Uint8Array[] {
+  const base = 'あいうえおカキクケコ漢字ABC🍣'.repeat(40);
+  const odd = encode(base);
+  return [
+    encode(base),
+    encode(base + '﻿' + base + '￾'),
+    encode(base + '\ud800' + base),
+    encode(base + '\udc00'),
+    encode('\ud83c' + base),
+    Uint8Array.of(...odd, 0x41),
+    Uint8Array.of(...odd.subarray(0, odd.length - 1)),
+  ];
+}

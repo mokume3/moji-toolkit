@@ -1,9 +1,9 @@
 // 関数ごとのベンチ（functions.bench.ts）を新しいプロセスで何回か走らせ、平均を表にする。
-// 回数は引数で渡す（既定 10 回。`pnpm bench:functions 3` で 3 回）。事前に `pnpm build` が必要
+// 回数は引数で渡す（既定 3 回。`pnpm bench:functions 10` で 10 回）。事前に `pnpm build` が必要
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
-const runs = Number(process.argv[2] ?? 10);
+const runs = Number(process.argv[2] ?? 3);
 if (!Number.isInteger(runs) || runs < 1) throw new Error(`回数が正しくない: ${process.argv[2]}`);
 
 mkdirSync('.vitest', { recursive: true });

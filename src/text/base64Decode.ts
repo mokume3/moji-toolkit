@@ -1,5 +1,10 @@
-import { decodeBase64Char } from '../_internal/base64';
+import { getBase64DecodeTable } from '../_internal/base64';
 import { assertString } from '../_internal/bytes';
+
+/** 文字（コード単位）c の 6 ビットの値。Base64 の文字でなければ -1（範囲外の位置の NaN も -1） */
+function value(t: Int8Array, c: number): number {
+  return c < 0x80 ? t[c] : -1;
+}
 
 /**
  * Base64 文字列をバイト列にする。
@@ -15,6 +20,7 @@ import { assertString } from '../_internal/bytes';
  */
 export function base64Decode(str: string): Uint8Array {
   assertString(str);
+  const t = getBase64DecodeTable();
   const len = str.length;
   const out = new Uint8Array(Math.ceil(len / 4) * 3 + 3);
   let n = 0;
@@ -22,13 +28,13 @@ export function base64Decode(str: string): Uint8Array {
   while (i < len) {
     let c1: number;
     do {
-      c1 = decodeBase64Char(str.charCodeAt(i++));
+      c1 = value(t, str.charCodeAt(i++));
     } while (i < len && c1 === -1);
     if (c1 === -1) break;
 
     let c2: number;
     do {
-      c2 = decodeBase64Char(str.charCodeAt(i++));
+      c2 = value(t, str.charCodeAt(i++));
     } while (i < len && c2 === -1);
     if (c2 === -1) break;
 
@@ -38,7 +44,7 @@ export function base64Decode(str: string): Uint8Array {
     do {
       c3 = str.charCodeAt(i++);
       if (c3 === 61) return out.slice(0, n);
-      c3 = decodeBase64Char(c3);
+      c3 = value(t, c3);
     } while (i < len && c3 === -1);
     if (c3 === -1) break;
 
@@ -48,7 +54,7 @@ export function base64Decode(str: string): Uint8Array {
     do {
       c4 = str.charCodeAt(i++);
       if (c4 === 61) return out.slice(0, n);
-      c4 = decodeBase64Char(c4);
+      c4 = value(t, c4);
     } while (i < len && c4 === -1);
     if (c4 === -1) break;
 

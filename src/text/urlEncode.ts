@@ -1,4 +1,4 @@
-import { toBytes } from '../_internal/bytes';
+import { asciiToString, toBytes } from '../_internal/bytes';
 import type { BytesInput } from '../types';
 
 const HEX = '0123456789ABCDEF';
@@ -16,7 +16,9 @@ const HEX = '0123456789ABCDEF';
 export function urlEncode(data: BytesInput): string {
   const bytes = toBytes(data);
   const len = bytes.length;
-  let out = '';
+  // 出力はすべて ASCII なので、1 文字ずつ連結せずにバイト列へ書いてから一度に文字列にする
+  const out = new Uint8Array(len * 3);
+  let n = 0;
   for (let i = 0; i < len; i++) {
     const b = bytes[i];
     if (
@@ -30,10 +32,12 @@ export function urlEncode(data: BytesInput): string {
       b === 0x5f ||
       b === 0x7e
     ) {
-      out += String.fromCharCode(b);
+      out[n++] = b;
     } else {
-      out += '%' + HEX[b >> 4] + HEX[b & 0xf];
+      out[n++] = 0x25;
+      out[n++] = HEX.charCodeAt(b >> 4);
+      out[n++] = HEX.charCodeAt(b & 0xf);
     }
   }
-  return out;
+  return asciiToString(out, n);
 }

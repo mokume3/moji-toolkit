@@ -109,6 +109,7 @@ function writeRawFallback(
     case 'error':
       // 足りないバイトは空欄になる（`[164, ]` のように。encoding.js と同じ）
       throw new Error('Character cannot be represented: [' + seq.join(', ') + ']');
+    case 'ignore':
     default:
       return;
   }

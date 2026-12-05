@@ -1,12 +1,14 @@
 /** Base64 の符号化に使う 64 文字 */
 export const BASE64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 
-/** Base64 の 1 文字（コード単位）を 6 ビットの値にする。Base64 の文字でなければ -1 */
-export function decodeBase64Char(c: number): number {
-  if (c >= 0x41 && c <= 0x5a) return c - 0x41;
-  if (c >= 0x61 && c <= 0x7a) return c - 0x61 + 26;
-  if (c >= 0x30 && c <= 0x39) return c - 0x30 + 52;
-  if (c === 0x2b) return 62;
-  if (c === 0x2f) return 63;
-  return -1;
+// ASCII の各文字の 6 ビットの値。Base64 の文字でなければ -1。最初に呼ばれたときに作る
+let decodeTable: Int8Array | undefined;
+
+/** ASCII の各文字（0x00〜0x7F）を 6 ビットの値にする表。Base64 の文字でなければ -1 */
+export function getBase64DecodeTable(): Int8Array {
+  if (decodeTable === undefined) {
+    decodeTable = new Int8Array(0x80).fill(-1);
+    for (let i = 0; i < 64; i++) decodeTable[BASE64_CHARS.charCodeAt(i)] = i;
+  }
+  return decodeTable;
 }

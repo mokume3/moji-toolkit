@@ -54,19 +54,24 @@ test('matchesAll with extra (astral and sequences)', () => {
   expect(matchesAll('\uD842あ', bits, false, extra)).toBe(false);
 });
 
-test('sequence lookup only for the five combining second units', () => {
+test('matchesAll は表で外れた単位だけ並びを調べる', () => {
   const bits = createBmpBitset();
   for (const c of [0x3042, 0x304b, 0x309a, 0x300, 0x301, 0x2e5, 0x2e9, 0x61]) addToBitset(bits, c);
   const sequences = new Set(['か゚', 'a\u0300', '\u02e5\u02e9']);
-  // 2 単位目が 5 種類のどれかで、並びに入っているもの
+  // 並びに入っているもの
   expect(matchesAll('か゚a\u0300\u02e5\u02e9', bits, true, { sequences })).toBe(true);
-  // 2 単位目は 5 種類のひとつだが、並びに入っていない（ビットも立っていなければ false）
+  // 2 単位目のビットが立っておらず、並びにも入っていなければ false
   const bare = createBmpBitset();
   addToBitset(bare, 0x3042);
   expect(matchesAll('あ\u309a', bare, false, { sequences })).toBe(false);
-  // 2 単位目が 5 種類以外の組は並びとして扱わず、1 単位ずつ調べる
-  // （並びとして調べていれば true になる組を使い、調べていないことを確かめる）
-  const onlyKa = createBmpBitset();
-  addToBitset(onlyKa, 0x304b);
-  expect(matchesAll('かあ', onlyKa, false, { sequences: new Set(['かあ']) })).toBe(false);
+  // 2 単位目のビットが立っていなくても、単独で含まれた直前の単位と並びになれば true
+  addToBitset(bare, 0x304b);
+  expect(matchesAll('か゚', bare, false, { sequences })).toBe(true);
+  // 1 単位目のビットが立っていなくても、次の単位と並びになれば true
+  const empty = createBmpBitset();
+  expect(matchesAll('か゚', empty, false, { sequences })).toBe(true);
+  // 並びの 2 単位目として読んだ単位は、次の単位と組ませない（先頭から並びを優先して読むのと同じ）
+  const chain = new Set(['ab', 'bc']);
+  expect(matchesAll('abc', empty, true, { sequences: chain })).toBe(false);
+  expect(matchesAll('bc', empty, true, { sequences: chain })).toBe(true);
 });

@@ -137,7 +137,7 @@ export function parseWareki(str: string): WarekiDate | null {
   }
 
   // 元号が始まる前は読まない。月だけなら、その月の終わりで比べる
-  const key = (year * 100 + month) * 100 + (day === undefined ? daysInMonth(year, month) : day);
+  const key = (year * 100 + month) * 100 + (day ?? daysInMonth(year, month));
   if (key < (era.year * 100 + era.month) * 100 + era.day) return null;
   // 明治 5 年以前の月日は旧暦
   if (year < 1873) return null;

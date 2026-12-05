@@ -57,7 +57,7 @@ export function finishSink(s: ByteSink): Uint8Array {
 
 const CHUNK = 8192;
 
-export function unitsToString(units: Uint16Array, length: number): string {
+export function unitsToString(units: Uint8Array | Uint16Array, length: number): string {
   if (length <= CHUNK) {
     return String.fromCharCode.apply(null, units.subarray(0, length) as unknown as number[]);
   }
@@ -69,6 +69,19 @@ export function unitsToString(units: Uint16Array, length: number): string {
     );
   }
   return out;
+}
+
+let asciiDecoder: TextDecoder | undefined;
+
+/**
+ * ASCII（0x00〜0x7F）だけのバイト列の先頭 length バイトを文字列にする。ASCII だけなら UTF-8 として読んでも
+ * 同じ文字になるので、長い入力では TextDecoder で一度に文字列にする（どの環境でも UTF-8 は使える）
+ */
+export function asciiToString(bytes: Uint8Array, length: number): string {
+  if (length >= 1024 && typeof TextDecoder === 'function') {
+    return (asciiDecoder ??= new TextDecoder()).decode(bytes.subarray(0, length));
+  }
+  return unitsToString(bytes, length);
 }
 
 let utf16leDecoder: TextDecoder | null | undefined;

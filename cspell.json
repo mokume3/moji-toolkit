@@ -10,6 +10,7 @@
   "dictionaryDefinitions": [],
   "dictionaries": [],
   "words": [
+    "aieo",
     "aiueo",
     "aiueon",
     "aiueonmx",
@@ -19,15 +20,18 @@
     "boms",
     "CFFIXED",
     "charsets",
+    "choon",
     "codepoint",
     "conv",
     "daiji",
+    "dakuten",
     "dbaeumer",
     "esbenp",
     "esbuild",
     "eucjp",
     "fullwidth",
     "gannen",
+    "handakuten",
     "Hankaku",
     "HANKANA",
     "huzisan",
@@ -55,6 +59,7 @@
     "shimbun",
     "shinbun",
     "SJIS",
+    "sokuon",
     "subarray",
     "tsdown",
     "tsrs",
@@ -68,6 +73,6 @@
     "Zenkaku",
     "ZENKANA"
   ],
-  "ignoreWords": ["KKTT", "QUJD"],
+  "ignoreWords": ["KKTT", "QUJD", "QUJDRA"],
   "import": []
 }
