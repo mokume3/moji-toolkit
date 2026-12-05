@@ -54,7 +54,7 @@ test('matchesAll with extra (astral and sequences)', () => {
   expect(matchesAll('\uD842あ', bits, false, extra)).toBe(false);
 });
 
-test('sequence lookup only when a unit is not in the bitset', () => {
+test('matchesAll は表で外れた単位だけ並びを調べる', () => {
   const bits = createBmpBitset();
   for (const c of [0x3042, 0x304b, 0x309a, 0x300, 0x301, 0x2e5, 0x2e9, 0x61]) addToBitset(bits, c);
   const sequences = new Set(['か゚', 'a\u0300', '\u02e5\u02e9']);

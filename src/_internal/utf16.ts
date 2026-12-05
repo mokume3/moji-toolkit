@@ -39,7 +39,9 @@ function createDecoder(label: string): TextDecoder | null {
 /**
  * 孤立サロゲートを含まない UTF-16 なら、TextDecoder で復号した文字列を返す（下の自前の復号と同じ結果になる）。
  * 孤立サロゲートを含むとき、短いとき、奇数長のとき（自前の復号は最後の 1 バイトからも 1 単位を作る）、
- * TextDecoder を作れないときは null
+ * TextDecoder を作れないときは null。
+ * 孤立サロゲートを含む入力は、投げるまで読んだ分だけ遅くなる（約 1MB の末尾に 1 つで 1.8ms → 2.2ms）。
+ * 先に孤立サロゲートを探すと正しい入力のたびに全体を走査することになるので、まれな不正な入力の側で払う
  */
 function decodeNative(data: Uint8Array, le: boolean, start: number): string | null {
   const size = data.length - start;
