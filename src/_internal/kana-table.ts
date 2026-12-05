@@ -61,8 +61,3 @@ export function getHankanaTable(): Uint32Array {
 export function getZenkanaTable(): Uint16Array {
   return (zenkanaTable ??= Uint16Array.from(ZENKANA));
 }
-
-/** 「ヴ」「ワ゛」「ヲ゛」の半角基底 */
-export function hankanaSonant(c: number): number {
-  return c === 0x30f4 ? 0xff73 : c === 0x30f7 ? 0xff9c : 0xff66;
-}

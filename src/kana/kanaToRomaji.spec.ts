@@ -139,3 +139,8 @@ test('kanaToRomaji は「っ」だけの長い入力で出力の確保を広げ�
   expect(kanaToRomaji('っ'.repeat(5000))).toBe('xtsu'.repeat(5000));
   expect(kanaToRomaji('ん'.repeat(3000) + 'あ')).toBe("n'".repeat(3000) + 'a');
 });
+
+test('kanaToRomaji は「っ」で出力が伸びた後に、かなでない文字が長く続いても確保を広げて写す', () => {
+  // 「っ」60 個で 240 字書いた後、残りの 100 字が初めの確保（(60 + 100) * 2 + 8 = 328）に収まらない
+  expect(kanaToRomaji('っ'.repeat(60) + 'A'.repeat(100))).toBe('xtsu'.repeat(60) + 'A'.repeat(100));
+});
