@@ -114,3 +114,28 @@ test('kanaToRomaji は不正な入力で TypeError', () => {
   expect(() => kanaToRomaji('あ', { system: 'passport' as never })).toThrow(TypeError);
   expect(() => kanaToRomaji('あ', { system: 'passport' as never })).toThrow(/^moji-toolkit: /);
 });
+
+test('kanaToRomaji は長い入力でも、短く切って変えたものをつないだ結果と一致する', () => {
+  // 「っ」「ん」「ー」が区切りの前後で読みを変えないよう、区切りの前を「。」にする
+  const parts = [
+    'きゃっきゃ🍣ん\ud800あーラーメン。',
+    'ヷヸヹヺっっ漢字ABCしんぶん。',
+    'っ。',
+    'ゔぁゔゅ\udfffきんえん。',
+  ];
+  for (const system of ['hepburn', 'kunrei'] as const) {
+    let long = '';
+    let expected = '';
+    for (let k = 0; k < 600; k++) {
+      const part = parts[k % parts.length];
+      long += part;
+      expected += kanaToRomaji(part, { system });
+    }
+    expect(kanaToRomaji(long, { system })).toBe(expected);
+  }
+});
+
+test('kanaToRomaji は「っ」だけの長い入力で出力の確保を広げる', () => {
+  expect(kanaToRomaji('っ'.repeat(5000))).toBe('xtsu'.repeat(5000));
+  expect(kanaToRomaji('ん'.repeat(3000) + 'あ')).toBe("n'".repeat(3000) + 'a');
+});

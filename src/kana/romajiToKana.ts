@@ -1,8 +1,18 @@
-import { assertString } from '../_internal/bytes';
-import { ROMAJI_TABLE } from '../_internal/romaji';
+import { assertString, convertedToString } from '../_internal/bytes';
+import { forEachRomaji } from '../_internal/romaji';
 
-// 小文字のローマ字 -> ひらがな。最初に呼ばれたときに作る
-let table: Map<string, string> | undefined;
+/**
+ * 小文字のローマ字 -> ひらがなの Trie。最初に呼ばれたときに作る。読むたびに文字列を作らずに済む。
+ * 節の番号 node の子は `next[node * 32 + (英字 - 0x60)]`（0 は子がない。根は 0 番で、子にはならない）。
+ * `kana[node]` は、根からその節までの綴りで読むかな。1 単位目を下位 16 ビット、2 単位目（なければ 0）を
+ * 上位 16 ビットに詰めた数で、0 は読めない
+ */
+interface Trie {
+  next: Int16Array;
+  kana: Int32Array;
+}
+
+let trie: Trie | undefined;
 
 // IME の打ち方。表の組と重なるものは、ここで決めた読みにする（設計書 4 章）
 const IME_KEYS = [
@@ -69,18 +79,51 @@ const IME_KANA = [
 // 表のローマ字の最長（xtsu・ltsu）
 const MAX_KEY = 4;
 
-function buildTable(): Map<string, string> {
-  const map = new Map<string, string>();
+/** かな（1 単位か 2 単位）を、Trie に入れる数にする */
+function valueOf(kana: string): number {
+  return kana.charCodeAt(0) | (kana.length > 1 ? kana.charCodeAt(1) << 16 : 0);
+}
+
+function buildTrie(): Trie {
+  const keys: string[] = [];
+  const values: number[] = [];
   // ヘボン式と訓令式で同じ綴りが別のかなに当たるときは、先に出てくる側（「ゕ」の ka より「か」）を残す
-  for (let i = 0; i < ROMAJI_TABLE.length; i += 3) {
-    for (let j = 1; j <= 2; j++) {
-      if (!map.has(ROMAJI_TABLE[i + j])) map.set(ROMAJI_TABLE[i + j], ROMAJI_TABLE[i]);
+  forEachRomaji((kana, hepburn, kunrei) => {
+    keys.push(hepburn, kunrei);
+    values.push(valueOf(kana), valueOf(kana));
+  });
+  // 節の数は、根と綴りの字数の合計を超えない
+  let capacity = 1;
+  for (let i = 0; i < keys.length; i++) capacity += keys[i].length;
+  for (let i = 0; i < IME_KEYS.length; i++) capacity += IME_KEYS[i].length;
+  const next = new Int16Array(capacity * 32);
+  const kana = new Int32Array(capacity);
+  let nodes = 1;
+  const insert = (key: string, value: number, overwrite: boolean): void => {
+    let node = 0;
+    for (let i = 0; i < key.length; i++) {
+      const at = node * 32 + (key.charCodeAt(i) - 0x60);
+      if (next[at] === 0) next[at] = nodes++;
+      node = next[at];
     }
-  }
-  for (let i = 0; i < IME_KEYS.length; i++) {
-    map.set(IME_KEYS[i], IME_KANA[i]);
-  }
-  return map;
+    if (overwrite || kana[node] === 0) kana[node] = value;
+  };
+  for (let i = 0; i < keys.length; i++) insert(keys[i], values[i], false);
+  // IME の打ち方は、表の組と重なっても上書きする
+  for (let i = 0; i < IME_KEYS.length; i++) insert(IME_KEYS[i], valueOf(IME_KANA[i]), true);
+  return { next: next.slice(0, nodes * 32), kana: kana.slice(0, nodes) };
+}
+
+// ん・っ・ー
+const N = 0x3093;
+const SOKUON = 0x3063;
+const CHOON = 0x30fc;
+
+/** 表の値のかなを out の n から書き、書いた後の位置を返す */
+function writeKana(out: Uint16Array, n: number, kana: number): number {
+  out[n++] = kana & 0xffff;
+  if (kana > 0xffff) out[n++] = kana >>> 16;
+  return n;
 }
 
 /** 英字 A〜Z を小文字にした符号を返す。ほかはそのまま */
@@ -117,9 +160,11 @@ function isVowel(c: number): boolean {
  */
 export function romajiToKana(str: string): string {
   assertString(str);
-  const t = (table ??= buildTable());
+  const { next, kana } = (trie ??= buildTrie());
   const len = str.length;
-  let out = '';
+  // どの組も、かなの単位数は読んだローマ字の字数を超えず、英字でない文字は 1 単位ずつ写すので、len で足りる
+  const out = new Uint16Array(len);
+  let n = 0;
   let i = 0;
   // 直前の出力が、英字から読んだかなか、そこから続く「ー」か。「-」を「ー」にしてよいかの判定に使う
   let afterKana = false;
@@ -128,9 +173,9 @@ export function romajiToKana(str: string): string {
     const c = lower(raw);
     if (!isLetter(c)) {
       if (raw === 0x2d && afterKana) {
-        out += 'ー';
+        out[n++] = CHOON;
       } else {
-        out += str.charAt(i);
+        out[n++] = raw;
         afterKana = false;
       }
       i += 1;
@@ -142,82 +187,78 @@ export function romajiToKana(str: string): string {
     if (c === 0x6e) {
       // n: 母音・y が続けば次と合わせて読む。当たらなければ「ん」
       if (isVowel(c1) || c1 === 0x79) {
-        const key = String.fromCharCode(c, c1);
-        let kana = t.get(key);
+        // n の節（根の子）から、次の 1 字、さらに次の 1 字と降りる
+        const node = next[next[0x6e - 0x60] * 32 + (c1 - 0x60)];
+        let value = kana[node];
         let used = 2;
-        if (kana === undefined && i + 2 < len) {
-          kana = t.get(key + String.fromCharCode(lower(str.charCodeAt(i + 2))));
-          used = 3;
+        if (value === 0 && node !== 0 && i + 2 < len) {
+          const c2 = lower(str.charCodeAt(i + 2));
+          if (isLetter(c2)) {
+            value = kana[next[node * 32 + (c2 - 0x60)]];
+            used = 3;
+          }
         }
-        if (kana !== undefined) {
-          out += kana;
+        if (value !== 0) {
+          n = writeKana(out, n, value);
           i += used;
           continue;
         }
-        out += 'ん';
+        out[n++] = N;
         i += 1;
         continue;
       }
       if (c1 === 0x27) {
-        out += 'ん';
+        out[n++] = N;
         i += 2;
         continue;
       }
       if (c1 === 0x6e) {
         // nn: 次が母音か y なら最初の n だけ（konna）、そうでなければ nn で「ん」（konnnichiha・kan）
         const c2 = i + 2 < len ? lower(str.charCodeAt(i + 2)) : 0;
-        if (isVowel(c2) || c2 === 0x79) {
-          out += 'ん';
-          i += 1;
-        } else {
-          out += 'ん';
-          i += 2;
-        }
+        out[n++] = N;
+        i += isVowel(c2) || c2 === 0x79 ? 1 : 2;
         continue;
       }
-      out += 'ん';
+      out[n++] = N;
       i += 1;
       continue;
     }
     if (c === 0x6d && (c1 === 0x62 || c1 === 0x6d || c1 === 0x70)) {
-      out += 'ん';
+      out[n++] = N;
       i += 1;
       continue;
     }
     if (c1 === c && !isVowel(c)) {
-      out += 'っ';
+      out[n++] = SOKUON;
       i += 1;
       continue;
     }
     if (c === 0x74 && c1 === 0x63 && i + 2 < len && lower(str.charCodeAt(i + 2)) === 0x68) {
-      out += 'っ';
+      out[n++] = SOKUON;
       i += 1;
       continue;
     }
-    // 長い組から当てる。英字が続く間だけ集める
-    let key = String.fromCharCode(c);
-    let end = 1;
-    while (end < MAX_KEY && i + end < len) {
-      const d = lower(str.charCodeAt(i + end));
+    // 英字が続く間だけ Trie を降り、読めた中で最も長い組を当てる
+    let node = next[c - 0x60];
+    let value = kana[node];
+    let used = 1;
+    for (let m = 1; node !== 0 && m < MAX_KEY && i + m < len; m++) {
+      const d = lower(str.charCodeAt(i + m));
       if (!isLetter(d)) break;
-      key += String.fromCharCode(d);
-      end += 1;
-    }
-    let matched = false;
-    for (let n = end; n >= 1; n--) {
-      const kana = t.get(n === end ? key : key.slice(0, n));
-      if (kana !== undefined) {
-        out += kana;
-        i += n;
-        matched = true;
-        break;
+      node = next[node * 32 + (d - 0x60)];
+      if (kana[node] !== 0) {
+        value = kana[node];
+        used = m + 1;
       }
     }
-    if (!matched) {
-      out += str.charAt(i);
+    if (value !== 0) {
+      n = writeKana(out, n, value);
+      i += used;
+    } else {
+      out[n++] = raw;
       afterKana = false;
       i += 1;
     }
   }
-  return out;
+  return convertedToString(str, out, n);
 }

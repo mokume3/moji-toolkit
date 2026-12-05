@@ -217,3 +217,16 @@ test('romajiToKana は kanaToRomaji の出力を読み戻せる', () => {
   expect(inputs.length).toBe(S.length ** 2 + T.length ** 3);
   expect(wrong).toEqual([]);
 });
+
+test('romajiToKana は長い入力でも、短く切って変えたものをつないだ結果と一致する', () => {
+  // 区切りの前後で読みが変わらないよう、区切りの前を空白にする
+  const parts = ['kyakkya🍣n\ud800a-ramen ', 'XTSU shimbun ltsu ', "nn\udfffn'a vyu ", 'q tch ~ '];
+  let long = '';
+  let expected = '';
+  for (let k = 0; k < 600; k++) {
+    const part = parts[k % parts.length];
+    long += part;
+    expected += romajiToKana(part);
+  }
+  expect(romajiToKana(long)).toBe(expected);
+});
