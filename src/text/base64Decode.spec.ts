@@ -29,3 +29,9 @@ test('base64Decode は不正な文字・パディング・空白入りでも一�
 test('空入力', () => {
   expect(base64Decode('')).toEqual(new Uint8Array());
 });
+
+test('base64Decode は ASCII 以外の文字を読み飛ばす', () => {
+  for (const s of ['QŁQ==', 'QU　JD', '０QUJD', 'QUJD\ud800']) {
+    expect(base64Decode(s)).toEqual(Uint8Array.from(E.base64Decode(s)));
+  }
+});
