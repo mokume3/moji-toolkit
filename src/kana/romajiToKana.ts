@@ -1,5 +1,5 @@
 import { assertString, convertedToString } from '../_internal/bytes';
-import { forEachRomaji } from '../_internal/romaji';
+import { forEachRomaji, IME_KANA, IME_KEYS } from '../_internal/romaji';
 
 /**
  * 小文字のローマ字 -> ひらがなの Trie。最初に呼ばれたときに作る。読むたびに文字列を作らずに済む。
@@ -13,68 +13,6 @@ interface Trie {
 }
 
 let trie: Trie | undefined;
-
-// IME の打ち方。表の組と重なるものは、ここで決めた読みにする（設計書 4 章）
-const IME_KEYS = [
-  'ti',
-  'tyu',
-  'di',
-  'dyu',
-  'tu',
-  'du',
-  'wo',
-  'dya',
-  'dyo',
-  'jya',
-  'jyu',
-  'jyo',
-  'thi',
-  'dhi',
-  'twu',
-  'dwu',
-  'la',
-  'li',
-  'lu',
-  'le',
-  'lo',
-  'lya',
-  'lyu',
-  'lyo',
-  'lwa',
-  'ltu',
-  'ltsu',
-  'xtu',
-];
-const IME_KANA = [
-  'ち',
-  'ちゅ',
-  'ぢ',
-  'ぢゅ',
-  'つ',
-  'づ',
-  'を',
-  'ぢゃ',
-  'ぢょ',
-  'じゃ',
-  'じゅ',
-  'じょ',
-  'てぃ',
-  'でぃ',
-  'とぅ',
-  'どぅ',
-  'ぁ',
-  'ぃ',
-  'ぅ',
-  'ぇ',
-  'ぉ',
-  'ゃ',
-  'ゅ',
-  'ょ',
-  'ゎ',
-  'っ',
-  'っ',
-  'っ',
-];
 
 // 表のローマ字の最長（xtsu・ltsu）
 const MAX_KEY = 4;

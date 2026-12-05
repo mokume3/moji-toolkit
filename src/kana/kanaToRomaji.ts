@@ -1,5 +1,5 @@
 import { assertString, convertedToString } from '../_internal/bytes';
-import { forEachRomaji } from '../_internal/romaji';
+import { forEachRomaji, PAIR_SECONDS } from '../_internal/romaji';
 import type { KanaToRomajiOptions } from '../types';
 
 /**
@@ -18,8 +18,6 @@ interface RomajiTables {
 
 // ひらがなの範囲の大きさ（U+3041〜U+3096）
 const KANA_COUNT = 0x56;
-// 組の 2 文字目になる小さいかなの数（ぁぃぅぇぉゃゅょ）
-const PAIR_SECONDS = 8;
 
 let tables: RomajiTables | undefined;
 

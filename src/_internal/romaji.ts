@@ -19,6 +19,12 @@ const ROMAJI_TABLE =
   // 単独の「っ」
   'っxtsu/xtu';
 
+/**
+ * 組の 2 文字目になる小さいかなの数（ぁぃぅぇぉゃゅょ）。`kanaToRomaji` の組の表はこの数で区切って並べるので、
+ * 2 文字目の種類を増やすときはこの数も増やす（`kanaToRomaji.spec.ts` で確かめる）
+ */
+export const PAIR_SECONDS = 8;
+
 /** 表の組を順に `fn(かな, ヘボン式, 訓令式)` に渡す */
 export function forEachRomaji(fn: (kana: string, hepburn: string, kunrei: string) => void): void {
   const entries = ROMAJI_TABLE.split(' ');
@@ -31,3 +37,65 @@ export function forEachRomaji(fn: (kana: string, hepburn: string, kunrei: string
     fn(entry.slice(0, k), hepburn, slash < 0 ? hepburn : entry.slice(slash + 1));
   }
 }
+
+// IME の打ち方（romajiToKana だけが読む）。表の組と重なるものは、ここで決めた読みにする（設計書 4 章）
+export const IME_KEYS = [
+  'ti',
+  'tyu',
+  'di',
+  'dyu',
+  'tu',
+  'du',
+  'wo',
+  'dya',
+  'dyo',
+  'jya',
+  'jyu',
+  'jyo',
+  'thi',
+  'dhi',
+  'twu',
+  'dwu',
+  'la',
+  'li',
+  'lu',
+  'le',
+  'lo',
+  'lya',
+  'lyu',
+  'lyo',
+  'lwa',
+  'ltu',
+  'ltsu',
+  'xtu',
+];
+export const IME_KANA = [
+  'ち',
+  'ちゅ',
+  'ぢ',
+  'ぢゅ',
+  'つ',
+  'づ',
+  'を',
+  'ぢゃ',
+  'ぢょ',
+  'じゃ',
+  'じゅ',
+  'じょ',
+  'てぃ',
+  'でぃ',
+  'とぅ',
+  'どぅ',
+  'ぁ',
+  'ぃ',
+  'ぅ',
+  'ぇ',
+  'ぉ',
+  'ゃ',
+  'ゅ',
+  'ょ',
+  'ゎ',
+  'っ',
+  'っ',
+  'っ',
+];
