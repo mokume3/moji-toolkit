@@ -24,8 +24,41 @@ export function encodeUnits(str: string, le: boolean, bom: boolean): Uint8Array 
   return out;
 }
 
+// 孤立サロゲートで投げる TextDecoder。作れない環境（ICU なしの Node.js の UTF-16BE など）では null を覚える
+let leDecoder: TextDecoder | null | undefined;
+let beDecoder: TextDecoder | null | undefined;
+
+function createDecoder(label: string): TextDecoder | null {
+  try {
+    return new TextDecoder(label, { fatal: true, ignoreBOM: true });
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * 孤立サロゲートを含まない UTF-16 なら、TextDecoder で復号した文字列を返す（下の自前の復号と同じ結果になる）。
+ * 孤立サロゲートを含むとき、短いとき、奇数長のとき（自前の復号は最後の 1 バイトからも 1 単位を作る）、
+ * TextDecoder を作れないときは null
+ */
+function decodeNative(data: Uint8Array, le: boolean, start: number): string | null {
+  const size = data.length - start;
+  if (size < 256 || (size & 1) !== 0) return null;
+  const decoder = le
+    ? (leDecoder ??= createDecoder('utf-16le'))
+    : (beDecoder ??= createDecoder('utf-16be'));
+  if (decoder === null) return null;
+  try {
+    return decoder.decode(data.subarray(start));
+  } catch {
+    return null;
+  }
+}
+
 /** UTF-16 の BE / LE からの本体。`start` は読み始めの位置（BOM を飛ばすときは 2） */
 export function decodeUnits(data: Uint8Array, le: boolean, start: number): string {
+  const native = decodeNative(data, le, start);
+  if (native !== null) return native;
   const len = data.length;
   const units = new Uint16Array((len >> 1) + 1);
   let n = 0;
