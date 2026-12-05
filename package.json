@@ -231,7 +231,7 @@
   },
   "scripts": {
     "build": "tsdown",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit --extendedDiagnostics",
     "test": "vitest run --project node --project tables",
     "coverage": "vitest run --project node --project tables --coverage",
     "gen:tables": "tsx scripts/gen-tables.ts",
