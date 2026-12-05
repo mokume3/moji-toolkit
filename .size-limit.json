@@ -71,6 +71,13 @@
     "gzip": true
   },
   {
+    "name": "isJisLevel2 (deep import)",
+    "path": "dist/charset/isJisLevel2.mjs",
+    "import": "{ isJisLevel2 }",
+    "limit": "2 KB",
+    "gzip": true
+  },
+  {
     "name": "isKatakana (deep import)",
     "path": "dist/charset/isKatakana.mjs",
     "import": "{ isKatakana }",

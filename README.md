@@ -111,7 +111,7 @@ UTF-16 どうしの変換には、`utf16ToUtf16be`、`utf16ToUtf16le`、`utf16be
 
 `moji-toolkit/charset`（例: `moji-toolkit/charset/isJisx0208`）
 
-文字列のすべての文字が、その JIS の文字集合に含まれれば `true` を返します。1 文字でも含まれなければ `false` です。空文字列は `true` です。かなの種類（ひらがな・カタカナ・半角カタカナ）の判定も、この分類にあります（[後述](#かなの種類ishiraganaiskatakanaishankana)）。
+文字列のすべての文字が、その JIS の文字集合に含まれれば `true` を返します。1 文字でも含まれなければ `false` です。空文字列は `true` です。漢字の水準（第 1 水準・第 2 水準）とかなの種類（ひらがな・カタカナ・半角カタカナ）の判定も、この分類にあります（[漢字の水準](#漢字の水準isjislevel1isjislevel2)・[かなの種類](#かなの種類ishiraganaiskatakanaishankana)）。
 
 下の字数は、各関数が `true` を返す 1 文字の数です（`asciiForms` は後述）。
 
@@ -181,6 +181,30 @@ ASCII の範囲の外の形（`¥` `‾` `¢` `£` `¬` など）は、`asciiFor
 `asciiForms: true` でも、JIS X 0208 では `"` `'` `-` `~` と空白は `false` のままです（`isJisx0208('03-1234', { asciiForms: true })` は `false`）。JIS X 0213 で `false` のままなのは空白だけです。
 
 オプションの型は `JisCharsetOptions` です（`import type { JisCharsetOptions } from 'moji-toolkit'`）。
+
+#### 漢字の水準（`isJisLevel1`・`isJisLevel2`）
+
+文字列のすべての文字が、JIS X 0208 の第 1 水準・第 2 水準の漢字なら `true` を返します。空文字列は `true` です。名前や住所の入力を、第 2 水準までの漢字に限るときなどに使います。
+
+| 関数                               | 含める漢字                 |  字数 |
+| ---------------------------------- | -------------------------- | ----: |
+| `isJisLevel1(str, options?)`       | 第 1 水準（16〜47 区）     | 2,965 |
+| `isJisLevel2(str, options?)`       | 第 2 水準まで（16〜84 区） | 6,355 |
+| `isJisLevel2(str, { only: true })` | 第 2 水準だけ（48〜84 区） | 3,390 |
+
+`isJisLevel2` は、既定では第 1 水準の漢字も含めます。第 1 水準と第 2 水準の漢字が混ざった `'山田凜'`（`凜` は第 2 水準）を判定できるようにするためです。第 2 水準の漢字だけに限るときは `only: true` を渡します。
+
+かな・記号・空白、JIS X 0208 の非漢字（`々`・`〇` など）、JIS X 0208 にない漢字（`髙`・`﨑` など）は含みません。許すときは、かなの種類の判定と同じく `allow` に足したい文字を渡します。
+
+```ts
+isJisLevel1('山田太郎'); // true
+isJisLevel1('山田凜'); // false
+isJisLevel2('山田凜'); // true
+isJisLevel2('山田凜', { only: true }); // false
+isJisLevel2('山田　凜', { allow: '　' }); // true
+```
+
+JIS X 0208 の表から作るので、`isJisx0208` と同じく、`TextDecoder` が日本語に対応しているか、`installTables()` を先に呼ぶ必要があります。オプションの型は `JisLevel1Options`・`JisLevel2Options` です。
 
 #### かなの種類（`isHiragana`・`isKatakana`・`isHankana`）
 
@@ -326,13 +350,14 @@ toWareki({ year: 2024, month: 11, day: 29 }, { numerals: 'kanji' }); // '令和�
 | `isJisx0208` だけ                      |  1.50 KB |   2 KB |
 | `isJisx0213` だけ                      |  4.75 KB |   6 KB |
 | `sjisToUtf8`（関数ごとの入口から）     |  1.67 KB |   3 KB |
+| `isJisLevel2`（関数ごとの入口から）    |  1.33 KB |   2 KB |
 | `isKatakana`（関数ごとの入口から）     |  0.44 KB |   1 KB |
 | `toHankanaCase`（関数ごとの入口から）  |  0.95 KB |   1 KB |
 | `kanaToRomaji`（関数ごとの入口から）   |  2.05 KB | 2.5 KB |
 | `kanjiToNumber`（関数ごとの入口から）  |  0.63 KB |   1 KB |
 | `parseWareki`（関数ごとの入口から）    |  1.40 KB |   2 KB |
 | `base64Encode`（関数ごとの入口から）   |  0.71 KB |   1 KB |
-| 全関数（`moji-toolkit/tables` を除く） | 18.70 KB |  19 KB |
+| 全関数（`moji-toolkit/tables` を除く） | 18.89 KB |  19 KB |
 | `moji-toolkit/tables`                  | 15.53 KB |  29 KB |
 
 変換表は `TextDecoder` から実行時に作るため、表のデータはバンドルに入りません。
