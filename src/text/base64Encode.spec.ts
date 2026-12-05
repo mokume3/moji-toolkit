@@ -33,11 +33,32 @@ test('base64Encode は組み込みの toBase64 がない環境でも正解と一
 });
 
 test('base64Encode は toBase64 が投げたときも自前の書き出しで返す', () => {
-  const bytes = Uint8Array.of(0x41, 0x42, 0x43, 0x44);
-  Object.defineProperty(bytes, 'toBase64', {
+  const proto = Uint8Array.prototype as { toBase64?: unknown };
+  const saved = Object.getOwnPropertyDescriptor(proto, 'toBase64');
+  Object.defineProperty(proto, 'toBase64', {
+    configurable: true,
+    writable: true,
     value: () => {
       throw new TypeError('detached');
     },
   });
-  expect(base64Encode(bytes)).toBe('QUJDRA==');
+  try {
+    expect(base64Encode(Uint8Array.of(0x41, 0x42, 0x43, 0x44))).toBe('QUJDRA==');
+  } finally {
+    if (saved) Object.defineProperty(proto, 'toBase64', saved);
+    else delete proto.toBase64;
+  }
+});
+
+test('base64Encode は toBase64 を上書きしたサブクラスでも標準の Base64 を返す', () => {
+  class Url extends Uint8Array {
+    toBase64(): string {
+      return 'overridden';
+    }
+  }
+  const bytes = new Url([0xfb, 0xff, 0xbf]);
+  expect(base64Encode(bytes)).toBe('+/+/');
+  const own = Uint8Array.of(0xfb, 0xff);
+  Object.defineProperty(own, 'toBase64', { value: () => 'own' });
+  expect(base64Encode(own)).toBe('+/8=');
 });

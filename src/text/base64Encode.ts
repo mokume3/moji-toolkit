@@ -19,8 +19,9 @@ interface WithToBase64 {
  */
 export function base64Encode(data: BytesInput): string {
   const bytes = toBytes(data);
-  // 組み込みがあれば使う。既定の形（標準の 64 文字・末尾を = で埋める）は下の書き出しと同じ結果になる
-  const native = (bytes as WithToBase64).toBase64;
+  // 組み込みがあれば使う。既定の形（標準の 64 文字・末尾を = で埋める）は下の書き出しと同じ結果になる。
+  // toBase64 を上書きしたサブクラス（base64url を返すものなど）でも同じ出力にするため、標準のものを呼ぶ
+  const native = (Uint8Array.prototype as WithToBase64).toBase64;
   if (typeof native === 'function') {
     try {
       return native.call(bytes);
