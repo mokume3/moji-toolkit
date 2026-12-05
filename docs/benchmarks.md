@@ -50,7 +50,7 @@ pnpm bench:tables     # 表を作る初回コストの測定（新しい Node �
 | toHankakuCase        |              1.13 |             1.70 |  1.5× |
 | toZenkakuCase        |              1.28 |             1.87 |  1.5× |
 | toHiraganaCase       |              1.12 |             3.75 |  3.4× |
-| toKatakanaCase       |              2.30 |             3.17 |  1.4× |
+| toKatakanaCase       |              1.17 |             3.40 |  2.9× |
 | toHankanaCase        |              1.74 |             9.16 |  5.3× |
 | toZenkanaCase        |              1.21 |             2.05 |  1.7× |
 | utf8ToSjis           |              2.46 |            11.88 |  4.8× |
@@ -58,7 +58,7 @@ pnpm bench:tables     # 表を作る初回コストの測定（新しい Node �
 
 速度目標（主要な変換で encoding.js より遅いものがない / SJIS のエンコード・デコードは 2 倍以上）は満たしている。
 
-すべての行は 2026-12-06 に、`docs/proposals/2026-12-06-perf-size-and-features.md` の高速化（UTF-16 の復号・`toHiraganaCase`・`toHankanaCase` など）の後の版で、Node.js v26.14.0・vitest 5.1.2 で測り直した値。
+すべての行は 2026-12-06 に、`docs/proposals/2026-12-06-perf-size-and-features.md` の高速化（UTF-16 の復号・`toHiraganaCase`・`toKatakanaCase`・`toHankanaCase` など）の後の版で、Node.js v26.14.0・vitest 5.1.2 で測り直した値。
 手を入れていない変換も、2026-11-30 の計測（Node.js v26.13.1）より数% 遅く出ている。
 
 ## 表を作る初回コスト

@@ -116,7 +116,7 @@ pnpm bench:functions 10  # 回数を変える（この文書の表は 10 回。�
 | `toHankakuCase`  | 文                 |     1.11 ms | 1.10 ms〜1.13 ms |
 | `toZenkakuCase`  | 文                 |     1.27 ms | 1.26 ms〜1.32 ms |
 | `toHiraganaCase` | 文                 |     1.22 ms | 1.22 ms〜1.24 ms |
-| `toKatakanaCase` | 文                 |     2.48 ms | 2.45 ms〜2.51 ms |
+| `toKatakanaCase` | 文                 |     1.28 ms | 1.26 ms〜1.30 ms |
 | `toHankanaCase`  | 文                 |     1.61 ms | 1.59 ms〜1.63 ms |
 | `toZenkanaCase`  | 文                 |     1.18 ms | 1.17 ms〜1.18 ms |
 | `toHankakuSpace` | 文                 |     0.40 ms | 0.40 ms〜0.41 ms |
@@ -161,4 +161,5 @@ pnpm bench:functions 10  # 回数を変える（この文書の表は 10 回。�
 - 10 回の最小と最大の差は、72 件のうち 61 件で平均の 10% 以内。差が大きいのは `encodeUtf16`・`encodeUtf16be`・`encodeUtf16le`・`isEucjp`（20〜21%）と、`urlEncode`（15%）・`isUtf16`（14%）・`isBinary`（13%）。
 - 2026-12-06 の計測は、`docs/proposals/2026-12-06-perf-size-and-features.md` の高速化（`urlEncode`・`base64Encode`・`urlDecode`・`base64Decode`・
   `toHankakuSpace`・UTF-16 の復号・`isJisx0213`・`kanaToRomaji`・`romajiToKana`・`toHankanaCase`・`toHiraganaCase`）の後の値。
+  `toKatakanaCase` の行だけは、そのあと同じ形で速くした版を同じ日に 3 回走らせた平均（10 回の表では 2.48ms だった）。
   手を入れていない関数も、前回（2026-11-30、Node.js v26.13.1）より数% 遅く出ている（`encodeSjis` は 1.63ms → 1.70ms、`stringToCode` は 0.60ms → 0.84ms）ので、比べるときは同じ回の値を使う。
