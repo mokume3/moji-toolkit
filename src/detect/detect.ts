@@ -98,6 +98,7 @@ export function detect(
 ): DetectedEncoding | false {
   // encoding.js と同じく null / undefined は false（空入力扱い）
   if (bytes == null) return false;
+  const list = candidates;
   if (!Array.isArray(candidates)) {
     throw new TypeError(
       "moji-toolkit: detect candidates must be an array of encoding names such as ['SJIS', 'UTF8'].",
@@ -106,8 +107,9 @@ export function detect(
   const data = toBytes(bytes);
   if (data.length === 0) return false;
   const state: DetectState = { d: data, classes: -1 };
-  for (let i = 0; i < candidates.length; i++) {
-    if (test(candidates[i], state)) return candidates[i];
+  for (let i = 0; i < list.length; i++) {
+    const encoding = list[i];
+    if (test(encoding, state)) return encoding;
   }
   return false;
 }

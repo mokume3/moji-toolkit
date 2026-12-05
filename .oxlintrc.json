@@ -1,12 +1,15 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "unicorn", "oxc", "import", "vitest"],
+  "plugins": ["typescript", "unicorn", "oxc", "import", "vitest", "jsdoc"],
   "options": {
-    "typeAware": true
+    "typeAware": true,
+    "denyWarnings": true,
+    "reportUnusedDisableDirectives": "error"
   },
   "categories": {
     "correctness": "error",
-    "suspicious": "warn"
+    "suspicious": "warn",
+    "perf": "warn"
   },
   "env": {
     "builtin": true,
@@ -22,13 +25,21 @@
     "typescript/no-unsafe-type-assertion": "off",
     "eslint/eqeqeq": ["error", "always", { "null": "ignore" }],
     "eslint/no-var": "error",
+    "eslint/object-shorthand": "error",
     "eslint/prefer-const": "error",
     "import/no-cycle": "error",
     "import/no-duplicates": "error",
     "import/no-self-import": "error",
     "typescript/array-type": "error",
     "typescript/consistent-type-definitions": "error",
+    "typescript/consistent-type-exports": "error",
+    "typescript/consistent-type-imports": "error",
+    "typescript/no-deprecated": "error",
+    "typescript/no-misused-promises": "error",
+    "typescript/only-throw-error": "error",
+    "typescript/prefer-nullish-coalescing": "error",
     "typescript/prefer-optional-chain": "error",
+    "typescript/switch-exhaustiveness-check": "error",
     "unicorn/prefer-node-protocol": "error",
     "unicorn/prefer-number-properties": "error",
     "vitest/consistent-test-it": ["error", { "fn": "test", "withinDescribe": "test" }],
@@ -41,14 +52,35 @@
       "rules": {
         "eslint/no-console": "error",
         "import/no-default-export": "error",
-        "import/no-nodejs-modules": "error"
+        "import/no-nodejs-modules": "error",
+        "import/no-unassigned-import": "error",
+        "typescript/explicit-module-boundary-types": "error",
+        "typescript/no-unsafe-argument": "error",
+        "typescript/no-unsafe-assignment": "error",
+        "typescript/no-unsafe-call": "error",
+        "typescript/no-unsafe-member-access": "error",
+        "typescript/no-unsafe-return": "error"
+      }
+    },
+    {
+      "files": ["scripts/**"],
+      "rules": {
+        "eslint/no-await-in-loop": "off"
       }
     },
     {
       "files": ["test/**", "bench/**", "src/**/*.spec.ts"],
       "rules": {
+        "eslint/no-await-in-loop": "off",
         "eslint/no-console": "off",
         "import/no-nodejs-modules": "off",
+        "import/no-unassigned-import": "off",
+        "typescript/explicit-module-boundary-types": "off",
+        "typescript/no-unsafe-argument": "off",
+        "typescript/no-unsafe-assignment": "off",
+        "typescript/no-unsafe-call": "off",
+        "typescript/no-unsafe-member-access": "off",
+        "typescript/no-unsafe-return": "off",
         "vitest/expect-expect": [
           "error",
           {

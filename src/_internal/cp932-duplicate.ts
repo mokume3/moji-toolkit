@@ -40,8 +40,7 @@ export function remapDuplicate(b1: number, b2: number): number {
   if (b2 < 0x40 || b2 > 0xfc || b2 === 0x7f) return (b1 << 8) | (b2 & 0xff);
   if (b1 >= 0xfa) return remapIbmExt(b1, b2);
   const code = (b1 << 8) | b2;
-  const r = NEC_DUPLICATE_MAP[code];
-  return r == null ? code : r;
+  return NEC_DUPLICATE_MAP[code] ?? code;
 }
 
 export function hasDuplicate(b1: number): boolean {

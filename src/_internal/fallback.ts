@@ -32,6 +32,7 @@ export function writeFallback(
     }
     case 'error':
       throw new Error('Character cannot be represented: [' + utf8BytesOf(cp).join(', ') + ']');
+    case 'ignore':
     default:
       // 'ignore' と、未知の値（encoding.js の handleFallback も何も書かない）
       return;
