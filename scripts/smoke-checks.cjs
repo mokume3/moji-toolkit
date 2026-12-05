@@ -1,4 +1,4 @@
-// smoke.mjs（ESM）と smoke.cjs（CJS）に共通の検査。読み込み方だけが違うので、検査の中身はここに 1 つだけ置く。
+// smoke.mjs（import で読み込む）と smoke.cjs（require で読み込む）に共通の検査。読み込み方だけが違うので、検査の中身はここに 1 つだけ置く。
 // ESM からも import できるよう CJS で書く
 const { spawnSync } = require('node:child_process');
 
@@ -8,7 +8,7 @@ const same = (a, b) => a.length === b.length && Array.from(a).every((v, i) => v 
  * ビルド成果物が encoding.js と同じ結果を返すことを確かめる。食い違えば終了コード 1 で終える
  *
  * @param {object} p
- * @param {string} p.format - 表示用の読み込み方（`ESM` か `CJS`）
+ * @param {string} p.format - 表示用の読み込み方（`ESM` か `CJS`。どちらも同じ ESM のビルドを読み込む）
  * @param {string} p.self - 呼び出し元のスクリプトのパス（表がない状態の検査を、別のプロセスで動かし直すのに使う）
  * @param {any} p.E - encoding-japanese
  * @param {Record<string, any>} p.all - 全部入りの入口（`moji-toolkit`）

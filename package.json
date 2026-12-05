@@ -34,198 +34,88 @@
   ],
   "type": "module",
   "sideEffects": false,
-  "main": "./dist/index.cjs",
-  "module": "./dist/index.mjs",
   "types": "./dist/index.d.mts",
   "typesVersions": {
     "*": {
       "*": [
-        "./dist/*.d.cts",
-        "./dist/*/index.d.cts",
+        "./dist/*.d.mts",
+        "./dist/*/index.d.mts",
         "./*"
       ]
     }
   },
   "exports": {
     ".": {
-      "import": {
-        "types": "./dist/index.d.mts",
-        "default": "./dist/index.mjs"
-      },
-      "require": {
-        "types": "./dist/index.d.cts",
-        "default": "./dist/index.cjs"
-      }
+      "types": "./dist/index.d.mts",
+      "default": "./dist/index.mjs"
     },
     "./tables": {
-      "import": {
-        "types": "./dist/tables/index.d.mts",
-        "default": "./dist/tables/index.mjs"
-      },
-      "require": {
-        "types": "./dist/tables/index.d.cts",
-        "default": "./dist/tables/index.cjs"
-      }
+      "types": "./dist/tables/index.d.mts",
+      "default": "./dist/tables/index.mjs"
     },
     "./encoding": {
-      "import": {
-        "types": "./dist/encoding/index.d.mts",
-        "default": "./dist/encoding/index.mjs"
-      },
-      "require": {
-        "types": "./dist/encoding/index.d.cts",
-        "default": "./dist/encoding/index.cjs"
-      }
+      "types": "./dist/encoding/index.d.mts",
+      "default": "./dist/encoding/index.mjs"
     },
     "./encoding/*": {
-      "import": {
-        "types": "./dist/encoding/*.d.mts",
-        "default": "./dist/encoding/*.mjs"
-      },
-      "require": {
-        "types": "./dist/encoding/*.d.cts",
-        "default": "./dist/encoding/*.cjs"
-      }
+      "types": "./dist/encoding/*.d.mts",
+      "default": "./dist/encoding/*.mjs"
     },
     "./convert": {
-      "import": {
-        "types": "./dist/convert/index.d.mts",
-        "default": "./dist/convert/index.mjs"
-      },
-      "require": {
-        "types": "./dist/convert/index.d.cts",
-        "default": "./dist/convert/index.cjs"
-      }
+      "types": "./dist/convert/index.d.mts",
+      "default": "./dist/convert/index.mjs"
     },
     "./convert/*": {
-      "import": {
-        "types": "./dist/convert/*.d.mts",
-        "default": "./dist/convert/*.mjs"
-      },
-      "require": {
-        "types": "./dist/convert/*.d.cts",
-        "default": "./dist/convert/*.cjs"
-      }
+      "types": "./dist/convert/*.d.mts",
+      "default": "./dist/convert/*.mjs"
     },
     "./detect": {
-      "import": {
-        "types": "./dist/detect/index.d.mts",
-        "default": "./dist/detect/index.mjs"
-      },
-      "require": {
-        "types": "./dist/detect/index.d.cts",
-        "default": "./dist/detect/index.cjs"
-      }
+      "types": "./dist/detect/index.d.mts",
+      "default": "./dist/detect/index.mjs"
     },
     "./detect/*": {
-      "import": {
-        "types": "./dist/detect/*.d.mts",
-        "default": "./dist/detect/*.mjs"
-      },
-      "require": {
-        "types": "./dist/detect/*.d.cts",
-        "default": "./dist/detect/*.cjs"
-      }
+      "types": "./dist/detect/*.d.mts",
+      "default": "./dist/detect/*.mjs"
     },
     "./charset": {
-      "import": {
-        "types": "./dist/charset/index.d.mts",
-        "default": "./dist/charset/index.mjs"
-      },
-      "require": {
-        "types": "./dist/charset/index.d.cts",
-        "default": "./dist/charset/index.cjs"
-      }
+      "types": "./dist/charset/index.d.mts",
+      "default": "./dist/charset/index.mjs"
     },
     "./charset/*": {
-      "import": {
-        "types": "./dist/charset/*.d.mts",
-        "default": "./dist/charset/*.mjs"
-      },
-      "require": {
-        "types": "./dist/charset/*.d.cts",
-        "default": "./dist/charset/*.cjs"
-      }
+      "types": "./dist/charset/*.d.mts",
+      "default": "./dist/charset/*.mjs"
     },
     "./kana": {
-      "import": {
-        "types": "./dist/kana/index.d.mts",
-        "default": "./dist/kana/index.mjs"
-      },
-      "require": {
-        "types": "./dist/kana/index.d.cts",
-        "default": "./dist/kana/index.cjs"
-      }
+      "types": "./dist/kana/index.d.mts",
+      "default": "./dist/kana/index.mjs"
     },
     "./kana/*": {
-      "import": {
-        "types": "./dist/kana/*.d.mts",
-        "default": "./dist/kana/*.mjs"
-      },
-      "require": {
-        "types": "./dist/kana/*.d.cts",
-        "default": "./dist/kana/*.cjs"
-      }
+      "types": "./dist/kana/*.d.mts",
+      "default": "./dist/kana/*.mjs"
     },
     "./date": {
-      "import": {
-        "types": "./dist/date/index.d.mts",
-        "default": "./dist/date/index.mjs"
-      },
-      "require": {
-        "types": "./dist/date/index.d.cts",
-        "default": "./dist/date/index.cjs"
-      }
+      "types": "./dist/date/index.d.mts",
+      "default": "./dist/date/index.mjs"
     },
     "./date/*": {
-      "import": {
-        "types": "./dist/date/*.d.mts",
-        "default": "./dist/date/*.mjs"
-      },
-      "require": {
-        "types": "./dist/date/*.d.cts",
-        "default": "./dist/date/*.cjs"
-      }
+      "types": "./dist/date/*.d.mts",
+      "default": "./dist/date/*.mjs"
     },
     "./number": {
-      "import": {
-        "types": "./dist/number/index.d.mts",
-        "default": "./dist/number/index.mjs"
-      },
-      "require": {
-        "types": "./dist/number/index.d.cts",
-        "default": "./dist/number/index.cjs"
-      }
+      "types": "./dist/number/index.d.mts",
+      "default": "./dist/number/index.mjs"
     },
     "./number/*": {
-      "import": {
-        "types": "./dist/number/*.d.mts",
-        "default": "./dist/number/*.mjs"
-      },
-      "require": {
-        "types": "./dist/number/*.d.cts",
-        "default": "./dist/number/*.cjs"
-      }
+      "types": "./dist/number/*.d.mts",
+      "default": "./dist/number/*.mjs"
     },
     "./text": {
-      "import": {
-        "types": "./dist/text/index.d.mts",
-        "default": "./dist/text/index.mjs"
-      },
-      "require": {
-        "types": "./dist/text/index.d.cts",
-        "default": "./dist/text/index.cjs"
-      }
+      "types": "./dist/text/index.d.mts",
+      "default": "./dist/text/index.mjs"
     },
     "./text/*": {
-      "import": {
-        "types": "./dist/text/*.d.mts",
-        "default": "./dist/text/*.mjs"
-      },
-      "require": {
-        "types": "./dist/text/*.d.cts",
-        "default": "./dist/text/*.cjs"
-      }
+      "types": "./dist/text/*.d.mts",
+      "default": "./dist/text/*.mjs"
     },
     "./package.json": "./package.json"
   },
@@ -245,7 +135,7 @@
     "lint:fix": "oxlint --fix",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "lint:package": "pnpm run build && publint && attw --pack . --include-entrypoints ./encoding/encodeSjis ./convert/sjisToUtf8 ./detect/isSjis ./charset/isJisx0208 ./kana/toHiraganaCase ./number/kanjiToNumber ./date/parseWareki ./date/toWareki ./text/base64Encode",
+    "lint:package": "pnpm run build && publint && attw --pack . --profile esm-only --include-entrypoints ./encoding/encodeSjis ./convert/sjisToUtf8 ./detect/isSjis ./charset/isJisx0208 ./kana/toHiraganaCase ./number/kanjiToNumber ./date/parseWareki ./date/toWareki ./text/base64Encode",
     "spell": "cspell --no-progress --gitignore --dot .",
     "changeset": "changeset",
     "version-packages": "changeset version",
@@ -274,7 +164,7 @@
     "vitest": "^5.1.2"
   },
   "engines": {
-    "node": ">=20"
+    "node": "^20.19.0 || >=22.12.0"
   },
   "packageManager": "pnpm@12.26.0"
 }

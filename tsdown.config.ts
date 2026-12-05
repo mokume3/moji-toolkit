@@ -10,7 +10,10 @@ export default defineConfig({
   ],
   // 1 モジュールを 1 つの出力ファイルにする。dist/<分類>/<関数名>.* をワイルドカードの入口で公開する
   unbundle: true,
-  format: ['esm', 'cjs'],
+  // ESM だけを出す。CJS の利用者は Node.js の require(esm)（20.19・22.12 以降）で読み込める
+  format: ['esm'],
+  // ESM だけにすると拡張子が .js / .d.ts に変わるので、今までの .mjs / .d.mts に固定する
+  fixedExtension: true,
   dts: true,
   clean: true,
 });

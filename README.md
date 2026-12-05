@@ -3,9 +3,9 @@
 JavaScript で日本語を扱うためのユーティリティ関数集です。文字コードの変換・判定、かな・全角半角の変換などを、[encoding.js](https://github.com/polygonplanet/encoding.js)（`encoding-japanese` 2.5.0）と同じ出力で、ツリーシェイク可能な関数として提供します。
 
 - 変換の向きごとに独立した関数（`encodeSjis`、`decodeEucjp` など）。使った関数だけがバンドルに入ります。
-- encoding.js との出力一致を、全コード空間の全数テストで確認します。テストスイートは Chromium・Firefox・WebKit の実ブラウザと Node 20 で CI 実行する構成です。
+- encoding.js との出力一致を、全コード空間の全数テストで確認します。テストスイートは Chromium・Firefox・WebKit の実ブラウザと Node 20.19 で CI 実行する構成です。
 - SJIS / EUC-JP / JIS は 1MB 程度の入力で encoding.js より速く、SJIS のエンコード・デコードは 2 倍以上です（[ベンチマーク](docs/benchmarks.md)）。
-- TypeScript の型定義を同梱。ESM と CommonJS の両方を提供します。
+- TypeScript の型定義を同梱。ESM だけを提供し、CommonJS からも `require()` で読み込めます。
 
 ## インストール
 
@@ -13,7 +13,9 @@ JavaScript で日本語を扱うためのユーティリティ関数集です。
 npm install moji-toolkit
 ```
 
-Node.js 20 以上。
+Node.js 20.19 以上（22 系は 22.12 以上）。
+
+ESM だけを提供します。CommonJS からは、Node.js の require(esm) で `require('moji-toolkit')` のまま読み込めます。TypeScript で CommonJS として型を解決する場合は、`module` に `nodenext`（TypeScript 5.8 以上）を指定してください。
 
 ## 使い方
 

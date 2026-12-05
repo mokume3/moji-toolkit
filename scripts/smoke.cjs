@@ -1,4 +1,5 @@
-// Node 20 でビルド成果物（CJS）が動くことを確かめるスモークテスト（検査の中身は smoke-checks.cjs）
+// Node 20 で CJS から require() でビルド成果物（ESM）を読み込めることを確かめるスモークテスト（検査の中身は smoke-checks.cjs）。
+// CJS のビルドは出さず、CJS の利用者は Node.js の require(esm)（20.19・22.12 以降）で読み込む
 // パッケージ名（自己参照）で、package.json の exports を通して読み込む
 const E = require('encoding-japanese');
 const all = require('moji-toolkit');

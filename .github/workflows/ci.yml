@@ -55,8 +55,9 @@ jobs:
       # size は内部でビルドしてから計測する
       - run: pnpm size
 
-  # ライブラリ自体は Node 20 以上をサポートするが、開発用ツールは Node 22 以上が必要。
+  # ライブラリ自体は Node 20.19 以上をサポートするが、開発用ツールは Node 22 以上が必要。
   # ビルドは Node 22 で行い、成果物を Node 20 で動かして確かめる。
+  # require(esm) が使える最も古い 20.19 で確かめる（engines の下限）
   node20-smoke:
     runs-on: ubuntu-latest
     steps:
@@ -73,10 +74,11 @@ jobs:
       # Node 20 ではインストールしないので、package.json の packageManager による自動キャッシュは切る
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 20
+          node-version: '20.19'
           package-manager-cache: false
       - run: node --version
       - run: node scripts/smoke.mjs
+      # CJS から require() で ESM のビルドを読み込めること（require(esm)）を確かめる
       - run: node scripts/smoke.cjs
 
   browser:

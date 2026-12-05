@@ -187,7 +187,6 @@ UTF-8 との間は直接変換の関数を使います。UTF-16 系との間は�
 実装中に確認した、次の差分と補足もあります。
 
 - **文字列・`null` を渡すと `TypeError`。** バイト列を受け取る関数（`BytesInput`）に文字列、`null`、`undefined` を渡すと `TypeError` を投げます（encoding.js は黙って何かを返していました）。文字列は先に `encodeUtf8(str)` や `stringToCode(str)` でバイト列・数値配列にしてください。例外として `detect(null)` / `detect(undefined)` は encoding.js と同じく `false` を返します。文字列を受け取る関数に文字列以外を渡した場合も `TypeError` です。
-- **`TableUnavailableError` は ESM と CJS で別のクラス。** 両方のビルドを混在させる場合は `instanceof` ではなく `e.name === 'TableUnavailableError'` で判定してください。
 - **`error.view` は共有ビューの名前になることがある。** JIS / EUC-JP の失敗では、`'eucjpDecode'` のように共有している変換表の名前が入る場合があります。
 
 - **`urlEncode` に 255 を超える値を含む数値配列を渡した場合。** encoding.js は `encodeURIComponent` に切り替えて文字列として処理します。moji-toolkit は入力のバイトを 256 で割った余りにそろえてから処理します。`Uint8Array` と 0〜255 の値だけの配列では一致します。
