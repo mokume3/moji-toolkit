@@ -4,6 +4,8 @@ export type {
   EncodeOptions,
   Fallback,
   JisCharsetOptions,
+  JisLevel1Options,
+  JisLevel2Options,
   KanaToRomajiOptions,
   NumberToKanjiOptions,
   ToWarekiOptions,

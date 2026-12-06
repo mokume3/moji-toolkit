@@ -46,6 +46,24 @@ export interface KanaCharsetOptions {
   allow?: string | undefined;
 }
 
+/** `isJisLevel1` のオプション */
+export interface JisLevel1Options {
+  /**
+   * 含める文字に足す文字（コードポイント単位）。たとえば `'\u3000'` で全角スペースも許す。
+   * 既定は何も足さない
+   */
+  allow?: string | undefined;
+}
+
+/** `isJisLevel2` のオプション */
+export interface JisLevel2Options extends JisLevel1Options {
+  /**
+   * `true` のとき、第 1 水準の漢字を含めず、第 2 水準の漢字（48〜84 区）だけにする。
+   * 既定は false（第 2 水準までの漢字。16〜84 区）
+   */
+  only?: boolean | undefined;
+}
+
 /** `numberToKanji` のオプション */
 export interface NumberToKanjiOptions {
   /**

@@ -1,10 +1,10 @@
-import type { KanaCharsetOptions } from '../../types';
-
 /**
  * `options.allow` を検査して、含まれるコードポイントの Set にする。`allow` がない・空なら undefined
  * （`allow` を渡さない呼び出しでは Set を作らない）。文字列でも undefined でもなければ TypeError
  */
-export function allowSet(options: KanaCharsetOptions | undefined): ReadonlySet<number> | undefined {
+export function allowSet(
+  options: { readonly allow?: string | undefined } | undefined,
+): ReadonlySet<number> | undefined {
   const allow = options?.allow;
   if (allow === undefined) return undefined;
   if (typeof allow !== 'string') {

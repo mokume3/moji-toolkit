@@ -66,6 +66,16 @@ describe('ツリーシェイキング', () => {
     expect(inputs).not.toContain('src/_internal/charset/jisx0208.ts');
   });
 
+  test('isJisLevel1・isJisLevel2 だけを使うと判定用の生成データと変換関数の本体は入らない', async () => {
+    for (const name of ['isJisLevel1', 'isJisLevel2']) {
+      const { inputs, text } = await bundle(name, false);
+      expect(inputs).not.toContain('src/_internal/charset/generated/jis-charsets.ts');
+      expect(inputs).not.toContain('src/_internal/charset/jisx0208.ts');
+      expect(inputs.some((f) => f.includes('0212') || f.includes('0213'))).toBe(false);
+      expect(text).not.toMatch(/function (encodeSjis|decodeSjis|encodeEucjp|decodeEucjp)\(/);
+    }
+  });
+
   test('isJisx0208 だけを使うと 0213 のデータと変換関数の本体は入らない', async () => {
     const { inputs, text } = await bundle('isJisx0208', false);
     expect(inputs).not.toContain('src/charset/isJisx0213.ts');

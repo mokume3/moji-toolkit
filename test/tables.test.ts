@@ -121,13 +121,18 @@ test.skipIf(typeof window !== 'undefined')(
 );
 
 test.skipIf(typeof window !== 'undefined')(
-  'TextDecoder が日本語に対応していないと isJisx0208 は unsupported エラー、isJisx0201 は動く',
+  'TextDecoder が日本語に対応していないと isJisx0208・isJisLevel1・isJisLevel2 は unsupported エラー、isJisx0201 は動く',
   async () => {
     stubUnsupportedTextDecoder();
-    const { isJisx0201, isJisx0208 } = await import('../src/index');
-    expect(() => isJisx0208('あ')).toThrow(
-      expect.objectContaining({ name: 'TableUnavailableError', reason: 'unsupported' }),
-    );
+    const { isJisLevel1, isJisLevel2, isJisx0201, isJisx0208 } = await import('../src/index');
+    const unsupported = expect.objectContaining({
+      name: 'TableUnavailableError',
+      reason: 'unsupported',
+    });
+    expect(() => isJisx0208('あ')).toThrow(unsupported);
+    expect(() => isJisLevel1('山')).toThrow(unsupported);
+    expect(() => isJisLevel2('凜')).toThrow(unsupported);
+    expect(() => isJisLevel2('凜', { only: true })).toThrow(unsupported);
     expect(isJisx0201('abc')).toBe(true);
   },
 );
