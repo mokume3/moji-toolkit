@@ -121,7 +121,7 @@
   },
   "scripts": {
     "build": "tsdown",
-    "typecheck": "tsc --noEmit --extendedDiagnostics",
+    "typecheck": "tsrs --noEmit --extendedDiagnostics",
     "test": "vitest run --project node --project tables",
     "coverage": "vitest run --project node --project tables --coverage",
     "gen:tables": "tsx scripts/gen-tables.ts",
@@ -151,20 +151,19 @@
     "cspell": "10.7.0",
     "encoding-japanese": "2.5.0",
     "esbuild": "^0.28.2",
-    "lefthook": "2.3.1",
-    "oxfmt": "0.81.0",
-    "oxlint": "1.96.0",
+    "lefthook": "2.3.2",
+    "oxfmt": "0.82.0",
+    "oxlint": "1.97.0",
     "playwright": "^1.65.2",
     "publint": "0.3.25",
     "size-limit": "^14.3.0",
-    "tsdown": "^0.23.8",
-    "tsrs": "7.1.0-beta.tsrs9",
+    "tsdown": "^0.23.9",
+    "tsrs": "7.1.0-rc.2",
     "tsx": "^4.23.15",
-    "typescript": "^7.1.1-rc",
     "vitest": "^5.1.2"
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
   },
-  "packageManager": "pnpm@12.26.0"
+  "packageManager": "pnpm@12.28.0"
 }
