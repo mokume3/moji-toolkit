@@ -44,7 +44,12 @@ export default defineConfig({
       reporter: [['text', { skipFull: true }], 'text-summary', 'html'],
       reportsDirectory: '.vitest/coverage',
       // 下回ったら失敗させる。分岐の残りは、バイト順や TextDecoder の実装差で分かれる環境依存のもの
-      thresholds: { statements: 99, branches: 99, functions: 100, lines: 100 },
+      // VS Code の Vitest 拡張（VITEST_VSCODE を付けて起動する）では一部のファイルだけを測ることが多く、
+      // 全件を測る前提の下限では必ず失敗するので外す
+      thresholds:
+        process.env.VITEST_VSCODE === 'true'
+          ? {}
+          : { statements: 99, branches: 99, functions: 100, lines: 100 },
     },
     projects: [
       {
