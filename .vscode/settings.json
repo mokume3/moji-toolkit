@@ -23,6 +23,7 @@
   "oxc.fmt.configPath": ".oxfmtrc.json",
   "oxc.configPath": ".oxlintrc.json",
   "typescript.native-preview.tsdk": "node_modules/tsrs/tsdk",
+  "vitest.cliArguments": "--project node --project tables",
   "files.eol": "\n",
   "files.insertFinalNewline": true,
   "files.trimTrailingWhitespace": true,

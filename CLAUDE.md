@@ -74,6 +74,10 @@ pnpm spell
   pnpm exec vitest run --project node test/treeshake.test.ts
   ```
 
+- node・tables プロジェクトは `isolate: false` で、同じワーカーが前のファイルの状態を引き継ぐ。
+  テストで `globalThis` を変えたら後始末する。`TextDecoder` などは `vi.stubGlobal` で差し替え、
+  `installTables()` を呼ぶファイルでは `test/helpers/tables.ts` の `restoreInstalledTablesAfterEach()` を使う。
+  漏れは node プロジェクトの setup（`test/setup-node-mode.ts`）が見つけて、後のファイルを失敗させる。
 - 型検査は `pnpm typecheck`。`bench` は `dist` を読み込むので型検査に入っていない。`bench` を変えたら、ビルドしてから `pnpm exec tsrs -p tsconfig.bench.json --noEmit` で確かめる。
 
 ## コミット

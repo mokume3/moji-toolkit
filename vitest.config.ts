@@ -44,7 +44,12 @@ export default defineConfig({
       reporter: [['text', { skipFull: true }], 'text-summary', 'html'],
       reportsDirectory: '.vitest/coverage',
       // 下回ったら失敗させる。分岐の残りは、バイト順や TextDecoder の実装差で分かれる環境依存のもの
-      thresholds: { statements: 99, branches: 99, functions: 100, lines: 100 },
+      // VS Code の Vitest 拡張（VITEST_VSCODE を付けて起動する）では一部のファイルだけを測ることが多く、
+      // 全件を測る前提の下限では必ず失敗するので外す
+      thresholds:
+        process.env.VITEST_VSCODE === 'true'
+          ? {}
+          : { statements: 99, branches: 99, functions: 100, lines: 100 },
     },
     projects: [
       {
@@ -53,6 +58,10 @@ export default defineConfig({
           environment: 'node',
           include: ['test/**/*.test.ts', 'src/**/*.spec.ts'],
           exclude: ['test/tables-mode.test.ts'],
+          // vitest doctor の計測で約 17% 速い。ファイルの間で状態を引き継ぐので、globalThis や
+          // TextDecoder を変えたテストは後始末する（漏れは setup-node-mode.ts が見つける）
+          isolate: false,
+          setupFiles: ['test/setup-node-mode.ts'],
           // ベンチマークはビルド成果物（dist）を測る。Vite のモジュールランナーを通すとエクスポート参照の
           // オーバーヘッドで実利用より遅く出るため、dist は外部モジュールとして直接 import させる
           server: { deps: { external: [/\/dist\//] } },
@@ -64,6 +73,8 @@ export default defineConfig({
           environment: 'node',
           include: ['test/**/*.test.ts', 'src/**/*.spec.ts'],
           exclude: ['test/tables.test.ts', 'test/install.test.ts'],
+          // node と同じく分離を外す。どのファイルも同じ状態（TextDecoder の制限と同梱表の登録）から始まる
+          isolate: false,
           setupFiles: ['test/setup-tables-mode.ts'],
         },
       },

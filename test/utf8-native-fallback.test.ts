@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { oracleConvert } from './helpers/convert';
 import { bytesMismatch, oracleDecode, oracleEncode } from './helpers/oracle';
+import { restoreInstalledTablesAfterEach } from './helpers/tables';
 
 // 組み込みの TextDecoder / TextEncoder / String.prototype.isWellFormed が使えない環境でも、
 // 長い入力を自前の処理で同じ結果に変換できるか。モジュールが組み込みを最初の利用時に覚えるので、毎回読み直す
@@ -9,6 +10,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.resetModules();
 });
+restoreInstalledTablesAfterEach();
 
 const str = 'あいう漢字ｱｲｳ abc🍣'.repeat(100);
 const bytes = new TextEncoder().encode(str);
