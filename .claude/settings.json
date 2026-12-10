@@ -12,7 +12,7 @@
       "Bash(pnpm exec vitest *)",
       "Bash(pnpm exec oxlint *)",
       "Bash(pnpm exec oxfmt *)",
-      "Bash(pnpm exec tsc *)",
+      "Bash(pnpm exec tsrs *)",
       "Bash(pnpm exec cspell *)"
     ]
   },

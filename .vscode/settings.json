@@ -22,7 +22,7 @@
   "oxc.enable": true,
   "oxc.fmt.configPath": ".oxfmtrc.json",
   "oxc.configPath": ".oxlintrc.json",
-  "typescript.native-preview.tsdk": "node_modules/typescript",
+  "typescript.native-preview.tsdk": "node_modules/tsrs/tsdk",
   "files.eol": "\n",
   "files.insertFinalNewline": true,
   "files.trimTrailingWhitespace": true,

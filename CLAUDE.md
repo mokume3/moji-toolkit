@@ -74,7 +74,7 @@ pnpm spell
   pnpm exec vitest run --project node test/treeshake.test.ts
   ```
 
-- 型検査は `pnpm typecheck`。`bench` は `dist` を読み込むので型検査に入っていない。`bench` を変えたら、ビルドしてから `pnpm exec tsc -p tsconfig.bench.json --noEmit` で確かめる。
+- 型検査は `pnpm typecheck`。`bench` は `dist` を読み込むので型検査に入っていない。`bench` を変えたら、ビルドしてから `pnpm exec tsrs -p tsconfig.bench.json --noEmit` で確かめる。
 
 ## コミット
 

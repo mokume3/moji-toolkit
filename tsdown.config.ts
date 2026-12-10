@@ -14,6 +14,7 @@ export default defineConfig({
   format: ['esm'],
   // ESM だけにすると拡張子が .js / .d.ts に変わるので、今までの .mjs / .d.mts に固定する
   fixedExtension: true,
-  dts: true,
+  // typescript は入れず tsrs だけで型定義を作る。tsrs は自動では選ばれないので明示する
+  dts: { generator: 'tsrs' },
   clean: true,
 });
