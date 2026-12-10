@@ -58,6 +58,10 @@ export default defineConfig({
           environment: 'node',
           include: ['test/**/*.test.ts', 'src/**/*.spec.ts'],
           exclude: ['test/tables-mode.test.ts'],
+          // vitest doctor の計測で約 17% 速い。ファイルの間で状態を引き継ぐので、globalThis や
+          // TextDecoder を変えたテストは後始末する（漏れは setup-node-mode.ts が見つける）
+          isolate: false,
+          setupFiles: ['test/setup-node-mode.ts'],
           // ベンチマークはビルド成果物（dist）を測る。Vite のモジュールランナーを通すとエクスポート参照の
           // オーバーヘッドで実利用より遅く出るため、dist は外部モジュールとして直接 import させる
           server: { deps: { external: [/\/dist\//] } },
@@ -69,6 +73,8 @@ export default defineConfig({
           environment: 'node',
           include: ['test/**/*.test.ts', 'src/**/*.spec.ts'],
           exclude: ['test/tables.test.ts', 'test/install.test.ts'],
+          // node と同じく分離を外す。どのファイルも同じ状態（TextDecoder の制限と同梱表の登録）から始まる
+          isolate: false,
           setupFiles: ['test/setup-tables-mode.ts'],
         },
       },

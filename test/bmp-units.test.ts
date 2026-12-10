@@ -2,6 +2,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { eucjpDecodeTable, sjisDecodeTable } from '../src/_internal/tables/views';
 import { eucjp0212DecodeTable, jis0212DecodeTable } from '../src/_internal/tables/views-0212';
 import { allBmpString, oracleDecode, oracleEncode } from './helpers/oracle';
+import { restoreInstalledTablesAfterEach } from './helpers/tables';
 
 // bmpUnitsToString（UTF-16LE の TextDecoder）は復号結果にサロゲートと U+FEFF が無いことを前提にしている
 describe('復号表にサロゲートと U+FEFF がない', () => {
@@ -24,6 +25,7 @@ describe('TextDecoder が使えなくても長い入力を復号できる', () =
     vi.unstubAllGlobals();
     vi.resetModules();
   });
+  restoreInstalledTablesAfterEach();
 
   const str = allBmpString().replace(/[^ぁ-ヶ一-鿿｡-ﾟ -~]/g, '');
   const cases = [
